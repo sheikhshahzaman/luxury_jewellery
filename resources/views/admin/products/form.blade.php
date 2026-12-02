@@ -21,13 +21,38 @@
                 <select id="category_id" name="category_id">
                     <option value="">— None —</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
+                        <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->full_name }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="field">
                 <label for="sku">SKU</label>
                 <input id="sku" type="text" name="sku" value="{{ old('sku', $product->sku) }}" placeholder="ELX-R-001">
+            </div>
+            <div class="field">
+                <label for="metal">Metal</label>
+                <select id="metal" name="metal">
+                    <option value="">— None —</option>
+                    @foreach (['Gold', 'Silver'] as $metal)
+                        <option value="{{ $metal }}" @selected(old('metal', $product->metal) === $metal)>{{ $metal }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="field">
+                <label for="purity">Purity</label>
+                <input id="purity" type="text" name="purity" value="{{ old('purity', $product->purity) }}" placeholder="22K, 21K, 18K, 925…">
+            </div>
+            <div class="field">
+                <label for="weight">Weight</label>
+                <input id="weight" type="number" step="0.001" min="0" name="weight" value="{{ old('weight', $product->weight !== null ? (float) $product->weight : '') }}" placeholder="e.g. 4.2 or 1">
+            </div>
+            <div class="field">
+                <label for="weight_unit">Weight unit</label>
+                <select id="weight_unit" name="weight_unit">
+                    @foreach (\App\Models\Product::WEIGHT_UNITS as $value => $label)
+                        <option value="{{ $value }}" @selected(old('weight_unit', $product->weight_unit ?: 'gram') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </div>
             <div class="field full">
                 <label for="description">Short description</label>
@@ -42,14 +67,40 @@
 
     <div class="adm-panel">
         <h2>Pricing & stock</h2>
+        <p class="muted" style="font-size:13px;margin:-6px 0 16px">
+            <b>Fixed price</b> uses the price you type. <b>Live rate</b> works the price out from the Live Rates board:
+            rate per gram × weight × purity, plus the making, wastage and premium %. Set a % to 0 to leave it out.
+            It needs the metal, purity and weight above, and is recalculated whenever the rates are saved.
+        </p>
+        @php $method = old('pricing_method', $product->pricing_method ?: 'fixed'); @endphp
         <div class="form-grid">
             <div class="field">
-                <label for="price">Price</label>
-                <input id="price" type="number" step="0.01" min="0" name="price" value="{{ old('price', $product->price) }}" required>
+                <label for="pricing_method">Pricing method</label>
+                <select id="pricing_method" name="pricing_method">
+                    @foreach (\App\Models\Product::PRICING_METHODS as $value => $label)
+                        <option value="{{ $value }}" @selected($method === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </div>
             <div class="field">
-                <label for="sale_price">Sale price (optional, lower than price)</label>
-                <input id="sale_price" type="number" step="0.01" min="0" name="sale_price" value="{{ old('sale_price', $product->sale_price) }}">
+                <label for="making_percent">Making charge % (live rate)</label>
+                <input id="making_percent" type="number" step="0.01" min="0" max="1000" name="making_percent" value="{{ old('making_percent', (float) $product->making_percent) }}">
+            </div>
+            <div class="field">
+                <label for="wastage_percent">Wastage % (live rate)</label>
+                <input id="wastage_percent" type="number" step="0.01" min="0" max="1000" name="wastage_percent" value="{{ old('wastage_percent', (float) $product->wastage_percent) }}">
+            </div>
+            <div class="field">
+                <label for="premium_percent">Premium % (optional, live rate)</label>
+                <input id="premium_percent" type="number" step="0.01" min="0" max="1000" name="premium_percent" value="{{ old('premium_percent', (float) $product->premium_percent) }}">
+            </div>
+            <div class="field">
+                <label for="price">{{ $method === 'live' ? 'Calculated price (set automatically)' : 'Price' }}</label>
+                <input id="price" type="number" step="0.01" min="0" name="price" value="{{ old('price', $product->price) }}" @if($method === 'live') readonly @endif>
+            </div>
+            <div class="field">
+                <label for="sale_price">Sale price (fixed price only, lower than price)</label>
+                <input id="sale_price" type="number" step="0.01" min="0" name="sale_price" value="{{ old('sale_price', $product->sale_price) }}" @if($method === 'live') disabled @endif>
             </div>
             <div class="field">
                 <label for="stock">Stock</label>
@@ -60,6 +111,18 @@
                 <input id="tag" type="text" name="tag" value="{{ old('tag', $product->tag) }}" placeholder="Bestseller, New, Limited…">
             </div>
         </div>
+        @if (! empty($breakdown))
+            @php $fmt = fn ($n) => price_format(round($n)); @endphp
+            <div class="muted" style="font-size:13.5px;margin:6px 0 14px;line-height:1.7">
+                <b>How the live price is worked out</b> (at the current {{ $breakdown['metal'] }} rate of {{ $fmt($breakdown['rate_price']) }} per {{ $breakdown['rate_label'] }})<br>
+                Metal value: {{ number_format($breakdown['grams'], 3) }} g × {{ $fmt($breakdown['rate_per_gram']) }}/g × purity {{ rtrim(rtrim(number_format($breakdown['purity_factor'], 4), '0'), '.') }} = {{ $fmt($breakdown['base']) }}<br>
+                + Making {{ $fmt($breakdown['making']) }} + Wastage {{ $fmt($breakdown['wastage']) }} + Premium {{ $fmt($breakdown['premium']) }}
+                ({{ rtrim(rtrim(number_format($breakdown['percent'], 2), '0'), '.') }}% in total)<br>
+                <b>Final price: {{ $fmt($breakdown['final']) }}</b>
+            </div>
+        @elseif ($method === 'live' && $product->exists)
+            <div class="muted" style="font-size:13.5px;margin:6px 0 14px">The live price can't be worked out right now: check the metal, purity and weight, and that the rates board has a {{ $product->metal ?: 'metal' }} price.</div>
+        @endif
         <label class="switch-row">
             <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))>
             Featured — show in the "Best sellers" section on the home page
@@ -131,6 +194,16 @@
             <input id="gallery" type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple>
         </div>
     </div>
+
+    <script>
+        // Live-rate products get a calculated price and no sale price.
+        document.getElementById('pricing_method').addEventListener('change', function () {
+            const live = this.value === 'live';
+            document.getElementById('price').readOnly = live;
+            document.getElementById('sale_price').disabled = live;
+            document.querySelector('label[for="price"]').textContent = live ? 'Calculated price (set automatically)' : 'Price';
+        });
+    </script>
 
     <div style="display:flex;gap:12px">
         <button type="submit" class="btn-sm">{{ $product->exists ? 'Save changes' : 'Create product' }}</button>

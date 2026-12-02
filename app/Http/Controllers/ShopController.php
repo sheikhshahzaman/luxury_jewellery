@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ProductPricing;
+use App\Support\Seo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,22 +35,31 @@ class ShopController extends Controller
         return response()->json(['results' => $results]);
     }
 
-    public function index(Request $request): View
+    /** /search?q=… — results from every category. */
+    public function search(Request $request): View
     {
-        $categories = Category::active()->ordered()
-            ->withCount(['products as count' => fn ($q) => $q->where('is_active', true)])
-            ->get();
+        return $this->listing($request, null);
+    }
 
-        $activeCategory = null;
-        if ($request->filled('category')) {
-            $activeCategory = $categories->firstWhere('slug', $request->query('category'));
-        }
+    /** /gold-jewellery and /gold-jewellery/rings */
+    public function category(Request $request, string $parent, ?string $child = null): View
+    {
+        $group = Category::active()->groups()->where('slug', $parent)->firstOrFail();
+        $active = $child
+            ? $group->children()->active()->where('slug', $child)->firstOrFail()
+            : $group;
+        $active->setRelation('parent', $child ? $group : null);
 
+        return $this->listing($request, $active);
+    }
+
+    protected function listing(Request $request, ?Category $activeCategory): View
+    {
         $query = Product::active()->with('category')
             ->search($request->query('q'));
 
         if ($activeCategory) {
-            $query->where('category_id', $activeCategory->id);
+            $query->whereIn('category_id', $activeCategory->productCategoryIds());
         }
 
         // Filter on the effective (sale) price.
@@ -69,10 +80,18 @@ class ShopController extends Controller
 
         $products = $query->paginate(12)->withQueryString();
 
+        $seo = $activeCategory
+            ? Seo::category($activeCategory, (int) $request->query('page', 1))
+            : [
+                'title' => 'Search | '.Seo::brand(), 'description' => 'Search gold and silver jewellery, gold bars and silver bars at '.Seo::brand().', '.Seo::CITY.'.',
+                'canonical' => route('search.index'), 'h1' => 'Search results', 'schema' => [],
+            ];
+
         return view('shop.index', [
             'products' => $products,
-            'categories' => $categories,
             'activeCategory' => $activeCategory,
+            'menu' => Category::menuTree(),
+            'seo' => $seo,
         ]);
     }
 
@@ -97,6 +116,10 @@ class ShopController extends Controller
             $canReview = ! $hasReviewed && auth()->user()->hasPurchased($product);
         }
 
-        return view('shop.show', compact('product', 'reviews', 'related', 'canReview', 'hasReviewed'));
+        $metalRate = app(ProductPricing::class)->displayRate($product->rateMetal());
+
+        $seo = Seo::product($product);
+
+        return view('shop.show', compact('product', 'reviews', 'related', 'canReview', 'hasReviewed', 'metalRate', 'seo'));
     }
 }

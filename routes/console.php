@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\ProductPricing;
 use App\Services\SpotRates;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -31,6 +32,11 @@ Artisan::command('rates:fetch {--force : Fetch even when Admin has spot rates on
 Artisan::command('rates:prune', function (SpotRates $spot) {
     $this->info($spot->prune().' old spot readings deleted.');
 })->purpose('Delete spot-rate history older than config rates.keep_history_days');
+
+// Live-rate products are repriced whenever Admin saves the rates board; this does it on demand.
+Artisan::command('products:reprice', function (ProductPricing $pricing) {
+    $this->info($pricing->repriceAll().' live-rate product prices updated.');
+})->purpose('Recalculate the price of every live-rate product from the current Live Rates board');
 
 $every = max(1, min(60, (int) config('rates.fetch_every_minutes', 5)));
 Schedule::command('rates:fetch')->cron("*/{$every} * * * *")->withoutOverlapping(10);

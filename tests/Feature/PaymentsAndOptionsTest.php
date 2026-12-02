@@ -243,7 +243,7 @@ class PaymentsAndOptionsTest extends TestCase
             ->assertSessionHas('success');
 
         $this->get('/cart')->assertSee('Rose gold')->assertSee('Ring size 6')->assertSee('A &amp; J', false)
-            ->assertSee('$1,075'); // 1000 + 50 rose gold + 25 engraving
+            ->assertSee('Rs. 1,075'); // 1000 + 50 rose gold + 25 engraving
     }
 
     public function test_option_lines_share_stock_and_reach_the_order(): void
@@ -270,7 +270,7 @@ class PaymentsAndOptionsTest extends TestCase
     public function test_legacy_session_cart_still_works(): void
     {
         $this->withSession(['cart' => [$this->plain->id => 2]])
-            ->get('/cart')->assertOk()->assertSee('Plain Band')->assertSee('$400');
+            ->get('/cart')->assertOk()->assertSee('Plain Band')->assertSee('Rs. 400');
     }
 
     public function test_admin_saves_product_options(): void

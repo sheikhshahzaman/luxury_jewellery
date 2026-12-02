@@ -1,12 +1,24 @@
 @extends('layouts.app')
 
-@section('title', ($activeCategory?->name ?? 'Shop').' — '.setting('store_name', 'Lax Jewellers'))
+@section('title', $seo['title'])
+@section('meta_description', $seo['description'])
+@section('canonical', $seo['canonical'])
+@section('og_image', $seo['image'] ?? '')
+@push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 
 @section('content')
+@php
+    // Filters and sorting submit back to the current page.
+    $formAction = $activeCategory ? $activeCategory->url : route('search.index');
+    $activeGroupId = $activeCategory?->parent_id ?? $activeCategory?->id;
+@endphp
 <div class="page-strip">
     <div class="container">
-        <div class="crumbs"><a href="{{ route('home') }}">Home</a><span class="sep">✦</span>Shop @if($activeCategory)<span class="sep">✦</span>{{ $activeCategory->name }}@endif</div>
-        <h1 class="display">{{ $activeCategory?->name ?? 'All jewelry' }}</h1>
+        <div class="crumbs"><a href="{{ route('home') }}">Home</a>@if($activeCategory?->parent)<span class="sep">✦</span><a href="{{ $activeCategory->parent->url }}">{{ $activeCategory->parent->name }}</a>@endif<span class="sep">✦</span>{{ $activeCategory?->name ?? 'Search' }}</div>
+        <h1 class="display">{{ $seo['h1'] }}</h1>
+        @if (! empty($seo['intro']))
+            <p class="page-intro">{{ $seo['intro'] }}</p>
+        @endif
     </div>
 </div>
 
@@ -14,21 +26,26 @@
     <div class="shop-layout">
         <aside class="filters">
             <div class="filter-block">
-                <h3>Category</h3>
-                <div class="filter-list">
-                    <a href="{{ route('shop.index', request()->except(['category', 'page'])) }}" @class(['on' => ! $activeCategory])>All jewelry</a>
-                    @foreach ($categories as $category)
-                        <a href="{{ route('shop.index', array_merge(request()->except('page'), ['category' => $category->slug])) }}"
-                           @class(['on' => $activeCategory && $activeCategory->id === $category->id])>
-                            {{ $category->name }} <span>{{ $category->count }}</span>
-                        </a>
+                <h2>Category</h2>
+                {{-- One group open at a time (exclusive accordion via the shared details name). --}}
+                <div class="cat-accordion">
+                    @foreach ($menu as $group)
+                        <details class="cat-group" name="cat-group" @if($activeGroupId == $group->id) open @endif>
+                            <summary>{{ $group->name }}</summary>
+                            <div class="filter-list">
+                                <a href="{{ $group->url }}" @class(['on' => $activeCategory?->id == $group->id])>All {{ Str::lower($group->name) }} <span>{{ $group->count }}</span></a>
+                                @foreach ($group->children as $child)
+                                    <a href="{{ $child->url }}" @class(['on' => $activeCategory?->id == $child->id])>{{ $child->name }} <span>{{ $child->count }}</span></a>
+                                @endforeach
+                            </div>
+                        </details>
                     @endforeach
                 </div>
             </div>
             {{-- Collapsible on phones/tablets (eluxee.js closes it there unless a price filter is set). --}}
             <details class="filter-block filter-price" open data-collapse-mobile @if(request()->hasAny(['min', 'max'])) data-keep-open @endif>
-                <summary><h3>Price</h3></summary>
-                <form method="GET" action="{{ route('shop.index') }}">
+                <summary><h2>Price</h2></summary>
+                <form method="GET" action="{{ $formAction }}">
                     @foreach (request()->except(['min', 'max', 'page']) as $key => $value)
                         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                     @endforeach
@@ -40,21 +57,21 @@
                     <button type="submit" class="btn btn-ghost filter-apply">Apply</button>
                 </form>
             </details>
-            @if (request()->hasAny(['q', 'min', 'max', 'category', 'sort']))
-                <a href="{{ route('shop.index') }}" class="link-quiet">Clear all filters</a>
+            @if (request()->hasAny(['q', 'min', 'max', 'sort']))
+                <a href="{{ $formAction }}" class="link-quiet">Clear all filters</a>
             @endif
         </aside>
 
         <div>
             @if (request('q'))
                 <div class="chip-row">
-                    <span class="chip">Search: <b>“{{ request('q') }}”</b> <a href="{{ route('shop.index', request()->except(['q', 'page'])) }}" aria-label="Clear search">×</a></span>
+                    <span class="chip">Search: <b>“{{ request('q') }}”</b> <a href="{{ $formAction }}{{ ($rest = request()->except(['q', 'page'])) ? '?'.http_build_query($rest) : '' }}" aria-label="Clear search">×</a></span>
                 </div>
             @endif
 
             <div class="shop-toolbar">
                 <span class="results-count">{{ $products->total() }} {{ Str::plural('piece', $products->total()) }}</span>
-                <form method="GET" action="{{ route('shop.index') }}" class="sort-form">
+                <form method="GET" action="{{ $formAction }}" class="sort-form">
                     @foreach (request()->except(['sort', 'page']) as $key => $value)
                         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                     @endforeach
@@ -72,8 +89,8 @@
                 <div class="empty">
                     <span class="gem">✦</span>
                     <h3>No pieces found</h3>
-                    <p>Try adjusting your filters or explore the full collection.</p>
-                    <a href="{{ route('shop.index') }}" class="btn btn-solid">View all jewelry</a>
+                    <p>Try adjusting your filters or explore our other categories.</p>
+                    <a href="{{ route('home') }}#collections" class="btn btn-solid">Browse categories</a>
                 </div>
             @else
                 <div class="shop-grid">
@@ -86,4 +103,6 @@
         </div>
     </div>
 </div>
+
+@include('partials.seo-content')
 @endsection

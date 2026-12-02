@@ -50,7 +50,7 @@
                             <label for="{{ $key }}">{{ $meta['label'] }}</label>
                             <input id="{{ $key }}" type="{{ $type === 'number' ? 'number' : 'text' }}"
                                    @if($type === 'number') step="0.01" min="0" @endif
-                                   name="{{ $key }}" value="{{ old($key, $values[$key] ?? '') }}">
+                                   name="{{ $key }}" value="{{ old($key, $values[$key] ?? ($meta['default'] ?? '')) }}">
                         </div>
                     @endif
                 @endforeach

@@ -91,6 +91,11 @@ class CartController extends Controller
 
         $this->cart->applyCoupon($code);
 
+        // Offers and coupons are not combined: the larger one is used.
+        if (! $this->cart->pricing()['coupon_applied']) {
+            return back()->with('success', 'Coupon '.$code.' saved — your automatic shopping discount is larger, so that is the one applied. Offers and coupons are not combined.');
+        }
+
         return back()->with('success', 'Coupon '.$code.' applied — '.$coupon->summary.'.');
     }
 

@@ -103,8 +103,9 @@ class CheckoutController extends Controller
                     }
                 }
 
-                // Re-check the coupon so two orders can't both take its last use.
-                if ($summary['coupon']) {
+                // Re-check the coupon so two orders can't both take its last use
+                // (only when it is the discount in use, not replaced by a larger offer).
+                if ($summary['coupon'] && $summary['coupon_applied']) {
                     $coupon = Coupon::lockForUpdate()->find($summary['coupon']->id);
                     if (! $coupon || $coupon->validationError($summary['subtotal']) !== null) {
                         throw new \RuntimeException('Coupon '.$summary['coupon']->code.' can no longer be applied. Please review your cart.');
@@ -123,7 +124,11 @@ class CheckoutController extends Controller
                     'payer_name' => $data['payer_name'] ?? null,
                     'subtotal' => $summary['subtotal'],
                     'discount' => $summary['discount'],
-                    'coupon_code' => $summary['coupon']?->code,
+                    'coupon_code' => $summary['coupon_applied'] ? $summary['coupon']?->code : null,
+                    'offer_discount' => $summary['offer_discount'],
+                    'offers' => $summary['offers'] ?: null,
+                    'packaging_fee' => $summary['packaging_fee'],
+                    'packaging_discount' => $summary['packaging_discount'],
                     'shipping_fee' => $summary['shipping'],
                     'tax' => $summary['tax'],
                     'payment_fee' => $paymentFee,

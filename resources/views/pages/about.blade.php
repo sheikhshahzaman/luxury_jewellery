@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Our Story — '.setting('store_name', 'Lax Jewellers'))
+@php $seo = \App\Support\Seo::page('about'); @endphp
+@section('title', $seo['title'])
+@section('meta_description', $seo['description'])
+@section('canonical', $seo['canonical'])
+@push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 
 @section('content')
 <div class="page-strip">
@@ -27,7 +31,7 @@ We believe jewelry should be made slowly, worn daily and kept for decades — ne
                 <li><span class="gem">✦</span> Every piece polished and inspected by hand</li>
                 <li><span class="gem">✦</span> Signed and numbered certificate with every piece</li>
             </ul>
-            <a href="{{ route('shop.index') }}" class="btn btn-ghost">Shop the collection
+            <a href="{{ route('home') }}#collections" class="btn btn-ghost">Shop the collection
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
             </a>
         </div>

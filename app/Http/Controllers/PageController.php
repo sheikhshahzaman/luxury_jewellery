@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ContactMessage;
 use App\Models\Coupon;
 use App\Models\NewsletterSubscriber;
+use App\Services\Offers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -20,6 +21,9 @@ class PageController extends Controller
     {
         return view('pages.offers', [
             'coupons' => Coupon::publiclyListable()->orderByDesc('value')->get(),
+            'offerCards' => Offers::cards(),
+            'packagingFee' => Offers::value('bar_packaging_fee'),
+            'packagingPerBar' => Offers::value('bar_packaging_per_bar') > 0,
         ]);
     }
 

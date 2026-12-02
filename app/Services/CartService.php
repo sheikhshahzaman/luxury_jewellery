@@ -30,6 +30,11 @@ class CartService
 
     protected ?string $itemsCacheFor = null;
 
+    /** Memo of the offers/packaging worked out for the cart it was built from. */
+    protected ?array $pricingCache = null;
+
+    protected ?string $pricingCacheFor = null;
+
     /**
      * Raw cart lines. Upgrades the legacy [product_id => qty] shape on the fly.
      *
@@ -84,7 +89,7 @@ class CartService
             return collect();
         }
 
-        $products = Product::with('category')
+        $products = Product::with('category.parent')
             ->where('is_active', true)
             ->whereIn('id', array_unique(array_column($raw, 'product_id')))
             ->get()
@@ -263,11 +268,44 @@ class CartService
     // Totals
     // ------------------------------------------------------------------
 
+    /**
+     * Every automatic offer, the coupon and the bar packaging for the current cart, worked out once
+     * (see Offers for the rules). Memoised for the exact cart, coupon and offer settings.
+     */
+    public function pricing(): array
+    {
+        $items = $this->items();
+        $coupon = $this->coupon();
+        $fingerprint = md5(serialize([
+            $items->map(fn ($i) => [$i['key'], $i['qty'], $i['line_total']])->all(),
+            $coupon?->id, $coupon?->value, $coupon?->min_order, Offers::settings(),
+        ]));
+
+        if ($this->pricingCache !== null && $this->pricingCacheFor === $fingerprint) {
+            return $this->pricingCache;
+        }
+
+        $this->pricingCacheFor = $fingerprint;
+
+        return $this->pricingCache = app(Offers::class)->evaluate($items, $coupon);
+    }
+
+    /** Coupon discount actually taken off (0 when a larger shopping discount is used instead). */
     public function discount(): float
     {
-        $coupon = $this->coupon();
+        return $this->pricing()['coupon_discount'];
+    }
 
-        return $coupon ? $coupon->discountFor($this->subtotal()) : 0.0;
+    /** Automatic offers taken off: the 5 tola offer and the shopping discount. */
+    public function offerDiscount(): float
+    {
+        return $this->pricing()['offer_discount'];
+    }
+
+    /** Bar packaging charge after any packaging offer. */
+    public function packagingFee(): float
+    {
+        return $this->pricing()['packaging']['net'];
     }
 
     public function shippingFee(): float
@@ -292,14 +330,18 @@ class CartService
             return 0.0;
         }
 
-        return round(($this->subtotal() - $this->discount()) * $rate / 100, 2);
+        $taxable = $this->subtotal() - $this->discount() - $this->offerDiscount() + $this->packagingFee();
+
+        return round($taxable * $rate / 100, 2);
     }
 
     public function total(): float
     {
-        return round($this->subtotal() - $this->discount() + $this->shippingFee() + $this->tax(), 2);
+        return round(
+            $this->subtotal() - $this->discount() - $this->offerDiscount() + $this->packagingFee() + $this->shippingFee() + $this->tax(),
+            2
+        );
     }
-
     /** Extra fee charged for cash on delivery (0 when COD is off). */
     public static function codFee(): float
     {
@@ -315,12 +357,22 @@ class CartService
     public function summary(): array
     {
         $items = $this->items();
+        $pricing = $this->pricing();
 
         return [
             'items' => $items,
             'subtotal' => $this->subtotal(),
-            'coupon' => $this->coupon(),
+            // The coupon the customer entered, and whether it is the discount in use
+            // (a larger shopping discount replaces it: they are not combined).
+            'coupon' => $pricing['coupon'],
+            'coupon_applied' => $pricing['coupon_applied'],
             'discount' => $this->discount(),
+            'offers' => $pricing['offers'],
+            'offer_discount' => $pricing['offer_discount'],
+            'shopping_skipped' => $pricing['shopping_skipped'],
+            'packaging' => $pricing['packaging'],
+            'packaging_fee' => $pricing['packaging']['fee'],
+            'packaging_discount' => $pricing['packaging']['discount'],
             'shipping' => $this->shippingFee(),
             'tax' => $this->tax(),
             'total' => $this->total(),

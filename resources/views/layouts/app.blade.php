@@ -4,12 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <title>@yield('title', setting('store_name', 'Lax Jewellers').' — Fine Jewelry')</title>
-    <meta name="description" content="@yield('meta_description', setting('store_tagline', 'Handcrafted fine jewelry in recycled 18k gold.'))">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    @if (\App\Http\Middleware\SearchEngineVisibility::hidden())
-        <meta name="robots" content="noindex, nofollow">
+    @php
+        // Sections hold already-escaped text, so they are printed raw below.
+        $seoTitle = trim($__env->yieldContent('title')) ?: e(setting('store_name', 'Lax Jewellers').' — Fine Jewelry');
+        $seoDescription = trim($__env->yieldContent('meta_description')) ?: e(setting('store_tagline', 'Handcrafted fine jewelry in recycled 18k gold.'));
+        $seoCanonical = trim($__env->yieldContent('canonical')) ?: e(\App\Support\Seo::canonical());
+        $seoRobots = trim($__env->yieldContent('robots')) ?: \App\Support\Seo::robots();
+        $seoImage = trim($__env->yieldContent('og_image'));
+    @endphp
+    <title>{!! $seoTitle !!}</title>
+    <meta name="description" content="{!! $seoDescription !!}">
+    <link rel="canonical" href="{!! $seoCanonical !!}">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <meta property="og:site_name" content="{{ \App\Support\Seo::brand() }}">
+    <meta property="og:type" content="{{ trim($__env->yieldContent('og_type')) ?: 'website' }}">
+    <meta property="og:title" content="{!! $seoTitle !!}">
+    <meta property="og:description" content="{!! $seoDescription !!}">
+    <meta property="og:url" content="{!! $seoCanonical !!}">
+    @if ($seoImage !== '')
+        <meta property="og:image" content="{!! $seoImage !!}">
+        <meta name="twitter:card" content="summary_large_image">
     @endif
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @stack('jsonld')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">

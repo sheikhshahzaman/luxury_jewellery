@@ -6,10 +6,10 @@
 <div class="adm-toolbar">
     <form method="GET" action="{{ route('admin.products.index') }}">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Search name, SKU…">
-        <select name="category" onchange="this.form.submit()">
+        <select name="category_id" onchange="this.form.submit()">
             <option value="">All categories</option>
             @foreach ($categories as $category)
-                <option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->name }}</option>
+                <option value="{{ $category->id }}" @selected((string) request('category_id') === (string) $category->id)>{{ $category->full_name }}</option>
             @endforeach
         </select>
         <select name="status" onchange="this.form.submit()">
@@ -38,11 +38,14 @@
                         <a class="row-link" href="{{ route('admin.products.edit', $product) }}">{{ $product->name }}</a>
                         <div class="muted">{{ $product->sku ?: '—' }}</div>
                     </td>
-                    <td class="muted">{{ $product->category?->name ?? '—' }}</td>
+                    <td class="muted">{{ $product->category?->full_name ?? '—' }}</td>
                     <td class="num">
                         {{ price_format($product->current_price) }}
                         @if ($product->has_discount)
                             <div class="muted" style="text-decoration:line-through">{{ price_format($product->price) }}</div>
+                        @endif
+                        @if ($product->usesLivePricing())
+                            <div class="muted" style="font-size:12px">Live rate</div>
                         @endif
                     </td>
                     <td>

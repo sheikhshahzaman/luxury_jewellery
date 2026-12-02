@@ -11,8 +11,10 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\RatesController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
+use App\Models\Category;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,10 +24,18 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 
-Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/search', [ShopController::class, 'search'])->name('search.index');
 Route::get('/search/suggest', [ShopController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
 Route::get('/product/{product}', [ShopController::class, 'show'])->name('product.show');
+
+// /gold-jewellery, /gold-jewellery/rings, /silver-bars/1-tola … (group slugs only, so nothing else is caught)
+Route::get('/{parent}/{child?}', [ShopController::class, 'category'])
+    ->where('parent', implode('|', Category::GROUP_SLUGS))
+    ->where('child', '[a-z0-9-]+')
+    ->name('shop.category');
 
 Route::get('/offers', [PageController::class, 'offers'])->name('page.offers');
 Route::get('/rates', [RatesController::class, 'index'])->name('rates.index');

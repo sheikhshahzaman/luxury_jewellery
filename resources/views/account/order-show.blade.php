@@ -74,6 +74,15 @@
                         @if ($order->discount > 0)
                             <div class="sum-row"><span>Discount @if($order->coupon_code)({{ $order->coupon_code }})@endif</span><b>−{{ price_format($order->discount) }}</b></div>
                         @endif
+                        @foreach ($order->offers ?? [] as $offer)
+                            <div class="sum-row"><span>{{ $offer['label'] }}</span><b>−{{ price_format($offer['amount']) }}</b></div>
+                        @endforeach
+                        @if ($order->packaging_fee > 0)
+                            <div class="sum-row"><span>Packaging charge (bars)</span><b>{{ price_format($order->packaging_fee) }}</b></div>
+                            @if ($order->packaging_discount > 0)
+                                <div class="sum-row"><span>Packaging offer</span><b>−{{ price_format($order->packaging_discount) }}</b></div>
+                            @endif
+                        @endif
                         <div class="sum-row"><span>Shipping</span><b>{{ $order->shipping_fee > 0 ? price_format($order->shipping_fee) : 'Free' }}</b></div>
                         @if ($order->tax > 0)
                             <div class="sum-row"><span>Tax</span><b>{{ price_format($order->tax) }}</b></div>

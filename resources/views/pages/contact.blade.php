@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Contact — '.setting('store_name', 'Lax Jewellers'))
+@php $seo = \App\Support\Seo::page('contact'); @endphp
+@section('title', $seo['title'])
+@section('meta_description', $seo['description'])
+@section('canonical', $seo['canonical'])
+@push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 
 @section('content')
 <div class="page-strip">

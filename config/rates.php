@@ -30,6 +30,10 @@ return [
     // How often open pages ask the server for fresh numbers, in seconds.
     'poll_seconds' => 30,
 
+    // A board price not saved for this many hours is shown with a "may not be current" note
+    // on product pages (the last saved rate is still shown, never a made-up one).
+    'stale_after_hours' => (int) env('RATES_STALE_HOURS', 24),
+
     // Readings outside these ranges are treated as bad data and not saved.
     'sane' => [
         'XAU' => [300, 50000],

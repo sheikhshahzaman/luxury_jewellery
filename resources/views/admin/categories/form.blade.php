@@ -12,6 +12,24 @@
     <div class="adm-panel">
         <h2>Category</h2>
         <div class="form-grid">
+            @if ($category->exists)
+                @if ($category->parent)
+                    <div class="field">
+                        <label>Group</label>
+                        <input type="text" value="{{ $category->parent->name }}" disabled>
+                    </div>
+                @endif
+            @else
+                <div class="field">
+                    <label for="parent_id">Group</label>
+                    <select id="parent_id" name="parent_id" required>
+                        <option value="">— Choose —</option>
+                        @foreach ($groups as $group)
+                            <option value="{{ $group->id }}" @selected(old('parent_id') == $group->id)>{{ $group->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
             <div class="field">
                 <label for="name">Name</label>
                 <input id="name" type="text" name="name" value="{{ old('name', $category->name) }}" required>

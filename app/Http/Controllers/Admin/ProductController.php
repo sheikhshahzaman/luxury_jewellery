@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Services\ProductPricing;
 use App\Support\Slug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class ProductController extends Controller
     {
         $products = Product::with('category')
             ->search($request->query('q'))
-            ->when($request->query('category'), fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
+            ->when($request->query('category_id'), fn ($q, $id) => $q->where('category_id', $id))
             ->when($request->query('stock') === 'low', fn ($q) => $q->where('stock', '<=', 5))
             ->when($request->query('status') === 'active', fn ($q) => $q->where('is_active', true))
             ->when($request->query('status') === 'inactive', fn ($q) => $q->where('is_active', false))
@@ -32,7 +33,7 @@ class ProductController extends Controller
 
         return view('admin.products.index', [
             'products' => $products,
-            'categories' => Category::ordered()->get(),
+            'categories' => Category::ordered()->with('parent')->get(),
         ]);
     }
 
@@ -40,7 +41,7 @@ class ProductController extends Controller
     {
         return view('admin.products.form', [
             'product' => new Product,
-            'categories' => Category::ordered()->get(),
+            'categories' => Category::ordered()->with('parent')->get(),
         ]);
     }
 
@@ -63,7 +64,8 @@ class ProductController extends Controller
     {
         return view('admin.products.form', [
             'product' => $product->load('images'),
-            'categories' => Category::ordered()->get(),
+            'categories' => Category::ordered()->with('parent')->get(),
+            'breakdown' => $product->usesLivePricing() ? app(ProductPricing::class)->breakdown($product) : null,
         ]);
     }
 
@@ -115,15 +117,25 @@ class ProductController extends Controller
 
     protected function validated(Request $request, ?Product $product = null): array
     {
+        $live = $request->input('pricing_method') === 'live';
+
         // Validate everything — gallery included — before anything is saved.
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['nullable', 'exists:categories,id'],
             'sku' => ['nullable', 'string', 'max:80', Rule::unique('products', 'sku')->ignore($product?->id)],
+            'metal' => [Rule::requiredIf($live), 'nullable', Rule::in(['Gold', 'Silver'])],
+            'purity' => [Rule::requiredIf($live), 'nullable', 'string', 'max:40'],
+            'weight' => [Rule::requiredIf($live), 'nullable', 'numeric', $live ? 'gt:0' : 'min:0', 'max:9999999'],
+            'weight_unit' => ['nullable', Rule::in(array_keys(Product::WEIGHT_UNITS))],
+            'pricing_method' => ['nullable', Rule::in(array_keys(Product::PRICING_METHODS))],
+            'making_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'wastage_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'premium_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
             'description' => ['nullable', 'string', 'max:5000'],
             'details' => ['nullable', 'string', 'max:8000'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'sale_price' => ['nullable', 'numeric', 'min:0', 'lt:price'],
+            'price' => [Rule::requiredIf(! $live), 'nullable', 'numeric', 'min:0'],
+            'sale_price' => ['nullable', 'numeric', 'min:0', 'lt:price', Rule::prohibitedIf($live)],
             'stock' => ['required', 'integer', 'min:0'],
             'tag' => ['nullable', 'string', 'max:40'],
             'image' => ['nullable', 'url', 'max:1000'],
@@ -139,12 +151,30 @@ class ProductController extends Controller
             'engraving_fee' => ['nullable', 'numeric', 'min:0'],
         ], [
             'sku.unique' => 'Another product already uses this SKU.',
+            'sale_price.prohibited' => 'Live-rate products have no sale price: change the making, wastage or premium % instead.',
+            'metal.required' => 'Choose the metal: live-rate pricing needs it.',
+            'purity.required' => 'Enter the purity: live-rate pricing needs it.',
+            'weight.required' => 'Enter the weight: live-rate pricing needs it.',
         ]);
+
+        $data['pricing_method'] = $live ? 'live' : 'fixed';
+        $data['weight_unit'] = $data['weight_unit'] ?? 'gram';
+        foreach (['making_percent', 'wastage_percent', 'premium_percent'] as $field) {
+            $data[$field] = (float) ($data[$field] ?? 0);
+        }
+
+        if ($live) {
+            $this->assertLivePriceWorksOut($data);
+            unset($data['price'], $data['sale_price']); // calculated when the product is saved
+        }
 
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
         $data['sale_price'] = $data['sale_price'] ?? null;
         $data['sku'] = ($data['sku'] ?? '') !== '' ? $data['sku'] : null;
+        $data['metal'] = ($data['metal'] ?? '') !== '' ? $data['metal'] : null;
+        $data['purity'] = ($data['purity'] ?? '') !== '' ? $data['purity'] : null;
+        $data['weight'] = ($data['weight'] ?? '') !== '' ? $data['weight'] : null;
         $data['metal_options'] = $this->parseMetals($data['metal_options'] ?? '');
         $data['size_options'] = $this->parseSizes($data['size_options'] ?? '');
         $data['size_label'] = $data['size_label'] ?? null;
@@ -213,6 +243,24 @@ class ProductController extends Controller
     }
 
     /** Delete an uploaded file, unless it's a URL or past orders still show it. */
+    /** A live-rate product needs a recognised purity and a rate on the board for its metal. */
+    protected function assertLivePriceWorksOut(array $data): void
+    {
+        if (ProductPricing::purityFactor($data['metal'], $data['purity']) === null) {
+            throw ValidationException::withMessages([
+                'purity' => $data['metal'] === 'Gold'
+                    ? 'Purity not recognised. Use karats such as 24K, 22K, 21K or 18K.'
+                    : 'Purity not recognised. Use a fineness such as 925 or 999.',
+            ]);
+        }
+
+        if (app(ProductPricing::class)->rateFor($data['metal']) === null) {
+            throw ValidationException::withMessages([
+                'pricing_method' => "There is no {$data['metal']} price on the rates board yet. Add one in Admin → Live rates first.",
+            ]);
+        }
+    }
+
     protected function deleteLocalFile(?string $path): void
     {
         if (! $path || Str::startsWith($path, ['http://', 'https://'])) {

@@ -1,6 +1,6 @@
 <section class="newsletter">
     <div class="container">
-        <div class="eyebrow reveal">Join the circle</div>
+        <div class="eyebrow reveal">Join the team</div>
         <h2 class="display reveal">{{ setting('newsletter_title', 'Receive first access to new pieces') }}</h2>
         <p class="reveal">{{ setting('newsletter_text', 'Early collection previews, private offers, and care guides. One email a month, nothing more.') }}</p>
         <form class="news-form reveal" method="POST" action="{{ route('newsletter.subscribe') }}">

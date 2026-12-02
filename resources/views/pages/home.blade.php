@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
-@section('title', setting('store_name', 'Lax Jewellers').' — Fine Jewelry, Handcrafted Since 1999')
+@php $seo = \App\Support\Seo::page('home'); @endphp
+@section('title', $seo['title'])
+@section('meta_description', $seo['description'])
+@section('canonical', $seo['canonical'])
+@push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 
 @push('preload')
     {{-- The opening film is above the fold: fetch its player alongside the page. --}}
@@ -19,5 +23,6 @@
     @include('sections.editorial')
     @include('sections.testimonials')
     @include('sections.gallery')
+    @include('partials.seo-content')
     @include('sections.newsletter')
 @endsection

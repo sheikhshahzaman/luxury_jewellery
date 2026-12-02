@@ -11,10 +11,7 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $categories = Category::active()->ordered()
-            ->withCount(['products as count' => fn ($q) => $q->where('is_active', true)])
-            ->take(8)
-            ->get();
+        $categories = Category::menuTree();
 
         $products = Product::active()->featured()->with('category')->latest()->take(6)->get();
         if ($products->count() < 6) {

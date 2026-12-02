@@ -38,6 +38,15 @@
                     @if ($order->discount > 0)
                         <tr><td colspan="2" style="color:var(--moss)">Discount @if($order->coupon_code)({{ $order->coupon_code }})@endif</td><td style="text-align:right" class="num">−{{ price_format($order->discount) }}</td></tr>
                     @endif
+                    @foreach ($order->offers ?? [] as $offer)
+                        <tr><td colspan="2" style="color:var(--moss)">{{ $offer['label'] }}</td><td style="text-align:right" class="num">−{{ price_format($offer['amount']) }}</td></tr>
+                    @endforeach
+                    @if ($order->packaging_fee > 0)
+                        <tr><td colspan="2" style="color:var(--moss)">Packaging charge (bars)</td><td style="text-align:right" class="num">{{ price_format($order->packaging_fee) }}</td></tr>
+                        @if ($order->packaging_discount > 0)
+                            <tr><td colspan="2" style="color:var(--moss)">Packaging offer</td><td style="text-align:right" class="num">−{{ price_format($order->packaging_discount) }}</td></tr>
+                        @endif
+                    @endif
                     <tr><td colspan="2" style="color:var(--moss)">Shipping</td><td style="text-align:right" class="num">{{ $order->shipping_fee > 0 ? price_format($order->shipping_fee) : 'Free' }}</td></tr>
                     @if ($order->tax > 0)
                         <tr><td colspan="2" style="color:var(--moss)">Tax</td><td style="text-align:right" class="num">{{ price_format($order->tax) }}</td></tr>
@@ -62,7 +71,7 @@
 
         <div style="display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap">
             <a href="{{ route('account.orders.show', $order) }}" class="btn btn-solid">Track this order</a>
-            <a href="{{ route('shop.index') }}" class="btn btn-ghost">Continue shopping</a>
+            <a href="{{ route('home') }}#collections" class="btn btn-ghost">Continue shopping</a>
         </div>
     </div>
 </div>

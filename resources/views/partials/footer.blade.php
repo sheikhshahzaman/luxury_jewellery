@@ -8,10 +8,9 @@
             <div>
                 <h4>Shop</h4>
                 <ul>
-                    @foreach ($navCategories->take(8) as $footerCategory)
-                        <li><a href="{{ route('shop.index', ['category' => $footerCategory->slug]) }}">{{ $footerCategory->name }}</a></li>
+                    @foreach ($navTree as $footerCategory)
+                        <li><a href="{{ $footerCategory->url }}">{{ $footerCategory->name }}</a></li>
                     @endforeach
-                    <li><a href="{{ route('shop.index') }}">All jewelry</a></li>
                 </ul>
             </div>
             <div>
