@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Gold & silver rates today — '.setting('store_name', 'Lax Jewellers'))
-@section('meta_description', 'Live gold and silver spot prices, and today\'s buying and selling rates in rupees per tola, gram and kilogram.')
+@php $seo = \App\Support\Seo::page('rates'); @endphp
+@section('title', $seo['title'])
+@section('meta_description', $seo['description'])
+@section('canonical', $seo['canonical'])
+@push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset_v('css/rates.css') }}">
@@ -130,12 +133,13 @@
                 </dl>
                 <p class="rates-note">{{ setting('rates_note', 'Rates are indicative and move with the market. Your final price is confirmed when you place your order.') }}</p>
                 <div class="rates-cta">
-                    @php $goldCategory = \App\Models\Category::active()->where('slug', 'gold-piece')->first(); @endphp
-                    <a href="{{ $goldCategory ? route('shop.index', ['category' => $goldCategory->slug]) : route('shop.index') }}" class="btn btn-solid">Shop gold pieces</a>
+                    <a href="{{ route('shop.category', ['parent' => 'gold-jewellery']) }}" class="btn btn-solid">Shop gold pieces</a>
                     <a href="{{ route('page.contact') }}" class="btn btn-ghost">Ask for a quote</a>
                 </div>
             </div>
         </div>
     </section>
 </div>
+
+@include('partials.seo-content')
 @endsection

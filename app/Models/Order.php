@@ -32,7 +32,8 @@ class Order extends Model
     protected $fillable = [
         'order_number', 'user_id', 'status', 'payment_status', 'payment_method', 'bank_account_id',
         'payment_screenshot', 'payment_reference', 'payer_name', 'payment_note', 'payment_verified_at',
-        'subtotal', 'discount', 'coupon_code', 'shipping_fee', 'tax', 'payment_fee', 'total',
+        'subtotal', 'discount', 'coupon_code', 'offer_discount', 'offers', 'packaging_fee', 'packaging_discount',
+        'shipping_fee', 'tax', 'payment_fee', 'total',
         'ship_name', 'ship_phone', 'ship_address', 'ship_city', 'ship_state',
         'ship_postal', 'ship_country', 'order_note', 'tracking_number', 'admin_note',
         'shipped_at', 'delivered_at', 'cancelled_at',
@@ -41,6 +42,10 @@ class Order extends Model
     protected $casts = [
         'subtotal' => 'decimal:2',
         'discount' => 'decimal:2',
+        'offer_discount' => 'decimal:2',
+        'offers' => 'array',
+        'packaging_fee' => 'decimal:2',
+        'packaging_discount' => 'decimal:2',
         'shipping_fee' => 'decimal:2',
         'tax' => 'decimal:2',
         'payment_fee' => 'decimal:2',

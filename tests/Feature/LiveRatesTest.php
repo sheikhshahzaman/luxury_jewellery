@@ -177,6 +177,26 @@ class LiveRatesTest extends TestCase
         $this->get('/')->assertSee('Rs '.number_format($expected));
     }
 
+    public function test_spot_fetch_reprices_live_rate_products_when_the_board_is_auto(): void
+    {
+        MetalRate::where('key', 'gold_1_tola')->update(['pricing' => 'auto', 'buy_margin' => 2, 'sell_margin' => 1]);
+        $product = \App\Models\Product::create([
+            'name' => 'Live Tola', 'slug' => 'live-tola', 'price' => 1, 'stock' => 5, 'is_active' => true,
+            'metal' => 'Gold', 'purity' => '24K', 'weight' => 1, 'weight_unit' => 'tola',
+            'pricing_method' => 'live', 'making_percent' => 0, 'wastage_percent' => 0, 'premium_percent' => 0,
+        ]);
+
+        $this->fakeProvider(gold: 4000, silver: 50, pkr: 280);
+        $this->artisan('rates:fetch')->assertSuccessful();
+        $this->assertEquals(round(4000 / 31.1035 * 11.6638 * 280 * 1.02), (float) $product->fresh()->price);
+
+        // The market moves; the next scheduled fetch moves the product price with the board.
+        $this->travel(5)->minutes();
+        $this->fakeProvider(gold: 3500, silver: 50, pkr: 280);
+        $this->artisan('rates:fetch')->assertSuccessful();
+        $this->assertEquals(round(3500 / 31.1035 * 11.6638 * 280 * 1.02), (float) $product->fresh()->price);
+    }
+
     public function test_auto_priced_item_uses_grams_for_every_unit(): void
     {
         MetalRate::where('metal', 'silver')->update(['pricing' => 'auto', 'buy_margin' => 0, 'sell_margin' => 0]);

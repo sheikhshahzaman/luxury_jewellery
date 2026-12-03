@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Testimonial;
+use App\Support\CategoryTree;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -24,11 +25,12 @@ class DatabaseSeeder extends Seeder
     {
         $this->seedUsers();
         $this->seedSettings();
-        $categories = $this->seedCategories();
-        $products = $this->seedProducts($categories);
+        CategoryTree::sync();
+        self::seedMetalRates(); // the rates board comes first: live-rate products are priced from it
+        (new SampleCatalogSeeder)->run();
+        $products = Product::orderBy('id')->get()->values();
         $this->seedTestimonials();
         $this->seedBankAccounts();
-        self::seedMetalRates();
         $this->seedCoupons();
         $this->seedOrdersAndReviews($products);
         $this->seedNewsletter();
@@ -82,14 +84,14 @@ class DatabaseSeeder extends Seeder
         $defaults = [
             'store_name' => 'Lax Jewellers',
             'store_tagline' => 'Fine jewelry handcrafted in small batches since 1999. Recycled gold, made to last, lifetime care.',
-            'announcement' => 'Complimentary shipping on orders over $150 ✦ Easy 30 day returns',
-            'currency_symbol' => '$',
-            'shipping_fee' => '15',
-            'free_shipping_min' => '150',
+            'announcement' => 'Complimentary shipping on orders over Rs. 50,000 ✦ Easy 30 day returns',
+            'currency_symbol' => 'Rs.',
+            'shipping_fee' => '500',
+            'free_shipping_min' => '50000',
             'tax_rate' => '0',
             'contact_email' => 'care@eluxee.com',
-            'contact_phone' => '+1 (555) 010-1999',
-            'contact_address' => 'Atelier 12, Rua do Ouro, Lisbon, Portugal',
+            'contact_phone' => '',
+            'contact_address' => 'F-7 Markaz, Islamabad, Pakistan',
             'instagram_handle' => '@eluxee',
             'instagram_url' => 'https://instagram.com',
             'marquee_text' => 'Fine Jewelry|Handcrafted|Ethically Sourced|Recycled Gold|Since 1999',
@@ -107,15 +109,15 @@ class DatabaseSeeder extends Seeder
             'value_1_title' => 'Ethically sourced',
             'value_1_text' => 'Certified recycled 18k gold in every piece.',
             'value_2_title' => 'Free worldwide shipping',
-            'value_2_text' => 'Insured express delivery on all orders over $150.',
+            'value_2_text' => 'Insured express delivery on all orders over Rs. 50,000.',
             'value_3_title' => 'Lifetime warranty',
             'value_3_text' => 'Complimentary resizing, polishing and repairs, forever.',
             'value_4_title' => 'Secure checkout',
             'value_4_text' => 'Verified bank transfer with a simple upload-and-confirm flow.',
             'offers_title' => 'Offers & coupons',
             'offers_intro' => 'Copy a code below and paste it in your cart to save on your next order. Codes are limited — use them while they last.',
-            'map_latitude' => '38.7071',
-            'map_longitude' => '-9.1355',
+            'map_latitude' => '33.7210',
+            'map_longitude' => '73.0560',
             'map_embed_url' => '',
             'gallery_images' => json_encode([
                 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=500&q=80',
@@ -129,104 +131,6 @@ class DatabaseSeeder extends Seeder
         foreach ($defaults as $key => $value) {
             Setting::set($key, $value);
         }
-    }
-
-    /** @return array<string, Category> */
-    protected function seedCategories(): array
-    {
-        $rows = [
-            ['name' => 'Rings', 'image' => 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=700&q=80', 'description' => 'Solitaires, bands and statement rings in recycled 18k gold.'],
-            ['name' => 'Necklaces', 'image' => 'https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?w=700&q=80', 'description' => 'Pendants and chains made to be layered and kept.'],
-            ['name' => 'Earrings', 'image' => 'https://images.unsplash.com/photo-1590166223826-12dee1677420?w=700&q=80', 'description' => 'Studs, hoops and sculptural pairs for every hour.'],
-            ['name' => 'Bracelets', 'image' => 'https://images.unsplash.com/photo-1610694955371-d4a3e0ce4b52?w=700&q=80', 'description' => 'Cuffs and chains finished by hand in our atelier.'],
-            ...self::extraCategories(),
-        ];
-
-        $categories = [];
-        foreach ($rows as $i => $row) {
-            $categories[$row['name']] = Category::create([
-                'name' => $row['name'],
-                'slug' => Str::slug($row['name']),
-                'description' => $row['description'],
-                'image' => $row['image'],
-                'sort_order' => $i,
-            ]);
-        }
-
-        return $categories;
-    }
-
-    /** @return \Illuminate\Support\Collection<int, Product> */
-    protected function seedProducts(array $categories)
-    {
-        $img = fn (string $id, int $w = 800) => "https://images.unsplash.com/{$id}?w={$w}&q=80";
-
-        $pool = [
-            'photo-1515562141207-7a88fb7ce338', 'photo-1599643478518-a784e5dc4c8f',
-            'photo-1611591437281-460bfbe1220a', 'photo-1611652022419-a9419f74343d',
-            'photo-1608042314453-ae338d80c427', 'photo-1535632066927-ab7c9ab60908',
-            'photo-1605100804763-247f67b3557e', 'photo-1601121141461-9d6647bca1ed',
-            'photo-1590166223826-12dee1677420', 'photo-1610694955371-d4a3e0ce4b52',
-            'photo-1617038220319-276d3cfab638', 'photo-1620656798579-1984d9e87df7',
-            'photo-1610694955371-d4a3e0ce4b52', 'photo-1602173574767-37ac01994b2a',
-        ];
-
-        $details = "Materials\n· Recycled 18k gold\n· Polished and inspected by hand\n· Signed and numbered certificate\n\nCare\n· Store in the provided pouch\n· Complimentary lifetime polishing and resizing";
-
-        $rows = [
-            // name, category, price, sale, stock, tag, featured, image
-            ['Aurelia Band Duo', 'Rings', 860, 780, 14, 'Bestseller', true, 0],
-            ['Solene Solitaire', 'Rings', 1240, null, 9, 'New', true, 1],
-            ['Ivy Gemstone Set', 'Necklaces', 720, null, 18, null, true, 2],
-            ['Muse Twin Rings', 'Rings', 540, 480, 22, null, true, 3],
-            ['Elara Sculpt Pair', 'Earrings', 980, null, 7, 'Limited', true, 4],
-            ['Vermeil Heritage Set', 'Necklaces', 1480, null, 5, null, true, 5],
-            ['Signet of Hours', 'Rings', 690, null, 16, null, false, 6],
-            ['Cascade Pendant', 'Necklaces', 890, 790, 12, 'Bestseller', false, 7],
-            ['Petite Orbit Studs', 'Earrings', 420, null, 30, null, false, 8],
-            ['Linea Chain Cuff', 'Bracelets', 640, null, 11, null, false, 9],
-            ['Gilded Hour Choker', 'Necklaces', 1120, 990, 6, 'Limited', false, 10],
-            ['Atelier Pearl Drops', 'Earrings', 560, null, 20, null, false, 11],
-            ['Meridian Bangle', 'Bracelets', 750, null, 13, null, false, 12],
-            ['Lumen Stacking Ring', 'Rings', 380, 340, 40, null, false, 13],
-            ['Sable Rope Chain', 'Necklaces', 830, null, 15, null, false, 0],
-            ['Crescent Ear Cuffs', 'Earrings', 460, null, 24, 'New', false, 1],
-            ['Odessa Tennis Bracelet', 'Bracelets', 1650, 1480, 4, 'Limited', false, 2],
-            ['Nova Trio Band', 'Rings', 720, null, 17, null, false, 3],
-            ['Voile Lariat', 'Necklaces', 940, null, 8, null, false, 4],
-            ['Ember Huggie Hoops', 'Earrings', 510, 450, 26, null, false, 5],
-        ];
-
-        $products = collect();
-        foreach ($rows as $i => [$name, $cat, $price, $sale, $stock, $tag, $featured, $imgIdx]) {
-            $product = Product::create([
-                'category_id' => $categories[$cat]->id,
-                'name' => $name,
-                'slug' => Str::slug($name),
-                'sku' => 'ELX-'.strtoupper(substr($cat, 0, 1)).'-'.str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT),
-                'description' => "The {$name} is cast in small batches from recycled 18k gold and finished entirely by hand. Designed to be worn daily and kept for decades.",
-                'details' => $details,
-                'price' => $price,
-                'sale_price' => $sale,
-                'stock' => $stock,
-                'image' => $img($pool[$imgIdx]),
-                'tag' => $tag,
-                'is_featured' => $featured,
-                'is_active' => true,
-            ] + self::optionPresets($cat));
-
-            // Two extra gallery images from the pool.
-            foreach ([($imgIdx + 3) % count($pool), ($imgIdx + 7) % count($pool)] as $order => $poolIdx) {
-                $product->images()->create([
-                    'path' => $img($pool[$poolIdx]),
-                    'sort_order' => $order,
-                ]);
-            }
-
-            $products->push($product);
-        }
-
-        return $products;
     }
 
     /** Base PKR rates for the live rates board (public so existing databases can be given them). */
@@ -254,61 +158,6 @@ class DatabaseSeeder extends Seeder
             $key = $taken[] = MetalRate::makeKey($metal, $quantity, $unit, $note, $taken);
             MetalRate::create(compact('key', 'metal', 'label', 'note', 'unit', 'quantity', 'buy', 'sell') + ['sort_order' => $i]);
         }
-    }
-
-    /** Categories added later; public so existing databases can be given them too. */
-    public static function extraCategories(): array
-    {
-        return [
-            ['name' => 'Gold piece', 'image' => 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=700&q=80', 'description' => 'Solid gold pieces, crafted to be kept and passed on.'],
-            ['name' => 'Jewelry', 'image' => 'https://images.unsplash.com/photo-1608042314453-ae338d80c427?w=700&q=80', 'description' => 'Everyday and occasion jewelry, from delicate to statement.'],
-            ['name' => 'Chain', 'image' => 'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=700&q=80', 'description' => 'Chains in every weight and length, to wear alone or with a pendant.'],
-        ];
-    }
-
-    /**
-     * Demo jewellery options per category (metal, size, engraving).
-     * Public so existing databases can be backfilled with the same presets.
-     */
-    public static function optionPresets(?string $category): array
-    {
-        $metals = [
-            ['name' => 'Yellow gold', 'price' => 0],
-            ['name' => 'White gold', 'price' => 0],
-            ['name' => 'Rose gold', 'price' => 40],
-        ];
-
-        return match ($category) {
-            'Rings' => [
-                'metal_options' => [...$metals, ['name' => 'Platinum', 'price' => 180]],
-                'size_options' => ['5', '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9'],
-                'size_label' => 'Ring size',
-                'engraving_enabled' => true,
-                'engraving_fee' => 25,
-            ],
-            'Necklaces' => [
-                'metal_options' => $metals,
-                'size_options' => ['16 in', '18 in', '20 in'],
-                'size_label' => 'Chain length',
-                'engraving_enabled' => true,
-                'engraving_fee' => 30,
-            ],
-            'Bracelets' => [
-                'metal_options' => $metals,
-                'size_options' => ['S', 'M', 'L'],
-                'size_label' => 'Wrist size',
-                'engraving_enabled' => true,
-                'engraving_fee' => 25,
-            ],
-            'Earrings' => [
-                'metal_options' => $metals,
-                'size_options' => null,
-                'size_label' => null,
-                'engraving_enabled' => false,
-                'engraving_fee' => 0,
-            ],
-            default => [],
-        };
     }
 
     protected function seedTestimonials(): void
@@ -373,7 +222,7 @@ class DatabaseSeeder extends Seeder
             'code' => 'WELCOME10',
             'type' => 'percent',
             'value' => 10,
-            'min_order' => 100,
+            'min_order' => 10000,
             'is_active' => true,
             'is_public' => true,
         ]);
@@ -381,8 +230,8 @@ class DatabaseSeeder extends Seeder
         Coupon::create([
             'code' => 'GILDED50',
             'type' => 'fixed',
-            'value' => 50,
-            'min_order' => 500,
+            'value' => 5000,
+            'min_order' => 50000,
             'max_uses' => 100,
             'expires_at' => now()->addMonths(2),
             'is_active' => true,
@@ -394,7 +243,7 @@ class DatabaseSeeder extends Seeder
             'code' => 'VIP15',
             'type' => 'percent',
             'value' => 15,
-            'min_order' => 300,
+            'min_order' => 30000,
             'is_active' => true,
             'is_public' => false,
         ]);
@@ -454,7 +303,7 @@ class DatabaseSeeder extends Seeder
             if ($couponCode && $coupons->has($couponCode)) {
                 $discount = $coupons[$couponCode]->discountFor($subtotal);
             }
-            $shipping = ($subtotal - $discount) >= 150 ? 0 : 15;
+            $shipping = ($subtotal - $discount) >= 50000 ? 0 : 500;
             $total = round($subtotal - $discount + $shipping, 2);
 
             $bank = $banks->random();
@@ -503,7 +352,7 @@ class DatabaseSeeder extends Seeder
             // Recompute totals from the (randomised) quantities.
             $realSubtotal = round($order->items()->sum('line_total'), 2);
             $realDiscount = ($couponCode && $coupons->has($couponCode)) ? $coupons[$couponCode]->discountFor($realSubtotal) : 0;
-            $realShipping = ($realSubtotal - $realDiscount) >= 150 ? 0 : 15;
+            $realShipping = ($realSubtotal - $realDiscount) >= 50000 ? 0 : 500;
             $order->forceFill([
                 'subtotal' => $realSubtotal,
                 'discount' => $realDiscount,

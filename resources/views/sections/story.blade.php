@@ -46,7 +46,7 @@
                     <h1 class="display" id="story-title">{!! setting('hero_title', 'Jewelry that keeps your <em>finest</em> moments.') !!}</h1>
                     <p>{{ setting('hero_text', 'Handcrafted rings, necklaces, earrings and bangles in gold and silver. Designed to be worn daily, kept for decades.') }}</p>
                     <div class="hero-ctas">
-                        <a class="btn btn-gold" href="{{ route('shop.index') }}">Shop the collection
+                        <a class="btn btn-gold" href="{{ route('home') }}#collections">Shop the collection
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                         </a>
                         <a class="btn btn-light" href="{{ route('rates.index') }}">Today's gold rate</a>
@@ -84,7 +84,7 @@
                                 </ul>
                                 @break
                             @case(4)
-                                <a href="{{ route('shop.index') }}" class="btn btn-gold anx-cta">Shop the collection
+                                <a href="{{ route('home') }}#collections" class="btn btn-gold anx-cta">Shop the collection
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                                 </a>
                                 @break

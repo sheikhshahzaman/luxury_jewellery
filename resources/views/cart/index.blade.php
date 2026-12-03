@@ -16,7 +16,7 @@
             <span class="gem">✦</span>
             <h3>Your cart is empty</h3>
             <p>Discover handcrafted pieces made to be kept for decades.</p>
-            <a href="{{ route('shop.index') }}" class="btn btn-solid">Shop the collection</a>
+            <a href="{{ route('home') }}#collections" class="btn btn-solid">Shop the collection</a>
         </div>
     @else
         <div class="cart-grid">
@@ -53,16 +53,14 @@
                     </div>
                 @endforeach
                 <div style="margin-top:26px">
-                    <a href="{{ route('shop.index') }}" class="link-quiet">← Continue shopping</a>
+                    <a href="{{ route('home') }}#collections" class="link-quiet">← Continue shopping</a>
                 </div>
             </div>
 
             <aside class="summary-card">
                 <h3>Order summary</h3>
                 <div class="sum-row"><span>Subtotal</span><b>{{ price_format($subtotal) }}</b></div>
-                @if ($discount > 0)
-                    <div class="sum-row"><span>Discount ({{ $coupon->code }})</span><b>−{{ price_format($discount) }}</b></div>
-                @endif
+                @include('partials.price-adjustments')
                 <div class="sum-row"><span>Shipping</span>@if ($shipping == 0)<span class="free">Free</span>@else<b>{{ price_format($shipping) }}</b>@endif</div>
                 @if ($tax > 0)
                     <div class="sum-row"><span>Tax</span><b>{{ price_format($tax) }}</b></div>
@@ -77,6 +75,9 @@
                             <button type="submit" aria-label="Remove coupon">×</button>
                         </form>
                     </div>
+                    @unless ($coupon_applied)
+                        <div class="free-ship-note">Not applied: your shopping discount is larger. Offers and coupons are not combined.</div>
+                    @endunless
                 @else
                     <form class="coupon-form" method="POST" action="{{ route('coupon.apply') }}">
                         @csrf

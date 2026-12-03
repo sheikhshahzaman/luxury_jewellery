@@ -18,7 +18,7 @@
                     <span class="gem">✦</span>
                     <h3>No orders yet</h3>
                     <p>Your orders will appear here once you make your first purchase.</p>
-                    <a href="{{ route('shop.index') }}" class="btn btn-solid">Start shopping</a>
+                    <a href="{{ route('home') }}#collections" class="btn btn-solid">Start shopping</a>
                 </div>
             @else
                 <div class="table-wrap">

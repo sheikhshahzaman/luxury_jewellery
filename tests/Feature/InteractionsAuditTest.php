@@ -97,13 +97,14 @@ class InteractionsAuditTest extends TestCase
     public function test_admin_category_update_and_delete(): void
     {
         $this->actingAs($this->admin);
-        $cat = Category::create(['name' => 'Rings', 'slug' => 'rings']);
+        $cat = Category::create(['parent_id' => Category::where('slug', 'gold-jewellery')->value('id'), 'name' => 'Toe Rings', 'slug' => 'toe-rings']);
 
-        $this->put("/admin/categories/{$cat->slug}", ['name' => 'Fine Rings', 'is_active' => 1])
+        $this->put("/admin/categories/{$cat->id}", ['name' => 'Fine Rings', 'is_active' => 1])
             ->assertRedirect(route('admin.categories.index'));
-        $this->assertSame('fine-rings', $cat->fresh()->slug);
+        $this->assertSame('Fine Rings', $cat->fresh()->name);
+        $this->assertSame('toe-rings', $cat->fresh()->slug); // the slug is part of the public URL
 
-        $this->delete("/admin/categories/{$cat->fresh()->slug}")->assertRedirect();
+        $this->delete("/admin/categories/{$cat->id}")->assertRedirect();
         $this->assertDatabaseMissing('categories', ['id' => $cat->id]);
     }
 

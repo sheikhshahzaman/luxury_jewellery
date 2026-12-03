@@ -201,9 +201,7 @@
                     @endforeach
                 </div>
                 <div class="sum-row"><span>Subtotal</span><b>{{ price_format($subtotal) }}</b></div>
-                @if ($discount > 0)
-                    <div class="sum-row"><span>Discount ({{ $coupon->code }})</span><b>−{{ price_format($discount) }}</b></div>
-                @endif
+                @include('partials.price-adjustments')
                 <div class="sum-row"><span>Shipping</span>@if ($shipping == 0)<span class="free">Free</span>@else<b>{{ price_format($shipping) }}</b>@endif</div>
                 @if ($tax > 0)
                     <div class="sum-row"><span>Tax</span><b>{{ price_format($tax) }}</b></div>

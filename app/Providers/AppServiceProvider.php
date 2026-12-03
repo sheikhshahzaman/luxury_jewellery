@@ -22,17 +22,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Active categories for the header menu and footer, loaded once per request.
+        // Category menu (groups + sub-categories) for the header and footer, loaded once per request.
         View::composer(['partials.navbar', 'partials.footer'], function ($view) {
-            $attributes = request()->attributes;
-
-            if (! $attributes->has('navCategories')) {
-                $attributes->set('navCategories', Category::active()->ordered()
-                    ->withCount(['products as count' => fn ($q) => $q->where('is_active', true)])
-                    ->get());
-            }
-
-            $view->with('navCategories', $attributes->get('navCategories'));
+            $view->with('navTree', Category::menuTree());
         });
 
         // Live 1-tola gold and silver rates for the announcement-bar ticker.

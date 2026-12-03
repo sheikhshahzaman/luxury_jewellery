@@ -29,6 +29,18 @@ class SettingController extends Controller
             'free_shipping_min' => ['label' => 'Free shipping above (0 to disable)', 'type' => 'number'],
             'tax_rate' => ['label' => 'Tax rate % (0 to disable)', 'type' => 'number'],
         ],
+        'Offers & packaging' => [
+            'offer_spend_flat_amount' => ['label' => 'Shopping discount: amount off (0 to turn off)', 'type' => 'number', 'default' => '5000'],
+            'offer_spend_flat_min' => ['label' => 'Shopping discount: on shopping of at least', 'type' => 'number', 'default' => '65000'],
+            'offer_spend_percent' => ['label' => 'Shopping discount: % off (0 to turn off)', 'type' => 'number', 'default' => '6'],
+            'offer_spend_percent_min' => ['label' => 'Shopping discount %: on shopping of at least', 'type' => 'number', 'default' => '100000'],
+            'offer_tola_percent' => ['label' => 'Gold jewellery offer: % off (0 to turn off)', 'type' => 'number', 'default' => '4'],
+            'offer_tola_min_weight' => ['label' => 'Gold jewellery offer: for pieces of at least (tola)', 'type' => 'number', 'default' => '5'],
+            'bar_packaging_fee' => ['label' => 'Packaging charge on Gold and Silver Bars', 'type' => 'number', 'default' => '3500'],
+            'bar_packaging_per_bar' => ['label' => 'Charge the packaging for every bar (untick to charge it once per order)', 'type' => 'toggle', 'default' => '1'],
+            'offer_gold_bars_qty' => ['label' => 'Gold bars offer: when buying at least this many gold bars', 'type' => 'number', 'default' => '5'],
+            'offer_gold_bars_packaging_percent' => ['label' => 'Gold bars offer: % off the packaging charge (0 to turn off)', 'type' => 'number', 'default' => '30'],
+        ],
         'Search engines' => [
             'hide_from_search' => ['label' => 'Hide the store from Google and other search engines (noindex, nofollow) — untick when you launch', 'type' => 'toggle', 'default' => '1'],
         ],
@@ -133,6 +145,9 @@ class SettingController extends Controller
             }
         }
         $rules['tax_rate'][] = 'max:100';
+        foreach (['offer_spend_percent', 'offer_tola_percent', 'offer_gold_bars_packaging_percent'] as $percent) {
+            $rules[$percent][] = 'max:100';
+        }
         $request->validate($rules, [], ['*_file' => 'image']);
 
         foreach (self::GROUPS as $fields) {

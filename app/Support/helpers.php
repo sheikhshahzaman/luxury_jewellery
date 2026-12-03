@@ -32,10 +32,13 @@ if (! function_exists('price_format')) {
     function price_format(mixed $amount): string
     {
         $amount = (float) $amount;
-        $symbol = setting('currency_symbol', '$');
+        $symbol = trim((string) setting('currency_symbol', 'Rs.'));
         $decimals = fmod($amount, 1) == 0.0 ? 0 : 2;
 
-        return $symbol.number_format($amount, $decimals);
+        // "Rs. 1,500" for a word/abbreviation, "$1,500" for a sign.
+        $gap = preg_match('/[A-Za-z.]$/', $symbol) ? ' ' : '';
+
+        return $symbol.$gap.number_format($amount, $decimals);
     }
 }
 

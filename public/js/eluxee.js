@@ -193,8 +193,9 @@ const pdPrice = document.getElementById('pdPrice');
 if (pdOptions && pdPrice) {
   const base = parseFloat(pdOptions.dataset.basePrice) || 0;
   const engraveFee = parseFloat(pdOptions.dataset.engravingFee) || 0;
-  const symbol = pdPrice.dataset.symbol || '$';
-  const fmt = n => symbol + (Number.isInteger(Math.round(n * 100) / 100)
+  const symbol = (pdPrice.dataset.symbol || 'Rs.').trim();
+  const gap = /[A-Za-z.]$/.test(symbol) ? ' ' : '';
+  const fmt = n => symbol + gap + (Number.isInteger(Math.round(n * 100) / 100)
     ? Math.round(n).toLocaleString('en-US')
     : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const engraving = pdOptions.querySelector('input[name=engraving]');
@@ -347,11 +348,12 @@ if (ratesSource) {
       .then(r => r.json())
       .then(data => {
         real = data;
+        document.dispatchEvent(new CustomEvent('lux:rates-real', { detail: data })); // exact stored values (product-page rate box)
         lastTick = tickNow();
         show(data.display && data.display.shuffle ? shuffleRates(data, lastTick) : data);
         schedule((data.poll_seconds || 30) * 1000 * factor);
       })
-      .catch(() => schedule(60000));
+      .catch(() => { document.dispatchEvent(new CustomEvent('lux:rates-error')); schedule(60000); });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
   poll(); // real values straight away, so the shuffle can start
@@ -373,6 +375,48 @@ if (ratesSource) {
     });
   });
 }
+
+// Product pages: "Today's Gold/Silver Rate" follows the same rates poll as the ticker (exact stored
+// values, no shuffle, so it always matches how live-rate prices are worked out). When a refresh
+// fails, or the saved rate is older than data-stale-hours, the last rate stays with a note.
+document.querySelectorAll('[data-rate-box]').forEach(box => {
+  const metal = box.dataset.metal;
+  const tolaGrams = parseFloat(box.dataset.tolaGrams) || 11.6638;
+  const staleMs = (parseFloat(box.dataset.staleHours) || 24) * 3600 * 1000;
+  const note = box.querySelector('[data-rate-note]');
+  const time = box.querySelector('[data-rate-time]');
+  const money = n => 'Rs. ' + Math.round(n).toLocaleString('en-US');
+  const gramsPer = { tola: tolaGrams, gram: 1, kg: 1000, oz: 31.1035 };
+  let updated = box.dataset.updated ? new Date(box.dataset.updated) : null;
+
+  const ago = date => {
+    const m = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
+    if (m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    if (m < 1440) return Math.round(m / 60) + ' h ago';
+    return Math.round(m / 1440) + ' d ago';
+  };
+  const refreshNote = forced => {
+    const old = !updated || Date.now() - updated.getTime() > staleMs;
+    if (note) note.hidden = !(forced || old);
+    if (time && updated) time.textContent = 'Updated ' + ago(updated);
+  };
+
+  document.addEventListener('lux:rates-real', ({ detail }) => {
+    const rows = (detail.prices || []).filter(r => r.metal === metal);
+    const row = rows.find(r => r.unit === 'tola' && Number(r.quantity) === 1) || rows[0];
+    if (!row) { refreshNote(true); return; }
+    const perGram = row.buy / (Number(row.quantity) * (gramsPer[row.unit] || 1));
+    const tola = box.querySelector('[data-rate-tola]');
+    const gram = box.querySelector('[data-rate-gram]');
+    if (tola) tola.textContent = money(perGram * tolaGrams);
+    if (gram) gram.textContent = money(perGram);
+    if (row.updated_at) updated = new Date(row.updated_at);
+    refreshNote(false);
+  });
+  document.addEventListener('lux:rates-error', () => refreshNote(true));
+  setInterval(() => refreshNote(false), 60000);
+});
 
 // Testimonial carousel: cards on a curved rail, the active one in the spotlight.
 document.querySelectorAll('[data-testimonials]').forEach(stage => {

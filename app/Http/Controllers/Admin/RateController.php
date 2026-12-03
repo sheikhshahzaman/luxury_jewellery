@@ -7,6 +7,7 @@ use App\Models\MetalRate;
 use App\Models\MetalRateChange;
 use App\Models\Setting;
 use App\Services\LiveRates;
+use App\Services\ProductPricing;
 use App\Services\SpotRates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ class RateController extends Controller
      * item takes its margins and is priced from spot from then on. Each change
      * is written together with its audit record; the spot fetch never writes here.
      */
-    public function update(Request $request, LiveRates $live): RedirectResponse
+    public function update(Request $request, LiveRates $live, ProductPricing $pricing): RedirectResponse
     {
         $data = $request->validate([
             'rows' => ['array'],
@@ -163,10 +164,12 @@ class RateController extends Controller
             Setting::set($key, (string) $data[$key]);
         }
         LiveRates::forget();
+        $repriced = $pricing->repriceAll(); // products set to live-rate pricing follow the new board
 
-        return back()->with('success', $changed
+        return back()->with('success', ($changed
             ? "Prices saved — $changed ".str('price')->plural($changed).' updated on the website.'
-            : 'Saved. No buy or sell prices changed.');
+            : 'Saved. No buy or sell prices changed.')
+            .($repriced ? " $repriced live-rate ".str('product')->plural($repriced).' repriced.' : ''));
     }
 
     /** Choose automatic or manual spot rates; in manual mode, save the typed values. */
@@ -220,10 +223,11 @@ class RateController extends Controller
             .($failed ? ' Kept the last value for '.implode(', ', array_keys($failed)).'.' : ''));
     }
 
-    public function destroy(MetalRate $rate): RedirectResponse
+    public function destroy(MetalRate $rate, ProductPricing $pricing): RedirectResponse
     {
         $rate->delete();
         LiveRates::forget();
+        $pricing->repriceAll();
 
         return back()->with('success', $rate->displayLabel().' removed from the rates board.');
     }

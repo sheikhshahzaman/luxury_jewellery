@@ -1,7 +1,14 @@
 @extends('layouts.app')
 
-@section('title', $product->name.' — '.setting('store_name', 'Lax Jewellers'))
-@section('meta_description', Str::limit(strip_tags((string) $product->description), 150))
+@section('title', $seo['title'])
+@section('meta_description', $seo['description'])
+@section('canonical', $seo['canonical'])
+@section('og_type', 'product')
+@section('og_image', $seo['image'])
+@if ($seo['robots'])
+    @section('robots', $seo['robots'])
+@endif
+@push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 
 @if (jewellery_model($product->category))
     @push('preload')
@@ -16,9 +23,11 @@
 <div class="container pd">
     <div class="crumbs" style="margin-bottom:36px">
         <a href="{{ route('home') }}">Home</a><span class="sep">✦</span>
-        <a href="{{ route('shop.index') }}">Shop</a><span class="sep">✦</span>
+        @if ($product->category?->parent)
+            <a href="{{ $product->category->parent->url }}">{{ $product->category->parent->name }}</a><span class="sep">✦</span>
+        @endif
         @if ($product->category)
-            <a href="{{ route('shop.index', ['category' => $product->category->slug]) }}">{{ $product->category->name }}</a><span class="sep">✦</span>
+            <a href="{{ $product->category->url }}">{{ $product->category->name }}</a><span class="sep">✦</span>
         @endif
         {{ $product->name }}
     </div>
@@ -27,7 +36,7 @@
         @php $model3d = jewellery_model($product->category); @endphp
         <div class="pd-gallery reveal in">
             <div class="pd-main">
-                <img src="{{ $product->gallery[0] }}" alt="{{ $product->name }}">
+                <img src="{{ $product->gallery[0] }}" alt="{{ $product->name }}{{ $product->purity && $product->metal ? ' — '.$product->purity.' '.Str::lower($product->metal) : '' }}">
                 @if ($model3d)
                     {{-- Illustrative 3D model (resources/js/three/product-viewer.js); follows the metal picker. --}}
                     <div class="pd-3d" data-product-viewer data-model="{{ $model3d }}" data-tone="{{ metal_tone($product->metals()[0]['name'] ?? 'gold') }}" data-lenis-prevent
@@ -62,7 +71,7 @@
             <div class="stars">{{ str_repeat('★', (int) round($product->rating_avg)) }}{{ str_repeat('☆', 5 - (int) round($product->rating_avg)) }}<small>({{ $product->reviews_count }} {{ Str::plural('review', $product->reviews_count) }})</small></div>
 
             <div class="pd-price-row">
-                <span class="pd-price" id="pdPrice" data-symbol="{{ setting('currency_symbol', '$') }}">{{ price_format($product->current_price) }}</span>
+                <span class="pd-price" id="pdPrice" data-symbol="{{ setting('currency_symbol', 'Rs.') }}">{{ price_format($product->current_price) }}</span>
                 @if ($product->has_discount)
                     <span class="pd-price-old">{{ price_format($product->price) }}</span>
                     <span class="pd-save">Save {{ $product->discount_percent }}%</span>
@@ -111,12 +120,42 @@
             @endif
             <form id="wishForm" method="POST" action="{{ route('wishlist.toggle', $product) }}">@csrf</form>
 
+            @if (! empty($metalRate))
+                {{-- Today's rate for this piece's metal, from the store's Live Rates board (refreshed by the same poll as the header ticker). --}}
+                <div class="pd-rate" data-rate-box data-metal="{{ Str::lower($metalRate['metal']) }}"
+                     data-tola-grams="{{ $metalRate['tola_grams'] }}" data-stale-hours="{{ (int) config('rates.stale_after_hours', 24) }}"
+                     @if ($metalRate['updated_at']) data-updated="{{ $metalRate['updated_at']->toIso8601String() }}" @endif>
+                    <div class="pd-rate-head">
+                        <span class="pd-rate-title"><span class="pd-rate-dot" aria-hidden="true"></span>Today's {{ $metalRate['metal'] }} Rate</span>
+                        @if ($metalRate['updated_at'])
+                            <span class="pd-rate-time" data-rate-time>Updated {{ $metalRate['updated_at']->diffForHumans() }}</span>
+                        @endif
+                    </div>
+                    <dl class="pd-rate-rows">
+                        <div><dt>{{ $metalRate['metal'] }} Rate (Per Tola)</dt><dd data-rate-tola>{{ price_format($metalRate['per_tola']) }}</dd></div>
+                        <div><dt>{{ $metalRate['metal'] }} Rate (Per Gram)</dt><dd data-rate-gram>{{ price_format($metalRate['per_gram']) }}</dd></div>
+                    </dl>
+                    <p class="pd-rate-note" data-rate-note @unless ($metalRate['stale']) hidden @endunless>
+                        Showing the last available rate. It may not be current.
+                    </p>
+                </div>
+            @endif
+
             <dl class="pd-meta">
                 @if ($product->sku)
                     <div><dt>SKU</dt><dd>{{ $product->sku }}</dd></div>
                 @endif
                 @if ($product->category)
-                    <div><dt>Category</dt><dd>{{ $product->category->name }}</dd></div>
+                    <div><dt>Category</dt><dd>{{ $product->category->parent ? $product->category->parent->name.' › ' : '' }}{{ $product->category->name }}</dd></div>
+                @endif
+                @if ($product->metal)
+                    <div><dt>Metal</dt><dd>{{ $product->metal }}</dd></div>
+                @endif
+                @if ($product->purity)
+                    <div><dt>Purity</dt><dd>{{ $product->purity }}</dd></div>
+                @endif
+                @if ($product->weight_label)
+                    <div><dt>Weight</dt><dd>{{ $product->weight_label }}</dd></div>
                 @endif
                 <div><dt>Payment</dt><dd>{{ payment_methods_summary() }}</dd></div>
                 <div><dt>Shipping</dt><dd>@if((float) setting('free_shipping_min', 150) > 0) Free over {{ price_format(setting('free_shipping_min', 150)) }} @else {{ price_format(setting('shipping_fee', 15)) }} flat @endif</dd></div>
@@ -132,6 +171,8 @@
         <div class="pd-details-body">{{ $product->details }}</div>
     </div>
 @endif
+
+@include('partials.seo-content', ['seo' => $seo + ['faq_title' => 'Questions about this piece']])
 
 <div class="container pd-section" id="reviews">
     <div class="eyebrow" style="margin-bottom:14px">Kind words</div>
@@ -200,7 +241,7 @@
                     <div class="eyebrow">You may also love</div>
                     <h2 class="display" style="margin-top:16px">Related pieces</h2>
                 </div>
-                <a href="{{ route('shop.index') }}" class="link-more">View all products</a>
+                <a href="{{ $product->category?->url ?? route('home').'#collections' }}" class="link-more">View all products</a>
             </div>
             <div class="prod-grid">
                 @foreach ($related as $rel)

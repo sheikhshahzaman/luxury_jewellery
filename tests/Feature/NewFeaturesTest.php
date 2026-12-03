@@ -18,7 +18,8 @@ class NewFeaturesTest extends TestCase
 
     protected function product(string $name, float $price, bool $featured = false): Product
     {
-        $cat = Category::firstOrCreate(['slug' => 'rings'], ['name' => 'Rings']);
+        $cat = Category::where('slug', 'rings')
+            ->whereHas('parent', fn ($q) => $q->where('slug', 'gold-jewellery'))->firstOrFail();
 
         return Product::create([
             'category_id' => $cat->id, 'name' => $name, 'slug' => str($name)->slug(),
@@ -111,11 +112,11 @@ class NewFeaturesTest extends TestCase
         $this->product('Aurelia Band', 800, true);
 
         // Guest: heart links to login.
-        $this->get('/shop')->assertOk()->assertSee('card-wish');
+        $this->get('/gold-jewellery/rings')->assertOk()->assertSee('card-wish');
 
         // Auth: heart is a toggle form.
         $user = User::create(['name' => 'C', 'email' => 'c@t.com', 'password' => 'password']);
-        $this->actingAs($user)->get('/shop')->assertOk()->assertSee(route('wishlist.toggle', Product::first()));
+        $this->actingAs($user)->get('/gold-jewellery/rings')->assertOk()->assertSee(route('wishlist.toggle', Product::first()));
     }
 
     // ---------- Admin editability ----------

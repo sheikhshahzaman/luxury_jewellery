@@ -18,7 +18,7 @@
                     <span class="gem">✦</span>
                     <h3>Your wishlist is empty</h3>
                     <p>Tap the heart on any piece to save it here.</p>
-                    <a href="{{ route('shop.index') }}" class="btn btn-solid">Explore the collection</a>
+                    <a href="{{ route('home') }}#collections" class="btn btn-solid">Explore the collection</a>
                 </div>
             @else
                 <div class="wish-grid">

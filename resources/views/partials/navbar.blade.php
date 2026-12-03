@@ -9,25 +9,20 @@
             </a>
             <ul class="nav-links">
                 <li><a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')])>Home</a></li>
-                <li><a href="{{ route('shop.index') }}" @class(['active' => (request()->routeIs('shop.*') && ! request('category')) || request()->routeIs('product.*')])>Shop</a></li>
-                @if ($navCategories->isNotEmpty())
+                @foreach ($navTree as $group)
                     <li class="nav-dropdown" data-dropdown>
-                        <button type="button" class="nav-drop-btn @if(request('category')) active @endif" aria-expanded="false" aria-controls="categoryMenu">
-                            Categories
+                        <button type="button" class="nav-drop-btn @if(request()->route('parent') === $group->slug) active @endif" aria-expanded="false" aria-controls="menu-{{ $group->slug }}">
+                            {{ $group->name }}
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
-                        <div class="nav-menu" id="categoryMenu">
-                            @foreach ($navCategories as $navCategory)
-                                <a href="{{ route('shop.index', ['category' => $navCategory->slug]) }}" @class(['on' => request('category') === $navCategory->slug])>
-                                    <img src="{{ $navCategory->thumb_url }}" alt="" width="38" height="38">
-                                    <span class="nm-name">{{ $navCategory->name }}</span>
-                                    <span class="nm-count">{{ $navCategory->count }}</span>
-                                </a>
+                        <div class="nav-menu nav-menu-text" id="menu-{{ $group->slug }}">
+                            @foreach ($group->children as $child)
+                                <a href="{{ $child->url }}" @class(['on' => request()->route('parent') === $group->slug && request()->route('child') === $child->slug])>{{ $child->name }}</a>
                             @endforeach
-                            <a href="{{ route('shop.index') }}" class="nm-all">Shop everything</a>
+                            <a href="{{ $group->url }}" class="nm-all">All {{ Str::lower($group->name) }}</a>
                         </div>
                     </li>
-                @endif
+                @endforeach
                 <li><a href="{{ route('rates.index') }}" @class(['nav-rates', 'active' => request()->routeIs('rates.*')])><span class="nav-live" aria-hidden="true"></span>Live rates</a></li>
                 <li><a href="{{ route('page.offers') }}" @class(['active' => request()->routeIs('page.offers')])>Offers</a></li>
                 <li><a href="{{ route('page.about') }}" @class(['active' => request()->routeIs('page.about')])>Our Story</a></li>
@@ -58,7 +53,7 @@
         </nav>
     </div>
     <div class="search-bar" id="searchBar">
-        <form class="container search-form" action="{{ route('shop.index') }}" method="GET" autocomplete="off">
+        <form class="container search-form" action="{{ route('search.index') }}" method="GET" autocomplete="off">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" name="q" id="searchInput" value="{{ request('q') }}" placeholder="Search rings, necklaces, earrings…" aria-label="Search products"
                    data-suggest-url="{{ route('search.suggest') }}">
@@ -68,15 +63,15 @@
     </div>
     <div class="mobile-menu" id="mobileMenu">
         <a href="{{ route('home') }}">Home</a>
-        <a href="{{ route('shop.index') }}">Shop</a>
-        @if ($navCategories->isNotEmpty())
-            <details class="mobile-cats">
-                <summary>Categories</summary>
-                @foreach ($navCategories as $navCategory)
-                    <a href="{{ route('shop.index', ['category' => $navCategory->slug]) }}">{{ $navCategory->name }} <span>{{ $navCategory->count }}</span></a>
+        @foreach ($navTree as $group)
+            <details class="mobile-cats" @if(request()->route('parent') === $group->slug) open @endif>
+                <summary>{{ $group->name }}</summary>
+                @foreach ($group->children as $child)
+                    <a href="{{ $child->url }}">{{ $child->name }}</a>
                 @endforeach
+                <a href="{{ $group->url }}">All {{ Str::lower($group->name) }}</a>
             </details>
-        @endif
+        @endforeach
         <a href="{{ route('rates.index') }}">Live gold &amp; silver rates</a>
         <a href="{{ route('page.offers') }}">Offers</a>
         <a href="{{ route('page.about') }}">Our Story</a>

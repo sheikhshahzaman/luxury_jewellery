@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Support\Slug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -16,19 +16,29 @@ class CategoryController extends Controller
     public function index(): View
     {
         return view('admin.categories.index', [
-            'categories' => Category::ordered()->withCount('products')->get(),
+            'categories' => Category::ordered()->with('parent')->withCount('products')->get(),
         ]);
     }
 
     public function create(): View
     {
-        return view('admin.categories.form', ['category' => new Category]);
+        return view('admin.categories.form', ['category' => new Category, 'groups' => Category::groups()->get()]);
     }
 
+    /** New categories are always a sub-category of one of the four menu groups. */
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
-        $data['slug'] = Slug::unique(Category::class, $data['name']);
+        $data['parent_id'] = $request->validate([
+            'parent_id' => ['required', Rule::exists('categories', 'id')->whereNull('parent_id')->whereIn('slug', Category::GROUP_SLUGS)],
+        ])['parent_id'];
+
+        // Slug = URL segment (/gold-jewellery/<slug>); unique within its group.
+        $base = Str::slug($data['name']) ?: 'category';
+        $data['slug'] = $base;
+        for ($n = 2; Category::where('parent_id', $data['parent_id'])->where('slug', $data['slug'])->exists(); $n++) {
+            $data['slug'] = $base.'-'.$n;
+        }
 
         if ($request->hasFile('image_file')) {
             $data['image'] = $request->file('image_file')->store('categories', 'public');
@@ -48,9 +58,7 @@ class CategoryController extends Controller
     {
         $data = $this->validated($request);
 
-        if ($data['name'] !== $category->name) {
-            $data['slug'] = Slug::unique(Category::class, $data['name'], $category->id);
-        }
+        // The slug is part of the public URL (/gold-jewellery/rings), so renaming never changes it.
 
         if ($request->hasFile('image_file')) {
             $data['image'] = $request->file('image_file')->store('categories', 'public');
@@ -68,6 +76,14 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
+        if ($category->isGroup()) {
+            return back()->with('error', 'Gold/Silver Jewellery and Gold/Silver Bars are the store menu and cannot be deleted.');
+        }
+
+        if ($category->children()->exists()) {
+            return back()->with('error', 'This category has sub-categories. Delete them first.');
+        }
+
         if ($category->products()->exists()) {
             return back()->with('error', 'This category still has products. Move or delete them first.');
         }

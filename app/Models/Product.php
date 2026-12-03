@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ProductPricing;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,7 +23,8 @@ class Product extends Model
     public const ENGRAVING_MAX = 24;
 
     protected $fillable = [
-        'category_id', 'name', 'slug', 'sku', 'description', 'details',
+        'category_id', 'name', 'slug', 'sku', 'metal', 'purity', 'weight', 'weight_unit', 'description', 'details',
+        'pricing_method', 'making_percent', 'wastage_percent', 'premium_percent',
         'price', 'sale_price', 'stock', 'image', 'tag',
         'is_featured', 'is_active', 'rating_avg', 'reviews_count',
         'metal_options', 'size_options', 'size_label', 'engraving_enabled', 'engraving_fee',
@@ -33,6 +35,10 @@ class Product extends Model
         'sale_price' => 'decimal:2',
         'rating_avg' => 'decimal:2',
         'engraving_fee' => 'decimal:2',
+        'weight' => 'decimal:3',
+        'making_percent' => 'decimal:2',
+        'wastage_percent' => 'decimal:2',
+        'premium_percent' => 'decimal:2',
         'metal_options' => 'array',
         'size_options' => 'array',
         'engraving_enabled' => 'boolean',
@@ -40,9 +46,83 @@ class Product extends Model
         'is_active' => 'boolean',
     ];
 
+    public const WEIGHT_UNITS = ['gram' => 'Gram', 'tola' => 'Tola', 'kg' => 'KG', 'oz' => 'Troy oz'];
+
+    public const PRICING_METHODS = ['fixed' => 'Fixed price', 'live' => 'Live rate'];
+
+    protected static function booted(): void
+    {
+        // A live-rate product always carries its current calculated price (and no sale price,
+        // which would no longer match it). If the price can't be worked out, the last one stays.
+        static::saving(function (Product $product) {
+            if (! $product->usesLivePricing()) {
+                return;
+            }
+
+            $price = app(ProductPricing::class)->priceFor($product);
+            if ($price !== null) {
+                $product->price = $price;
+                $product->sale_price = null;
+            } elseif ($product->price === null) {
+                $product->price = 0;
+            }
+        });
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /** Slug of the menu group this product sits in (gold-jewellery, silver-bars …), or null. */
+    public function menuGroupSlug(): ?string
+    {
+        $category = $this->category;
+
+        return ($category?->isGroup() ? $category : $category?->parent)?->slug;
+    }
+
+    /** 'gold' or 'silver' for bars (products under Gold Bars / Silver Bars), else null. */
+    public function barMetal(): ?string
+    {
+        return match ($this->menuGroupSlug()) {
+            'gold-bars' => 'gold',
+            'silver-bars' => 'silver',
+            default => null,
+        };
+    }
+
+    /** The metal whose rate belongs on this product's page: its own metal, else its menu group's. */
+    public function rateMetal(): ?string
+    {
+        if (in_array($this->metal, ['Gold', 'Silver'], true)) {
+            return $this->metal;
+        }
+
+        return match ($this->menuGroupSlug()) {
+            'gold-jewellery', 'gold-bars' => 'Gold',
+            'silver-jewellery', 'silver-bars' => 'Silver',
+            default => null,
+        };
+    }
+
+    public function isGoldJewellery(): bool
+    {
+        return $this->menuGroupSlug() === 'gold-jewellery';
+    }
+
+    /** True when the price follows the live gold/silver rate instead of the typed price. */
+    public function usesLivePricing(): bool
+    {
+        return $this->pricing_method === 'live';
+    }
+
+    /** Weight in grams, whatever unit it was entered in. */
+    public function getWeightGramsAttribute(): ?float
+    {
+        return $this->weight === null
+            ? null
+            : ProductPricing::weightInGrams((float) $this->weight, $this->weight_unit ?: 'gram');
     }
 
     public function category(): BelongsTo
@@ -110,6 +190,24 @@ class Product extends Model
     public function getImageUrlAttribute(): string
     {
         return self::resolveImage($this->image, $this->name);
+    }
+
+    /** "4.2 g" / "1 tola" / "1 kg" — in the unit it was entered in, trailing zeros trimmed; null when no weight is set. */
+    public function getWeightLabelAttribute(): ?string
+    {
+        if ($this->weight === null) {
+            return null;
+        }
+
+        $number = rtrim(rtrim(number_format((float) $this->weight, 3, '.', ''), '0'), '.');
+        $unit = match ($this->weight_unit ?: 'gram') {
+            'tola' => 'tola',
+            'kg' => 'kg',
+            'oz' => 'troy oz',
+            default => 'g',
+        };
+
+        return "{$number} {$unit}";
     }
 
     public function getInStockAttribute(): bool

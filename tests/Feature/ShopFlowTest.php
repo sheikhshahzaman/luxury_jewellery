@@ -42,7 +42,8 @@ class ShopFlowTest extends TestCase
         $this->customer = User::create([
             'name' => 'Customer', 'email' => 'customer@test.com', 'password' => 'password', 'role' => 'customer',
         ]);
-        $this->category = Category::create(['name' => 'Rings', 'slug' => 'rings']);
+        $this->category = Category::where('slug', 'rings')
+            ->whereHas('parent', fn ($q) => $q->where('slug', 'gold-jewellery'))->firstOrFail();
         $this->product = Product::create([
             'category_id' => $this->category->id,
             'name' => 'Test Ring', 'slug' => 'test-ring', 'sku' => 'TR-1',
@@ -63,8 +64,10 @@ class ShopFlowTest extends TestCase
         Testimonial::create(['name' => 'A', 'quote' => 'Lovely.', 'rating' => 5]);
 
         $this->get('/')->assertOk()->assertSee('Test Ring');
-        $this->get('/shop')->assertOk()->assertSee('Test Ring');
-        $this->get('/shop?category=rings&sort=price_asc&min=100&max=900&q=ring')->assertOk();
+        $this->get('/gold-jewellery')->assertOk()->assertSee('Test Ring');
+        $this->get('/gold-jewellery/rings')->assertOk()->assertSee('Test Ring');
+        $this->get('/gold-jewellery/rings?sort=price_asc&min=100&max=900&q=ring')->assertOk();
+        $this->get('/search?q=ring')->assertOk()->assertSee('Test Ring');
         $this->get('/product/test-ring')->assertOk()->assertSee('Test Ring')->assertSee('Save 20%');
         $this->get('/about')->assertOk();
         $this->get('/contact')->assertOk();
@@ -77,7 +80,7 @@ class ShopFlowTest extends TestCase
     {
         $this->product->update(['is_active' => false]);
         $this->get('/product/test-ring')->assertNotFound();
-        $this->get('/shop')->assertDontSee('Test Ring');
+        $this->get('/gold-jewellery/rings')->assertDontSee('Test Ring');
     }
 
     public function test_contact_and_newsletter(): void
@@ -510,7 +513,7 @@ class ShopFlowTest extends TestCase
     public function test_category_with_products_cannot_be_deleted(): void
     {
         $this->actingAs($this->admin);
-        $this->delete('/admin/categories/'.$this->category->slug)->assertSessionHas('error');
+        $this->delete('/admin/categories/'.$this->category->id)->assertSessionHas('error');
         $this->assertDatabaseHas('categories', ['id' => $this->category->id]);
     }
 

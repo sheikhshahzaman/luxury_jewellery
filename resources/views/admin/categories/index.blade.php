@@ -17,7 +17,7 @@
             @forelse ($categories as $category)
                 <tr>
                     <td style="width:56px"><img class="thumb" src="{{ $category->image_url }}" alt=""></td>
-                    <td><a class="row-link" href="{{ route('admin.categories.edit', $category) }}">{{ $category->name }}</a></td>
+                    <td><a class="row-link" href="{{ route('admin.categories.edit', $category) }}">{{ $category->full_name }}</a></td>
                     <td class="muted">{{ $category->slug }}</td>
                     <td>{{ $category->products_count }}</td>
                     <td><span class="badge {{ $category->is_active ? 'b-verified' : 'b-cancelled' }}">{{ $category->is_active ? 'Active' : 'Hidden' }}</span></td>
