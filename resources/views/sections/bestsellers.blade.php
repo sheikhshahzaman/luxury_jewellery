@@ -1,13 +1,14 @@
-<section class="products" id="shop">
+<section class="products hp" id="shop">
     <div class="container">
-        <div class="section-head reveal">
+        <div class="hp-head reveal">
             <div>
-                <div class="eyebrow">{{ setting('bestsellers_eyebrow', 'Most loved') }}</div>
-                <h2 class="display" style="margin-top:16px">{{ setting('bestsellers_title', 'Best sellers') }}</h2>
+                <div class="eyebrow">{{ setting('bestsellers_eyebrow', 'Top selling') }}</div>
+                <h2 class="display">{{ setting('bestsellers_title', 'Best-selling products') }}</h2>
+                <p>These products have sold out recently. They are our top sellers.</p>
             </div>
-            <a href="{{ route('home') }}#collections" class="link-more">View all products</a>
+            <a href="{{ route('shop.category', ['parent' => 'gold-jewellery']) }}" class="link-more">View all products</a>
         </div>
-        <div class="prod-grid">
+        <div class="hp-grid hp-grid-3">
             @foreach ($products as $product)
                 <x-product-card :product="$product" />
             @endforeach

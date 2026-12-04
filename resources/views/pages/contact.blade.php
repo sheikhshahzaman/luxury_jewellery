@@ -6,6 +6,37 @@
 @section('canonical', $seo['canonical'])
 @push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 
+@php
+    // Priority: explicit embed URL (or pasted iframe) → lat/lng via OpenStreetMap → address via Google.
+    $mapRaw = trim((string) setting('map_embed_url'));
+    if ($mapRaw && preg_match('/src="([^"]+)"/', $mapRaw, $m)) {
+        $mapRaw = $m[1];
+    }
+
+    $lat = trim((string) setting('map_latitude'));
+    $lng = trim((string) setting('map_longitude'));
+
+    $mapUrl = null;
+    $mapLink = null;
+    if ($mapRaw !== '') {
+        $mapUrl = $mapRaw;
+    } elseif (is_numeric($lat) && is_numeric($lng)) {
+        $d = 0.01;
+        $bbox = ($lng - $d).','.($lat - $d).','.($lng + $d).','.($lat + $d);
+        $mapUrl = 'https://www.openstreetmap.org/export/embed.html?bbox='.$bbox.'&layer=mapnik&marker='.$lat.','.$lng;
+        $mapLink = 'https://www.openstreetmap.org/?mlat='.$lat.'&mlon='.$lng.'#map=16/'.$lat.'/'.$lng;
+    } elseif (setting('contact_address')) {
+        $mapUrl = 'https://maps.google.com/maps?q='.urlencode(setting('contact_address')).'&z=14&output=embed';
+        $mapLink = 'https://www.google.com/maps/search/?api=1&query='.urlencode(setting('contact_address'));
+    }
+
+    // The shop's own Google Maps place page (Admin → Settings → "Google Maps link") wins for every "open in maps" link.
+    $placeLink = trim((string) setting('map_link_url'));
+    if (filter_var($placeLink, FILTER_VALIDATE_URL)) {
+        $mapLink = $placeLink;
+    }
+@endphp
+
 @section('content')
 <div class="page-strip">
     <div class="container">
@@ -23,19 +54,19 @@
             @if (setting('contact_email'))
                 <div>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                    <div><span>Email</span>{{ setting('contact_email') }}</div>
+                    <div><span>Email</span><a href="mailto:{{ setting('contact_email') }}">{{ setting('contact_email') }}</a></div>
                 </div>
             @endif
             @if (setting('contact_phone'))
                 <div>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
-                    <div><span>Phone</span>{{ setting('contact_phone') }}</div>
+                    <div><span>Phone</span><a href="tel:{{ preg_replace('/[^+\d]/', '', setting('contact_phone')) }}">{{ setting('contact_phone') }}</a></div>
                 </div>
             @endif
             @if (setting('contact_address'))
                 <div>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                    <div><span>Atelier</span>{{ setting('contact_address') }}</div>
+                    <div><span>Atelier</span>@if ($mapLink)<a href="{{ $mapLink }}" target="_blank" rel="noopener">{{ setting('contact_address') }}</a>@else{{ setting('contact_address') }}@endif</div>
                 </div>
             @endif
         </div>
@@ -79,30 +110,6 @@
     </div>
 </div>
 
-@php
-    // Priority: explicit embed URL (or pasted iframe) → lat/lng via OpenStreetMap → address via Google.
-    $mapRaw = trim((string) setting('map_embed_url'));
-    if ($mapRaw && preg_match('/src="([^"]+)"/', $mapRaw, $m)) {
-        $mapRaw = $m[1];
-    }
-
-    $lat = trim((string) setting('map_latitude'));
-    $lng = trim((string) setting('map_longitude'));
-
-    $mapUrl = null;
-    $mapLink = null;
-    if ($mapRaw !== '') {
-        $mapUrl = $mapRaw;
-    } elseif (is_numeric($lat) && is_numeric($lng)) {
-        $d = 0.01;
-        $bbox = ($lng - $d).','.($lat - $d).','.($lng + $d).','.($lat + $d);
-        $mapUrl = 'https://www.openstreetmap.org/export/embed.html?bbox='.$bbox.'&layer=mapnik&marker='.$lat.','.$lng;
-        $mapLink = 'https://www.openstreetmap.org/?mlat='.$lat.'&mlon='.$lng.'#map=16/'.$lat.'/'.$lng;
-    } elseif (setting('contact_address')) {
-        $mapUrl = 'https://maps.google.com/maps?q='.urlencode(setting('contact_address')).'&z=14&output=embed';
-        $mapLink = 'https://www.google.com/maps/search/?api=1&query='.urlencode(setting('contact_address'));
-    }
-@endphp
 @if ($mapUrl)
     <div class="container" style="padding-bottom:96px">
         <div class="map-embed reveal">

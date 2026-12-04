@@ -1,4 +1,4 @@
-{{-- Store logo: an uploaded logo (Settings → Brand) wins; otherwise the diamond mark + store name. --}}
+{{-- Store logo: an uploaded logo (Settings → Brand) wins; otherwise the LA monogram mark + store name. --}}
 @if (setting('logo'))
     <img src="{{ setting_image('logo') }}" alt="{{ setting('store_name', 'Lax Jewellers') }}" class="brand-logo">
 @else

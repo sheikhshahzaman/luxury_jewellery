@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     @php
         // Sections hold already-escaped text, so they are printed raw below.
         $seoTitle = trim($__env->yieldContent('title')) ?: e(setting('store_name', 'Lax Jewellers').' — Fine Jewelry');

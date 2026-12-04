@@ -10,9 +10,10 @@
             <ul class="nav-links">
                 <li><a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')])>Home</a></li>
                 @foreach ($navTree as $group)
+                    @php $navLabel = preg_replace('/\s+jewell?ery$/i', '', $group->name); @endphp
                     <li class="nav-dropdown" data-dropdown>
                         <button type="button" class="nav-drop-btn @if(request()->route('parent') === $group->slug) active @endif" aria-expanded="false" aria-controls="menu-{{ $group->slug }}">
-                            {{ $group->name }}
+                            {{ $navLabel }}
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                         <div class="nav-menu nav-menu-text" id="menu-{{ $group->slug }}">
@@ -64,8 +65,9 @@
     <div class="mobile-menu" id="mobileMenu">
         <a href="{{ route('home') }}">Home</a>
         @foreach ($navTree as $group)
+            @php $navLabel = preg_replace('/\s+jewell?ery$/i', '', $group->name); @endphp
             <details class="mobile-cats" @if(request()->route('parent') === $group->slug) open @endif>
-                <summary>{{ $group->name }}</summary>
+                <summary>{{ $navLabel }}</summary>
                 @foreach ($group->children as $child)
                     <a href="{{ $child->url }}">{{ $child->name }}</a>
                 @endforeach

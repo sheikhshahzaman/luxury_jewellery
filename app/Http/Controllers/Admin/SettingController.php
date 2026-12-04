@@ -54,6 +54,7 @@ class SettingController extends Controller
             'contact_address' => ['label' => 'Address (also used for the map)', 'type' => 'text'],
             'map_latitude' => ['label' => 'Map latitude (e.g. 38.7071 — shows a reliable OpenStreetMap)', 'type' => 'text'],
             'map_longitude' => ['label' => 'Map longitude (e.g. -9.1355)', 'type' => 'text'],
+            'map_link_url' => ['label' => 'Google Maps link (opens when visitors click the address / "Open in maps")', 'type' => 'text'],
             'map_embed_url' => ['label' => 'Map embed URL / iframe (optional — overrides lat/lng & address)', 'type' => 'text'],
             'instagram_handle' => ['label' => 'Instagram handle', 'type' => 'text'],
             'instagram_url' => ['label' => 'Instagram URL', 'type' => 'text'],

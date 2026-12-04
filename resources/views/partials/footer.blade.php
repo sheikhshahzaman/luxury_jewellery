@@ -31,7 +31,7 @@
                         <li><a href="mailto:{{ setting('contact_email') }}">{{ setting('contact_email') }}</a></li>
                     @endif
                     @if (setting('contact_phone'))
-                        <li><a href="tel:{{ setting('contact_phone') }}">{{ setting('contact_phone') }}</a></li>
+                        <li><a href="tel:{{ preg_replace('/[^+\d]/', '', setting('contact_phone')) }}">{{ setting('contact_phone') }}</a></li>
                     @endif
                     @if (setting('contact_address'))
                         <li><span style="font-size:14px">{{ setting('contact_address') }}</span></li>

@@ -78,6 +78,9 @@ class NewFeaturesTest extends TestCase
     public function test_contact_shows_map_from_address(): void
     {
         Setting::set('contact_address', 'Lisbon, Portugal');
+        Setting::set('map_embed_url', '');
+        Setting::set('map_latitude', '');
+        Setting::set('map_longitude', '');
         Setting::flushCache();
 
         $this->get('/contact')->assertOk()->assertSee('maps.google.com/maps', false);
@@ -88,6 +91,7 @@ class NewFeaturesTest extends TestCase
         Setting::set('contact_address', 'Lisbon, Portugal');
         Setting::set('map_latitude', '38.7071');
         Setting::set('map_longitude', '-9.1355');
+        Setting::set('map_embed_url', '');
         Setting::flushCache();
 
         $this->get('/contact')->assertOk()
@@ -153,8 +157,8 @@ class NewFeaturesTest extends TestCase
         ])->assertRedirect();
 
         Setting::flushCache();
+        $this->get('/about')->assertSee('Conflict-free diamonds');
         $this->get('/')
-            ->assertSee('Conflict-free diamonds')
             ->assertSee('Our favourites')
             ->assertSee('Join our list');
     }

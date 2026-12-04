@@ -98,18 +98,51 @@ class Groups
             'home' => [
                 'title' => 'LAX Jewellers | Gold & Silver Jewellery in Islamabad',
                 'description' => 'LAX Jewellers is a jewellery store in F-7 Markaz, Islamabad. Shop gold and silver jewellery, gold bars and silver bars, with today’s rates shown online.',
-                'body_title' => 'Gold and silver jewellery from LAX Jewellers, Islamabad',
+                'body_eyebrow' => 'Your gold shop and silver shop in Islamabad',
+                'body_title' => 'Gold and silver jewellery in Islamabad at LAX Jewellers',
                 'body' => [
-                    'LAX Jewellers is a jewellery store in F-7 Markaz, Islamabad, selling gold jewellery, silver jewellery, gold bars and silver bars. Rings, necklaces, chains, earrings, bracelets, bangles, pendants, sets, nose pins and anklets are all listed with their metal, purity and weight, so you can compare pieces and know exactly what you are buying.',
-                    'Prices are tied to the market where it matters. Many pieces are priced from the day’s gold or silver rate shown on our Live Rates page, with the weight, purity and making charge added, and each product page shows the rate it uses. Bars are priced the same way, with their packaging charge on a separate line.',
-                    'You can shop online, view our offers and coupons, or visit the store to see the jewellery in person.',
+                    'LAX Jewellers Islamabad is a gold shop and silver shop in F-7 Markaz, selling gold jewellery in Islamabad, silver jewellery in Islamabad, gold bars and silver bars. Rings, necklaces, chains, earrings, bracelets, bangles, pendants, sets, nose pins and anklets are all listed with their metal, purity and weight, so you can compare pieces and know exactly what you are buying.',
+                    'Prices are tied to the market where it matters. Many pieces are priced from the day’s gold or silver rate shown on our Live Rates page, with the weight, purity and making charge added, and each product page shows the rate it uses. Gold bars and silver bars are priced the same way, with their packaging charge on a separate line.',
+                    'Choosing the best jewellery shop is a personal decision, so we show the purity, weight, rate and price of every piece openly and invite you to compare. You can shop online, view our offers and coupons, or visit the store at Shop LG-18, Pakland Trade Center, Jinnah Super Market, F-7 Markaz, to see the jewellery in person.',
+                ],
+                'faq_title' => 'Frequently asked questions about LAX Jewellers',
+                'faq_groups' => [
+                    'Location and store' => 4,
+                    'Gold and silver jewellery' => 4,
+                    'Gold bars and silver bars' => 3,
+                    'Rates and pricing' => 4,
+                    'Online shopping' => 3,
+                    'About the brand' => 4,
                 ],
                 'faqs' => [
-                    ['Where is LAX Jewellers located?', 'LAX Jewellers is in F-7 Markaz, Islamabad.'],
-                    ['Does LAX Jewellers sell both gold and silver jewellery?', 'Yes. We sell gold jewellery in 22K, 21K and 18K, and silver jewellery in 925 sterling silver, along with gold and silver bars.'],
-                    ['Can I buy gold bars from LAX Jewellers?', 'Yes. We list gold bars from 1 gram to 1 kg, with the weight, purity and day’s gold rate on each page.'],
-                    ['How do I see today’s gold and silver rates?', 'The Live Rates page shows today’s gold and silver rates per tola, per gram and per kilogram, and each product page shows the rate for its own metal.'],
-                    ['Can I order online?', 'Yes. Add pieces to your cart and choose a payment option at checkout.'],
+                    // Location and store
+                    ['Where is LAX Jewellers located in Islamabad?', 'LAX Jewellers is in F-7 Markaz, Islamabad, at Shop LG-18, Pakland Trade Center, Jinnah Super Market, F-7 Markaz, Islamabad, Pakistan. You can open our Google Maps location for directions.'],
+                    ['What is the complete address of LAX Jewellers?', 'Shop LG-18, Pakland Trade Center, Jinnah Super Market, F-7 Markaz, Islamabad, Pakistan.'],
+                    ['How can customers visit LAX Jewellers at F-7 Markaz?', 'Come to Jinnah Super Market in F-7 Markaz and look for Pakland Trade Center, where our store is Shop LG-18. Open our Google Maps location on your phone for directions, and check the listing or call us before you travel to confirm opening hours.'],
+                    ['Is LAX Jewellers one of the best jewellery shops in Islamabad?', 'That is for our customers to judge, and we do not claim a ranking. What we can tell you is what we offer: gold and silver jewellery, gold bars and silver bars, every piece listed with its metal, purity and weight, and prices shown openly from the day’s rates. Visit the store or browse online and compare for yourself.'],
+                    // Gold and silver jewellery
+                    ['Does LAX Jewellers sell gold and silver jewellery?', 'Yes. We sell gold jewellery in 22K, 21K and 18K and silver jewellery in 925 sterling silver, in our F-7 Markaz store and online.'],
+                    ['What gold purities are available at LAX Jewellers?', 'Our gold jewellery is listed in 22K, 21K and 18K. The purity is shown on every product page next to the weight, so you always know what you are buying.'],
+                    ['Does LAX Jewellers offer 925 sterling silver jewellery?', 'Yes. Our silver jewellery is 925 sterling silver, which means 92.5% pure silver. The purity and weight are listed on each product page.'],
+                    ['What types of gold and silver jewellery are available?', 'We list rings, necklaces, chains, earrings, bracelets, bangles, pendants, sets, nose pins and anklets in both gold and silver. You can browse them by metal and type from the menu.'],
+                    // Gold bars and silver bars
+                    ['Can I buy gold bars from LAX Jewellers?', 'Yes. We list gold bars from 1 gram to 1 kg, with the weight, purity and the day’s gold rate on each page. The packaging charge is shown on a separate line.'],
+                    ['Does LAX Jewellers sell silver bars?', 'Yes. We list silver bars from 1 gram to 1 kg, priced from the day’s silver rate, with the weight and the packaging charge shown on each product page.'],
+                    ['What gold bar weights are available?', 'Gold bars are listed in 1 gram, 2.5 gram, 5 gram, 10 gram, 1 tola, 10 tola and 1 kg sizes. Silver bars come in the same sizes.'],
+                    // Rates and pricing
+                    ['How can I check today’s gold and silver rates?', 'The Live Rates page shows today’s gold and silver rates per tola, per gram and per kilogram. Each product page also shows the rate used for its own metal.'],
+                    ['How are gold jewellery prices calculated?', 'Many gold pieces are priced from the day’s gold rate: the rate per gram, multiplied by the piece’s weight and purity, plus the making charge. The product page shows the rate it uses. Some pieces have a fixed price instead, and the page says so.'],
+                    ['How are silver jewellery prices calculated?', 'Silver jewellery priced on the live rate works the same way: the day’s silver rate per gram, multiplied by weight and purity, plus the making charge. Pieces with a fixed price are marked on their product page.'],
+                    ['Are making charges included in jewellery prices?', 'The price on a product page is the price for that piece, with its making charge included where one applies. For gold bars and silver bars, the packaging charge is shown on a separate line, so you can see exactly what you pay for.'],
+                    // Online shopping
+                    ['Can I order jewellery online from LAX Jewellers?', 'Yes. Add pieces to your cart, then choose a payment option at checkout. You can also visit the store in F-7 Markaz if you would rather see the jewellery in person.'],
+                    ['How can I view offers and coupons?', 'The Offers page lists our current offers and coupons. Shopping discounts apply automatically in your cart once it reaches the required amount, and coupon codes are entered in the cart.'],
+                    ['How can I contact LAX Jewellers?', 'Email Shop@laxjewellers.com, call +92 326 1167111, use the contact form on our Contact page, or visit Shop LG-18, Pakland Trade Center, Jinnah Super Market, F-7 Markaz, Islamabad, Pakistan.'],
+                    // About the brand
+                    ['Is LAX Jewellers a leading Pakistani jewellery brand?', 'LAX Jewellers is a new jewellery brand based in Islamabad, and we do not claim a market ranking. We focus on clear listings, openly shown rates and a store you can visit in F-7 Markaz, so customers can decide for themselves.'],
+                    ['Is LAX Jewellers the biggest Pakistani jewellery brand?', 'We do not make that claim, because we have no verified figure to support it. LAX Jewellers is an Islamabad jewellery store selling gold and silver jewellery and bars, with every piece listed by metal, purity and weight.'],
+                    ['Where can I find the best gold shop in Islamabad?', 'The best gold shop is the one that suits what you want to buy, so compare purity, weight and price. LAX Jewellers is a gold shop in F-7 Markaz, Islamabad, selling gold jewellery in 22K, 21K and 18K and gold bars, with the day’s gold rate shown on our Live Rates page.'],
+                    ['Where can I find a silver shop in Islamabad?', 'LAX Jewellers is a silver shop in F-7 Markaz, Islamabad, with 925 sterling silver jewellery and silver bars in sizes from 1 gram to 1 kg. You can browse online or visit Shop LG-18, Pakland Trade Center, Jinnah Super Market.'],
                 ],
             ],
             'rates' => [
