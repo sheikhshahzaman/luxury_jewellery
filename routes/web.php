@@ -9,6 +9,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\RatePagesController;
 use App\Http\Controllers\RatesController;
 use App\Http\Controllers\ReviewController;
@@ -40,6 +41,10 @@ Route::get('/{parent}/{child?}', [ShopController::class, 'category'])
 
 Route::get('/offers', [PageController::class, 'offers'])->name('page.offers');
 Route::get('/rates', [RatesController::class, 'index'])->name('rates.index');
+Route::get('/news', [PostController::class, 'newsIndex'])->name('news.index');
+Route::get('/news/{slug}', [PostController::class, 'newsShow'])->name('news.show');
+Route::get('/blogs', [PostController::class, 'blogIndex'])->name('blog.index');
+Route::get('/blogs/{slug}', [PostController::class, 'blogShow'])->name('blog.show');
 Route::get('/gold-rate', [RatePagesController::class, 'gold'])->name('rate.gold');
 Route::get('/silver-rate', [RatePagesController::class, 'silver'])->name('rate.silver');
 Route::get('/diamond-rate', [RatePagesController::class, 'diamond'])->name('rate.diamond');
@@ -138,6 +143,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::resource('bank-accounts', Admin\BankAccountController::class)->except(['show']);
     Route::resource('coupons', Admin\CouponController::class)->except(['show']);
     Route::resource('testimonials', Admin\TestimonialController::class)->except(['show']);
+    Route::resource('posts', Admin\PostController::class)->except(['show']);
 
     Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
     Route::get('customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');

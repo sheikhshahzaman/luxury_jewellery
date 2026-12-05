@@ -161,6 +161,76 @@ class Seo
     }
 
     // ------------------------------------------------------------------
+    // News and Gold Information (blog)
+    // ------------------------------------------------------------------
+
+    /** Listing page: /news or /blogs, optionally for one category and page. */
+    public static function postIndex(array $section, ?array $category, int $page): array
+    {
+        $url = route($section['index']);
+        $query = array_filter(['category' => $category['slug'] ?? null, 'page' => $page > 1 ? $page : null]);
+        $canonical = $url.($query ? '?'.http_build_query($query) : '');
+
+        $title = $section['title'];
+        $description = $section['description'];
+        $h1 = $section['h1'];
+        if ($category) {
+            $title = $category['name'].' | '.$section['label'].' | '.self::brand();
+            $description = $category['name'].' articles from '.self::brand().', Islamabad. '.$section['intro'];
+        }
+        if ($page > 1) {
+            $title = Str::before($title, ' | ').' – Page '.$page.' | '.self::brand();
+        }
+
+        return [
+            'title' => $title,
+            'description' => Str::limit($description, self::DESCRIPTION_MAX, ''),
+            'canonical' => $canonical,
+            'h1' => $h1,
+            'schema' => [
+                self::breadcrumbList([['Home', url('/')], [$section['label'], $url]]),
+                ['@type' => 'CollectionPage', 'name' => $section['h1'], 'url' => $canonical, 'description' => $section['description'], 'isPartOf' => ['@type' => 'WebSite', 'name' => self::brand(), 'url' => url('/')]],
+            ],
+        ];
+    }
+
+    /** Article page: Article / NewsArticle structured data, breadcrumbs and social tags. */
+    public static function post(\App\Models\Post $post, array $section): array
+    {
+        $url = $post->url;
+        $description = $post->meta_description ?: Str::limit(trim(preg_replace('/\s+/', ' ', (string) ($post->excerpt ?: strip_tags($post->html)))), self::DESCRIPTION_MAX, '');
+        $title = $post->meta_title ?: $post->title.' | '.self::brand();
+        $image = $post->image_url;
+
+        $article = array_filter([
+            '@type' => $post->type === \App\Models\Post::NEWS ? 'NewsArticle' : 'BlogPosting',
+            'headline' => Str::limit($post->title, 110, ''),
+            'description' => $description,
+            'image' => $image ? [$image] : null,
+            'datePublished' => $post->published_at?->toIso8601String(),
+            'dateModified' => ($post->updated_at ?? $post->published_at)?->toIso8601String(),
+            'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
+            'author' => ['@type' => 'Organization', 'name' => $post->author_name ?: self::brand()],
+            'publisher' => ['@type' => 'Organization', 'name' => self::brand(), 'logo' => ['@type' => 'ImageObject', 'url' => asset('media/lax-monogram.png')]],
+            'articleSection' => $post->category,
+            'inLanguage' => 'en',
+        ]);
+
+        return [
+            'title' => $title,
+            'description' => $description,
+            'canonical' => $url,
+            'image' => $image,
+            'published' => $post->published_at?->toIso8601String(),
+            'modified' => ($post->updated_at ?? $post->published_at)?->toIso8601String(),
+            'schema' => [
+                self::breadcrumbList([['Home', url('/')], [$section['label'], route($section['index'])], [$post->title, $url]]),
+                $article,
+            ],
+        ];
+    }
+
+    // ------------------------------------------------------------------
     // Category pages
     // ------------------------------------------------------------------
 

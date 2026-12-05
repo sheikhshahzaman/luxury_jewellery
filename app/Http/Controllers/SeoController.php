@@ -37,6 +37,8 @@ class SeoController extends Controller
             [route('rate.silver'), null, 'hourly', '0.8'],
             [route('rate.diamond'), null, 'monthly', '0.6'],
             [route('page.offers'), null, 'weekly', '0.6'],
+            [route('blog.index'), null, 'weekly', '0.7'],
+            [route('news.index'), null, 'weekly', '0.6'],
             [route('page.about'), null, 'monthly', '0.5'],
             [route('page.contact'), null, 'monthly', '0.5'],
         ];
@@ -54,6 +56,10 @@ class SeoController extends Controller
         Product::active()->where(fn ($q) => $q->whereNull('tag')->orWhere('tag', '!=', 'Sample'))->orderBy('id')->each(function (Product $product) use (&$entries) {
             $entries[] = [route('product.show', $product), $product->updated_at, 'weekly', '0.7'];
         });
+
+        foreach (\App\Models\Post::published()->orderBy('id')->get() as $post) {
+            $entries[] = [$post->url, $post->updated_at, 'monthly', $post->type === 'blog' ? '0.7' : '0.5'];
+        }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
         foreach ($entries as [$loc, $updated, $frequency, $priority]) {

@@ -70,6 +70,10 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v11H8l-4 4V5Z"/></svg>
                 Testimonials
             </a>
+            <a href="{{ route('admin.posts.index') }}" @class(['on' => request()->routeIs('admin.posts.*')])>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h11l3 3v13H5V4Z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>
+                News &amp; Blog
+            </a>
             <a href="{{ route('admin.newsletter.index') }}" @class(['on' => request()->routeIs('admin.newsletter.*')])>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                 Newsletter

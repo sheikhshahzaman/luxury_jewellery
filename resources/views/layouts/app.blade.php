@@ -21,6 +21,7 @@
     <meta property="og:title" content="{!! $seoTitle !!}">
     <meta property="og:description" content="{!! $seoDescription !!}">
     <meta property="og:url" content="{!! $seoCanonical !!}">
+    @stack('meta')
     @if ($seoImage !== '')
         <meta property="og:image" content="{!! $seoImage !!}">
         <meta name="twitter:card" content="summary_large_image">

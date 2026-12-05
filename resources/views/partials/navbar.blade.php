@@ -99,6 +99,8 @@
             </div>
         </div>
         <a href="{{ route('page.offers') }}">Offers</a>
+        <a href="{{ route('blog.index') }}">Gold Information</a>
+        <a href="{{ route('news.index') }}">News</a>
         <a href="{{ route('page.about') }}">Our Story</a>
         <a href="{{ route('page.contact') }}">Contact</a>
         @auth
