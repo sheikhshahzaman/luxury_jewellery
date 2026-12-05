@@ -5,6 +5,12 @@
 @section('canonical', $seo['canonical'])
 @section('og_image', $seo['image'] ?? '')
 @push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
+@push('styles')
+    <link rel="stylesheet" href="{{ asset_v('css/shop-mobile.css') }}">
+@endpush
+@push('scripts')
+    <script src="{{ asset_v('js/shop-mobile.js') }}" defer></script>
+@endpush
 
 @section('content')
 @php
@@ -63,6 +69,8 @@
         </aside>
 
         <div>
+            @include('shop._mobile-nav')
+
             @if (request('q'))
                 <div class="chip-row">
                     <span class="chip">Search: <b>“{{ request('q') }}”</b> <a href="{{ $formAction }}{{ ($rest = request()->except(['q', 'page'])) ? '?'.http_build_query($rest) : '' }}" aria-label="Clear search">×</a></span>
