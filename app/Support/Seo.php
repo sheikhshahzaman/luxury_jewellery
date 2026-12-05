@@ -240,7 +240,7 @@ class Seo
         $group = $category->isGroup() ? $category : $category->parent;
         $path = $category->isGroup() ? $category->slug : ($group?->slug.'/'.$category->slug);
         $copy = SeoCopy::category($path);
-        $metal = $group && Str::startsWith($group->slug, 'gold') ? 'Gold' : 'Silver';
+        $metal = $group?->slug === 'gold-plated-jewellery' ? 'Gold-Plated' : ($group && Str::startsWith($group->slug, 'gold') ? 'Gold' : 'Silver');
 
         if ($copy === null) {
             // A category an admin added: sensible generic copy, no article.
@@ -313,7 +313,7 @@ class Seo
 
         if ($group) {
             $links[] = [$group->name, $group->url];
-            $otherSlug = ['gold-jewellery' => 'silver-jewellery', 'silver-jewellery' => 'gold-jewellery', 'gold-bars' => 'silver-bars', 'silver-bars' => 'gold-bars'][$group->slug] ?? null;
+            $otherSlug = ['gold-jewellery' => 'silver-jewellery', 'silver-jewellery' => 'gold-jewellery', 'gold-plated-jewellery' => 'gold-jewellery', 'gold-bars' => 'silver-bars', 'silver-bars' => 'gold-bars'][$group->slug] ?? null;
             $other = $otherSlug ? Category::active()->where('slug', $otherSlug)->whereNull('parent_id')->first() : null;
             $twin = $other?->children()->active()->where('slug', $category->slug)->first();
             if ($twin) {
@@ -339,6 +339,11 @@ class Seo
             'nose-pins' => 'nose pin', 'anklets' => 'anklet',
             default => $product->barMetal() ? 'bar' : 'piece',
         };
+
+        // Gold-plated pieces are a product collection with no rate metal: they are described as gold-plated.
+        if ($product->menuGroupSlug() === 'gold-plated-jewellery') {
+            $metal = 'gold-plated';
+        }
 
         return trim($metal.' '.$type);
     }

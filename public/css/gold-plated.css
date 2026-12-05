@@ -1,0 +1,17 @@
+/* Gold-Plated Jewellery collection page banner. */
+.gpb{padding:8px 0 0}
+.gpb-inner{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;overflow:hidden;padding:44px 52px;margin-top:28px;border-radius:26px;color:var(--ivory);background:
+    radial-gradient(520px 260px at 100% 0%,rgba(195,165,114,.28),transparent 70%),linear-gradient(160deg,#2a1b14,#3a261b);
+    border:1px solid rgba(195,165,114,.5);box-shadow:0 40px 80px -50px rgba(42,27,20,.8)}
+.gpb-inner::before{content:"";position:absolute;inset:9px;border:1px solid rgba(195,165,114,.18);border-radius:19px;pointer-events:none}
+.gpb-copy{position:relative;z-index:2}
+.gpb-copy .eyebrow{color:var(--champagne)}
+.gpb-copy h2{font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:14px 0 12px}
+.gpb-copy p{max-width:54ch;margin:0 0 20px;line-height:1.75;color:rgba(247,240,228,.82)}
+.gpb-chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.gpb-chips a{display:inline-block;padding:8px 16px;border:1px solid rgba(232,213,174,.4);border-radius:999px;font-size:13px;letter-spacing:.06em;color:var(--champagne-soft);transition:background .25s,color .25s,border-color .25s}
+.gpb-chips a:hover{background:var(--champagne);border-color:var(--champagne);color:var(--forest)}
+.gpb-visual{position:relative;display:flex;justify-content:center}
+.gpb-arch{display:block;width:min(100%,250px);aspect-ratio:4/5;overflow:hidden;border-radius:999px 999px 16px 16px;border:1px solid rgba(232,213,174,.4);background:#3a261b;box-shadow:0 30px 56px -30px rgba(0,0,0,.8)}
+.gpb-arch img{width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){.gpb-inner{grid-template-columns:1fr;padding:32px 24px;gap:24px;margin-top:20px}.gpb-visual{order:-1}.gpb-arch{width:min(60%,200px)}}

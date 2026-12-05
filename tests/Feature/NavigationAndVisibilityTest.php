@@ -65,8 +65,8 @@ class NavigationAndVisibilityTest extends TestCase
         $html = $this->get('/gold-bars/1-tola')->assertOk()->getContent();
 
         // Four collapsible groups, only the current one open; old flat categories gone.
-        $this->assertSame(4, substr_count($html, 'class="cat-group" name="cat-group"')); // desktop sidebar
-        $this->assertSame(4, substr_count($html, 'class="cat-group" name="m-cat-group"')); // phone Categories drawer
+        $this->assertSame(5, substr_count($html, 'class="cat-group" name="cat-group"')); // desktop sidebar
+        $this->assertSame(5, substr_count($html, 'class="cat-group" name="m-cat-group"')); // phone Categories drawer
         $this->assertSame(1, preg_match_all('/<details class="cat-group" name="cat-group"\s+open\s*>/', $html));
         foreach (['Gold piece', 'All jewelry', 'Chain<'] as $old) {
             $this->assertStringNotContainsString($old, $html);

@@ -3,7 +3,7 @@
 @php
     $jewelleryGroup = $menu->firstWhere('id', $activeGroupId);
     // Quick chips: the two jewellery metals, the bars, then the types of the metal being browsed (popular ones first).
-    $chipGroup = $jewelleryGroup && in_array($jewelleryGroup->slug, ['gold-jewellery', 'silver-jewellery', 'gold-bars', 'silver-bars'], true)
+    $chipGroup = $jewelleryGroup && in_array($jewelleryGroup->slug, ['gold-jewellery', 'silver-jewellery', 'gold-plated-jewellery', 'gold-bars', 'silver-bars'], true)
         ? $jewelleryGroup : $menu->firstWhere('slug', 'gold-jewellery');
     $popular = ['rings', 'necklaces', 'earrings', 'bracelets', 'bangles'];
     $kids = $chipGroup ? $chipGroup->children->sortBy(fn ($c) => ($i = array_search($c->slug, $popular, true)) === false ? 100 + $c->sort_order : $i)->values() : collect();
@@ -13,7 +13,7 @@
 @endphp
 <div class="m-shop" data-m-shop>
     <nav class="m-chips" aria-label="Popular categories">
-        @foreach ($menu->whereIn('slug', ['gold-jewellery', 'silver-jewellery']) as $g)
+        @foreach ($menu->whereIn('slug', ['gold-jewellery', 'silver-jewellery', 'gold-plated-jewellery']) as $g)
             <a href="{{ $g->url }}" @class(['on' => $activeCategory?->id == $g->id])>{{ $short($g) }}</a>
         @endforeach
         @foreach ($menu->whereIn('slug', ['gold-bars', 'silver-bars']) as $g)

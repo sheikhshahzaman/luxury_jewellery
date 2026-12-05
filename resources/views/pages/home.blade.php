@@ -17,6 +17,7 @@
     @include('sections.hero')
     @include('sections.marquee')
     @include('sections.home-collections')
+    @include('sections.home-gold-plated')
     @include('sections.bestsellers')
 
     {{-- Product sections: rings first and larger, then the other categories. --}}

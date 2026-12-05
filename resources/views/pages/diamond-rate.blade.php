@@ -25,7 +25,7 @@
             <div class="crumbs"><a href="{{ route('home') }}">Home</a><span class="sep">✦</span>Diamond rate</div>
             <p class="rp-kicker">Diamond · pricing guide</p>
             <h1 class="display" id="rp-title">Diamond rate and price guide</h1>
-            <p class="rp-lead">Diamonds are priced stone by stone, not by a daily rate. Here is what decides the price, and how to get a price for a piece you like.</p>
+            <p class="rp-lead">Diamonds are priced stone by stone, not by a daily rate. Here is what decides the price, an indicative price guide from published sources, and how to get a price for a piece you like.</p>
             @include('partials.rate-nav', ['active' => 'diamond'])
         </div>
     </section>
@@ -44,8 +44,85 @@
                 @endforeach
             </div>
             <div class="rp-notice">
-                <b>No live diamond rate.</b> There is no daily market rate for diamonds like there is for gold and silver, and we have no verified price feed for them, so we do not show one. Any price on this site is the listed price of a specific piece.
+                <b>No live diamond rate.</b> There is no daily market rate for diamonds like there is for gold and silver, and we have no verified live price feed for them. Below is an <b>indicative price guide</b> built from published sources, with their dates, currency and units shown. It is not a live rate and it is not a LAX Jewellers price list.
             </div>
+        </div>
+    </section>
+
+    @php
+        $guide = config('diamond_guide');
+        $range = fn ($r) => $r ? '$'.number_format($r[0]).' – $'.number_format($r[1]) : '—';
+        $researched = \Illuminate\Support\Carbon::parse($guide['researched_on'])->format('j F Y');
+    @endphp
+    <section class="rp-section rp-guide" id="price-guide" aria-labelledby="rp-guide-title">
+        <div class="container">
+            <h2 class="display rp-center" id="rp-guide-title">Indicative diamond price guide</h2>
+            <p class="rp-center rp-sub">Ranges published by the sources below, researched on {{ $researched }}. <b>Not live prices.</b> Currency, units and dates are shown for each source.</p>
+
+            <div class="rp-guide-tabs">
+                <h3 id="diamond-price-pkr">Diamond price in PKR</h3>
+                @include('partials.diamond-pkr', ['pkr' => $pkr])
+
+                <h3>Natural round diamonds, in dollars as published</h3>
+                <div class="rp-table-wrap">
+                    <table class="rp-table rp-table-guide">
+                        <caption class="sr-only">Indicative natural round diamond prices by carat weight, from two published guides</caption>
+                        <thead>
+                            <tr><th scope="col">Carat</th><th scope="col">Brilliant Earth<small>total price</small></th><th scope="col">Diamond Pro<small>per carat</small></th><th scope="col">Diamond Pro<small>total price</small></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($guide['natural'] as $row)
+                                <tr>
+                                    <th scope="row">{{ $row['carat'] }} ct</th>
+                                    <td data-label="Brilliant Earth, total">{{ $range($row['be_total']) }}</td>
+                                    <td data-label="Diamond Pro, per carat">{{ $range($row['dp_per_ct']) }}</td>
+                                    <td data-label="Diamond Pro, total">{{ $range($row['dp_total']) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Lab-grown diamonds</h3>
+                <div class="rp-table-wrap">
+                    <table class="rp-table rp-table-guide">
+                        <caption class="sr-only">Indicative lab-grown diamond prices by carat weight, from Brilliant Earth</caption>
+                        <thead><tr><th scope="col">Carat</th><th scope="col">Brilliant Earth<small>total price</small></th></tr></thead>
+                        <tbody>
+                            @foreach ($guide['lab'] as $row)
+                                <tr><th scope="row">{{ $row['carat'] }} ct</th><td data-label="Brilliant Earth, total">{{ $range($row['be_total']) }}</td></tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <ul class="rp-guide-notes">
+                <li><b>Wide ranges.</b> Each range runs from a lower-grade stone to a top-grade one, so one carat weight can cost very different amounts. The two sources also differ, because they cover different stock and grades.</li>
+                <li><b>The 4Cs, certification and the seller decide the price.</b> Carat, cut, clarity and colour set a diamond's value together (GIA), and an independent grading report, the seller's margin and the stone's finish all move the final price.</li>
+                <li><b>Not Pakistani market prices.</b> These are overseas retail guides, shown in the dollars the sources use. We found no reliable published price per carat for diamonds in Pakistan, so none is shown. Local prices depend on the seller, certification, import costs and taxes. <a href="{{ route('page.contact') }}">Ask us for a quote</a> on a specific stone or piece.</li>
+            </ul>
+
+            <div class="rp-market">
+                <h3>Market direction: {{ $guide['market']['period'] }}</h3>
+                <p>According to Rapaport's RAPI asking-price index, in {{ $guide['market']['period'] }}
+                    @foreach ($guide['market']['items'] as $item){{ $loop->first ? '' : ($loop->last ? ' and ' : ', ') }}the {{ $item['size'] }} index {{ $item['words'] }} {{ ltrim($item['change'], '+-') }}@endforeach.
+                    This shows the direction of asking prices, not the price of a stone.</p>
+            </div>
+
+            <h3 class="rp-src-title">Sources</h3>
+            <ul class="rp-sources">
+                @foreach ($guide['sources'] as $src)
+                    <li>
+                        <a href="{{ $src['url'] }}" target="_blank" rel="noopener nofollow">{{ $src['name'] }}</a>
+                        <span>{{ $src['dated'] }} · Currency: {{ $src['currency'] }} · Unit: {{ $src['unit'] }}</span>
+                        <em>{{ $src['basis'] }}</em>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="rp-foot">Trade benchmarks:
+                @foreach ($guide['benchmarks'] as $b)<a href="{{ $b['url'] }}" target="_blank" rel="noopener nofollow">{{ $b['name'] }}</a> ({{ $b['note'] }}){{ $loop->last ? '.' : ' ' }}@endforeach
+            </p>
         </div>
     </section>
 

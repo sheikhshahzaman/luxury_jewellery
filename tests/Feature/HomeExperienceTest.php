@@ -40,7 +40,7 @@ class HomeExperienceTest extends TestCase
         foreach (['hx-brand', 'hx-platform', 'hx-rates'] as $layout) {
             $this->assertStringContainsString($layout, $html);
         }
-        foreach (['All silver and gold jewellery', 'Live gold &amp; silver rates', 'Shop the collection', 'Live rates', 'Rings', 'Pendants', 'Bangles'] as $text) {
+        foreach (['Gold, silver and gold-plated jewellery', 'Live gold &amp; silver rates', 'Shop the collection', 'Live rates', 'Rings', 'Pendants', 'Bangles', 'Gold-plated'] as $text) {
             $this->assertStringContainsString($text, $html);
         }
         // The old opening film / poster behind the hero is gone.
@@ -60,7 +60,7 @@ class HomeExperienceTest extends TestCase
         $this->assertStringContainsString('<h1 class="hx-title">', $slide);
         $this->assertSame('Jewellery That Makes Every Moment Last', trim(preg_replace('/\s+/', ' ', strip_tags(preg_match('/<h1[^>]*>(.*?)<\/h1>/s', $slide, $h) ? $h[1] : ''))));
         $this->assertStringContainsString('F-7 Markaz, Islamabad • Certified Purity', $slide);
-        $this->assertStringContainsString('Shop certified gold, 925 sterling silver, diamonds, and bullion bars at Lax Jewellers—with zero making charges.', $slide);
+        $this->assertStringContainsString('Shop certified gold, gold-plated and 925 sterling silver jewellery, diamonds, and bullion bars at Lax Jewellers—with zero making charges.', $slide);
         $this->assertMatchesRegularExpression('/<a class="btn btn-gold" href="#collections">Explore Collections/', $slide);
         $this->assertMatchesRegularExpression('/<a class="btn btn-light" href="'.preg_quote(route('rates.index'), '/').'">Check Live Rates<\/a>/', $slide);
 
@@ -68,25 +68,33 @@ class HomeExperienceTest extends TestCase
         $this->assertStringContainsString('id="collections"', $html);
         $this->get(route('rates.index'))->assertOk();
     }
-    public function test_six_collections_link_to_existing_routes(): void
+    public function test_seven_collections_with_gold_plated_featured_link_to_existing_routes(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
-        preg_match('/<div class="hc-grid">(.*?)<\/section>/s', $html, $m);
+        preg_match('/<section class="hc" id="collections">(.*?)<\/section>/s', $html, $m);
         preg_match_all('/<a href="([^"]+)" class="hc-card[^"]*">.*?<h3>([^<]+)<\/h3>/s', $m[1], $cards, PREG_SET_ORDER);
 
+        // The three jewellery collections lead; bars, Diamond and Platinum follow.
         $this->assertSame(
-            ['Gold', 'Silver', 'Silver Bars', 'Gold Bars', 'Diamond', 'Platinum'],
+            ['Gold', 'Silver', 'Gold-Plated', 'Gold Bars', 'Silver Bars', 'Diamond', 'Platinum'],
             array_map(fn ($c) => $c[2], $cards)
         );
         foreach ($cards as $c) {
             $this->get(html_entity_decode($c[1]))->assertOk();
         }
         $this->assertStringContainsString('/gold-jewellery', $cards[0][1]);
-        $this->assertStringContainsString('/silver-bars', $cards[2][1]);
-        $this->assertStringContainsString('q=diamond', $cards[4][1]);
-        $this->assertStringContainsString('q=platinum', $cards[5][1]);
-    }
+        $this->assertStringContainsString('/gold-plated-jewellery', $cards[2][1]);
+        $this->assertStringContainsString('/gold-bars', $cards[3][1]);
+        $this->assertStringContainsString('/silver-bars', $cards[4][1]);
+        $this->assertStringContainsString('q=diamond', $cards[5][1]);
+        $this->assertStringContainsString('q=platinum', $cards[6][1]);
 
+        // Gold-Plated is the featured card and has its own banner linking to its types.
+        $this->assertMatchesRegularExpression('/class="hc-card reveal\s+is-featured/', $m[1]);
+        $this->assertStringContainsString('Featured collection', $html);
+        $this->assertStringContainsString('id="gold-plated"', $html);
+        $this->assertStringContainsString('href="'.url('/gold-plated-jewellery/rings').'"', $html);
+    }
     public function test_product_sections_show_catalogue_products_and_hide_when_empty(): void
     {
         $this->get('/')->assertOk()->assertDontSee('id="rings"', false);

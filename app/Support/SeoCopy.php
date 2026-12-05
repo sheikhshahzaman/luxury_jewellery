@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Services\Offers;
 use App\Support\SeoCopy\Bars;
+use App\Support\SeoCopy\GoldPlated;
 use App\Support\SeoCopy\Groups;
 use App\Support\SeoCopy\Jewellery;
 
@@ -16,7 +17,7 @@ class SeoCopy
     /** @return array<string, array<string, mixed>> */
     public static function categories(): array
     {
-        return Groups::pages() + Jewellery::pages() + Bars::pages();
+        return Groups::pages() + GoldPlated::pages() + Jewellery::pages() + Bars::pages();
     }
 
     public static function category(string $path): ?array

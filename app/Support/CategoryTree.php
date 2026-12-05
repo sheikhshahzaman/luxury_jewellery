@@ -5,11 +5,18 @@ namespace App\Support;
 use App\Models\Category;
 
 /**
- * The storefront menu: four top-level groups, each with fixed sub-categories.
+ * The storefront menu: five top-level groups, each with fixed sub-categories.
  * URLs are /{group-slug}/{child-slug}, e.g. /gold-jewellery/rings, /gold-bars/2-5-grams.
  */
 class CategoryTree
 {
+    /**
+     * Groups added after the original four. sync() with no argument leaves them out, so the older migrations (which
+     * predate them and clean up any other top-level category) behave exactly as they did; they are created by their
+     * own migration, which names them.
+     */
+    public const LATER_GROUPS = ['gold-plated-jewellery'];
+
     /** @return array<string, array{name: string, image: string, description: string, children: array<string, string>}> */
     public static function definition(): array
     {
@@ -49,6 +56,13 @@ class CategoryTree
                 'description' => 'Rings, necklaces, chains, earrings, bracelets and more in silver.',
                 'children' => $jewellery,
             ],
+            // A product collection (a thin layer of gold over another metal). It has no live rate and no rate page.
+            'gold-plated-jewellery' => [
+                'name' => 'Gold-Plated Jewellery',
+                'image' => 'https://images.unsplash.com/photo-1742627032795-1dfb552448ce?w=700&q=80',
+                'description' => 'Rings, bracelets, bangles, necklaces, chains, earrings, pendants and sets in gold-plated jewellery.',
+                'children' => $jewellery,
+            ],
             'gold-bars' => [
                 'name' => 'Gold Bars',
                 'image' => 'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=700&q=80',
@@ -64,12 +78,22 @@ class CategoryTree
         ];
     }
 
-    /** Create any missing groups and sub-categories. Safe to run repeatedly; never edits existing rows. */
-    public static function sync(): void
+    /**
+     * Create any missing groups and sub-categories. Safe to run repeatedly; never edits existing rows.
+     * Pass group slugs to limit it to those groups (so a migration does not bring back anything the admin deleted elsewhere).
+     *
+     * @param  array<int, string>|null  $only
+     */
+    public static function sync(?array $only = null): void
     {
+        $only ??= array_values(array_diff(array_keys(self::definition()), self::LATER_GROUPS));
         $order = (int) Category::max('sort_order');
 
         foreach (self::definition() as $slug => $group) {
+            if ($only !== null && ! in_array($slug, $only, true)) {
+                continue;
+            }
+
             $parent = Category::whereNull('parent_id')->where('slug', $slug)->first()
                 ?? Category::create([
                     'name' => $group['name'],

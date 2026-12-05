@@ -8,6 +8,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset_v('css/rates.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/rate-pages.css') }}">
 @endpush
 @push('scripts')
     <script src="{{ asset_v('js/rates.js') }}" defer></script>
@@ -142,6 +143,21 @@
                     <a href="{{ route('page.contact') }}" class="btn btn-ghost">Ask for a quote</a>
                 </div>
             </div>
+        </div>
+    </section>
+</div>
+
+{{-- Below the boards: gold bars, silver bars and the diamond guide. Real products only; diamond figures are indicative and sourced. --}}
+<div class="rp rp-live-extras">
+    @include('partials.rate-bars', ['bars' => $goldBars, 'metal' => 'gold', 'heading' => 'Gold bars', 'lead' => 'Buy gold bars priced from today’s gold rate. Each bar links to its own product page.'])
+    @include('partials.rate-bars', ['bars' => $silverBars, 'metal' => 'silver', 'heading' => 'Silver bars', 'lead' => 'Buy silver bars priced from today’s silver rate. Each bar links to its own product page.'])
+
+    <section class="rp-section rp-diamond-live" id="diamond-rates" aria-labelledby="rp-dia-title">
+        <div class="container">
+            <h2 class="display" id="rp-dia-title">Diamond rates</h2>
+            <p class="rp-sub rp-left">There is no daily market rate for diamonds like there is for gold and silver, so these are <b>indicative price ranges in Pakistani rupees</b>, worked out from a published guide and today's dollar rate, with the sources and dates shown below. Real prices depend on carat, cut, clarity, colour, the grading report and the seller.</p>
+            @include('partials.diamond-pkr', ['pkr' => $diamondPkr])
+            <p class="rp-foot">Full guide, four Cs explained and every source: <a href="{{ route('rate.diamond') }}">Diamond rate and price guide</a>. See also the <a href="{{ route('rate.gold') }}">gold rate</a> and <a href="{{ route('rate.silver') }}">silver rate</a> pages.</p>
         </div>
     </section>
 </div>

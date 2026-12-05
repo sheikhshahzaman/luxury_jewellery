@@ -157,7 +157,9 @@ class NewFeaturesTest extends TestCase
         ])->assertRedirect();
 
         Setting::flushCache();
-        $this->get('/about')->assertSee('Conflict-free diamonds');
+        // The value-props block no longer appears on the Our Story page (its demo wording made claims the store can't support);
+        // the setting is still saved.
+        $this->assertSame('Conflict-free diamonds', setting('value_1_title'));
         $this->get('/')
             ->assertSee('Our favourites')
             ->assertSee('Join our list');

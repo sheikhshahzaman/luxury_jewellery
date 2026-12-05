@@ -20,7 +20,7 @@
                 <div class="hx-rule" aria-hidden="true"></div>
                 <div class="hx-eyebrow">F-7 Markaz, Islamabad • Certified Purity</div>
                 <h1 class="hx-title"><span>Jewellery</span> <span>That</span> <span>Makes</span> <span>Every</span> <span><em>Moment</em></span> <span>Last</span></h1>
-                <p class="hx-text">Shop certified gold, 925 sterling silver, diamonds, and bullion bars at Lax Jewellers—with zero making charges.</p>
+                <p class="hx-text">Shop certified gold, gold-plated and 925 sterling silver jewellery, diamonds, and bullion bars at Lax Jewellers—with zero making charges.</p>
                 <div class="hx-ctas">
                     <a class="btn btn-gold" href="#collections">Explore Collections {!! $arrow !!}</a>
                     <a class="btn btn-light" href="{{ route('rates.index') }}">Check Live Rates</a>
@@ -33,12 +33,13 @@
             <div class="container hx-split">
                 <div class="hx-copy">
                     <div class="hx-eyebrow">One platform</div>
-                    <h2 class="hx-title">All silver and gold jewellery, <em>one place.</em></h2>
-                    <p class="hx-text">Gold and silver jewellery, gold and silver bars, and diamond pieces, together in one Islamabad store.</p>
+                    <h2 class="hx-title">Gold, silver and gold-plated jewellery, <em>one place.</em></h2>
+                    <p class="hx-text">Gold, silver and gold-plated jewellery, gold and silver bars, and diamond pieces, together in one Islamabad store.</p>
                     <ul class="hx-tabs">
                         @foreach (['rings' => 'Rings', 'pendants' => 'Pendants', 'bangles' => 'Bangles'] as $slug => $label)
                             @if ($goldKids->has($slug))<li><a href="{{ $goldKids[$slug]->url }}">{{ $label }}</a></li>@endif
                         @endforeach
+                        @if ($gpGroup = $categories->firstWhere('slug', 'gold-plated-jewellery'))<li><a href="{{ $gpGroup->url }}">Gold-plated</a></li>@endif
                     </ul>
                     <div class="hx-ctas">
                         <a class="btn btn-gold btn-big" href="#collections">Shop the collection {!! $arrow !!}</a>
