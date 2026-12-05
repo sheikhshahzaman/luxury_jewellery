@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- Site ownership checks: Pinterest and Google Search Console --}}
+    <meta name="p:domain_verify" content="f08a544bbb1482cc9eafb701c980ffc5"/>
+    <meta name="google-site-verification" content="0Xc_HTiTU8ZVvB65-RfWmbfNUWXgoZgtrny9ARsGgaw" />
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     @php
         // Sections hold already-escaped text, so they are printed raw below.
