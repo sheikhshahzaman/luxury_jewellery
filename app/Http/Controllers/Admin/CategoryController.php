@@ -25,7 +25,7 @@ class CategoryController extends Controller
         return view('admin.categories.form', ['category' => new Category, 'groups' => Category::groups()->get()]);
     }
 
-    /** New categories are always a sub-category of one of the four menu groups. */
+    /** New categories are always a sub-category of one of the five menu groups. */
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
@@ -77,7 +77,7 @@ class CategoryController extends Controller
     public function destroy(Category $category): RedirectResponse
     {
         if ($category->isGroup()) {
-            return back()->with('error', 'Gold/Silver Jewellery and Gold/Silver Bars are the store menu and cannot be deleted.');
+            return back()->with('error', 'Gold, Silver and Gold-Plated Jewellery and Gold/Silver Bars are the store menu and cannot be deleted.');
         }
 
         if ($category->children()->exists()) {

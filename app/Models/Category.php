@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 class Category extends Model
 {
     /** Top-level menu groups; these slugs are the first segment of /{group}/{sub-category}. */
-    public const GROUP_SLUGS = ['gold-jewellery', 'silver-jewellery', 'gold-bars', 'silver-bars'];
+    public const GROUP_SLUGS = ['gold-jewellery', 'silver-jewellery', 'gold-plated-jewellery', 'gold-bars', 'silver-bars'];
 
     protected $fillable = [
         'parent_id', 'name', 'slug', 'description', 'image', 'is_active', 'sort_order',
@@ -37,7 +37,7 @@ class Category extends Model
         return $this->hasMany(Product::class);
     }
 
-    /** One of the four menu groups (Gold Jewellery, Silver Jewellery, Gold Bars, Silver Bars). */
+    /** One of the five menu groups (Gold, Silver and Gold-Plated Jewellery, Gold Bars, Silver Bars). */
     public function isGroup(): bool
     {
         return $this->parent_id === null && in_array($this->slug, self::GROUP_SLUGS, true);

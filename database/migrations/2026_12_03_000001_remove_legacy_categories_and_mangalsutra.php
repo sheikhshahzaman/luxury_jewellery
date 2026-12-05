@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
-    private const GROUPS = ['gold-jewellery', 'silver-jewellery', 'gold-bars', 'silver-bars'];
+    private const GROUPS = ['gold-jewellery', 'silver-jewellery', 'gold-plated-jewellery', 'gold-bars', 'silver-bars'];
 
     public function up(): void
     {

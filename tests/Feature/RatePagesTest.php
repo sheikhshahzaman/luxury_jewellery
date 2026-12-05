@@ -103,7 +103,10 @@ class RatePagesTest extends TestCase
 
         $html = $this->get('/diamond-rate')->assertOk()->getContent();
         $this->assertStringContainsString('No live diamond rate', $html);
-        $this->assertStringNotContainsString('rp-table', $html);
+        // No live-rate table: the only tables are the labelled, source-dated indicative guide.
+        $this->assertStringNotContainsString('Rate by purity', $html);
+        $this->assertStringContainsString('Indicative diamond price guide', $html);
+        $this->assertStringContainsString('Not live prices', $html);
         $this->assertStringNotContainsString('Textured Bangle', $html);
         $this->assertStringContainsString('no diamond pieces listed online', $html);
         foreach (['Carat', 'Cut', 'Clarity', 'Colour'] as $c) {

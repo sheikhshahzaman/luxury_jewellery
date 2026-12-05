@@ -34,20 +34,30 @@ class HomeController extends Controller
             }
         }
 
-        // The six collections. Diamond and Platinum have no category of their own yet, so they open the
+        // The collections. The three jewellery collections (Gold, Silver, Gold-Plated) lead, with Gold-Plated featured;
+        // bars, Diamond and Platinum follow. Diamond and Platinum have no category of their own yet, so they open the
         // store search for that word (an existing route) until the admin adds matching pieces.
         $groups = $categories->keyBy('slug');
+        $goldPlated = $groups['gold-plated-jewellery'] ?? null;
         $collections = [
-            ['title' => 'Gold', 'note' => 'Gold jewellery', 'url' => $groups['gold-jewellery']->url ?? route('home'), 'image' => $this->imageOf('%Bridal Set%', 'gold-jewellery'), 'count' => $groups['gold-jewellery']->count ?? null],
-            ['title' => 'Silver', 'note' => '925 sterling silver', 'url' => $groups['silver-jewellery']->url ?? route('home'), 'image' => $this->imageOf('%Floral Necklace%', 'silver-jewellery'), 'count' => $groups['silver-jewellery']->count ?? null],
-            ['title' => 'Silver Bars', 'note' => 'Minted silver bars', 'url' => $groups['silver-bars']->url ?? route('home'), 'image' => $this->imageOf('%Minted Bar 1 Tola%', 'silver-bars'), 'count' => $groups['silver-bars']->count ?? null],
-            ['title' => 'Gold Bars', 'note' => 'Minted gold bars', 'url' => $groups['gold-bars']->url ?? route('home'), 'image' => $this->imageOf('%Minted Bar 1 Tola%', 'gold-bars'), 'count' => $groups['gold-bars']->count ?? null],
-            ['title' => 'Diamond', 'note' => 'Diamond jewellery', 'url' => route('search.index', ['q' => 'diamond']), 'image' => $groups['gold-jewellery']->image_url ?? null, 'count' => null],
-            ['title' => 'Platinum', 'note' => 'Platinum & white metal', 'url' => route('search.index', ['q' => 'platinum']), 'image' => $this->imageOf('%Solitaire%', 'silver-jewellery'), 'count' => null],
+            ['key' => 'gold', 'row' => 'jewellery', 'title' => 'Gold', 'note' => 'Gold jewellery', 'url' => $groups['gold-jewellery']->url ?? route('home'), 'image' => $this->imageOf('%Bridal Set%', 'gold-jewellery'), 'count' => $groups['gold-jewellery']->count ?? null],
+            ['key' => 'silver', 'row' => 'jewellery', 'title' => 'Silver', 'note' => '925 sterling silver', 'url' => $groups['silver-jewellery']->url ?? route('home'), 'image' => $this->imageOf('%Floral Necklace%', 'silver-jewellery'), 'count' => $groups['silver-jewellery']->count ?? null],
+            // Gold-plated: its own photo (editable in Admin → Categories); while it has no pieces the card shows its tagline instead of a count.
+            ['key' => 'gold-plated', 'row' => 'jewellery', 'featured' => true, 'title' => 'Gold-Plated', 'note' => 'The look of gold', 'url' => $goldPlated?->url ?? route('home'), 'image' => $goldPlated?->image_url, 'count' => ($goldPlated->count ?? 0) > 0 ? $goldPlated->count : null],
+            ['key' => 'gold-bars', 'row' => 'more', 'title' => 'Gold Bars', 'note' => 'Minted gold bars', 'url' => $groups['gold-bars']->url ?? route('home'), 'image' => $this->imageOf('%Minted Bar 1 Tola%', 'gold-bars'), 'count' => $groups['gold-bars']->count ?? null],
+            ['key' => 'silver-bars', 'row' => 'more', 'title' => 'Silver Bars', 'note' => 'Minted silver bars', 'url' => $groups['silver-bars']->url ?? route('home'), 'image' => $this->imageOf('%Minted Bar 1 Tola%', 'silver-bars'), 'count' => $groups['silver-bars']->count ?? null],
+            ['key' => 'diamond', 'row' => 'more', 'title' => 'Diamond', 'note' => 'Diamond jewellery', 'url' => route('search.index', ['q' => 'diamond']), 'image' => $groups['gold-jewellery']->image_url ?? null, 'count' => null],
+            ['key' => 'platinum', 'row' => 'more', 'title' => 'Platinum', 'note' => 'Platinum & white metal', 'url' => route('search.index', ['q' => 'platinum']), 'image' => $this->imageOf('%Solitaire%', 'silver-jewellery'), 'count' => null],
         ];
 
+        // The Gold-Plated feature banner: the group, its photo and links to its real sub-categories.
+        $goldPlatedFeature = [
+            'group' => $goldPlated,
+            'children' => $goldPlated ? $goldPlated->children : collect(),
+        ];
         // Product sections. Rings come first and are shown larger.
         $sections = [
+            'gold-plated' => $this->section('Gold-plated jewellery', 'Featured collection', 'The look of gold in rings, bangles, necklaces, earrings and sets, with every price shown on the page.', 'gold-plated-jewellery', null, 5, 'Shop gold-plated jewellery'),
             'rings' => $this->section('Rings', 'Gold rings', 'From everyday bands to solitaire styles, cut in 18K, 21K and 22K gold.', 'gold-jewellery', 'rings', 5, 'View all gold rings'),
             'silver-rings' => $this->section('Silver rings', 'Silver rings', 'Clean, bright 925 sterling silver rings for every day.', 'silver-jewellery', 'rings', 4, 'View all silver rings'),
             'pendants' => $this->section('Pendants', 'Gold pendants', 'Initials, florals and hearts on a fine chain, made to be worn close.', 'gold-jewellery', 'pendants', 4, 'View all pendants'),
@@ -59,7 +69,7 @@ class HomeController extends Controller
             'diamond' => $this->diamondSection(),
         ];
 
-        return view('pages.home', compact('categories', 'products', 'testimonials', 'rates', 'collections', 'sections'));
+        return view('pages.home', compact('categories', 'products', 'testimonials', 'rates', 'collections', 'goldPlatedFeature', 'sections'));
     }
 
     /** A product section: up to $take pieces from a group (spread over its sub-categories) or one sub-category. */

@@ -38,7 +38,7 @@ class ShopMobileNavTest extends TestCase
         preg_match('/<nav class="m-chips".*?<\/nav>/s', $html, $nav);
         preg_match_all('/<a href="([^"]+)" class="([^"]*)">([^<]+)<\/a>/', $nav[0], $chips, PREG_SET_ORDER);
         $labels = array_column($chips, 3);
-        $this->assertSame(['Gold', 'Silver', 'Gold Bars', 'Silver Bars', 'Rings', 'Necklaces', 'Earrings', 'Bracelets', 'Bangles'], array_slice($labels, 0, 9));
+        $this->assertSame(['Gold', 'Silver', 'Gold-Plated', 'Gold Bars', 'Silver Bars', 'Rings', 'Necklaces', 'Earrings', 'Bracelets', 'Bangles'], array_slice($labels, 0, 10));
         $this->assertContains('Chains', $labels); // the rest of the categories follow, scrollable
         $rings = collect($chips)->firstWhere(3, 'Rings');
         $this->assertStringContainsString('on', $rings[2]);
@@ -46,8 +46,8 @@ class ShopMobileNavTest extends TestCase
 
         // Categories drawer: every group, expandable, with the sub-categories from the database.
         preg_match('/id="m-cats".*?<\/form>|id="m-cats".*?id="m-filters"/s', $html, $cats);
-        $this->assertSame(4, substr_count($cats[0], '<details class="cat-group" name="m-cat-group"'));
-        foreach (['Gold Jewellery', 'Silver Jewellery', 'Gold Bars', 'Silver Bars', 'Anklets', 'Nose Pins', '1 Tola'] as $name) {
+        $this->assertSame(5, substr_count($cats[0], '<details class="cat-group" name="m-cat-group"'));
+        foreach (['Gold Jewellery', 'Silver Jewellery', 'Gold-Plated Jewellery', 'Gold Bars', 'Silver Bars', 'Anklets', 'Nose Pins', '1 Tola'] as $name) {
             $this->assertStringContainsString($name, $cats[0], $name);
         }
         $this->assertStringContainsString('href="'.url('/silver-jewellery/chains').'"', $cats[0]);

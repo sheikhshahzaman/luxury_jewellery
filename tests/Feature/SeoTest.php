@@ -192,8 +192,8 @@ class SeoTest extends TestCase
             $faqs += count($page['faq_questions']);
         }
 
-        $this->assertSame(3 + 4 + 34, $withContent); // home, rates, offers, 4 groups, 34 sub-categories
-        $this->assertSame(197, $faqs); // 22 + 4 + 4 on home, rates and offers, plus 4 to 6 on each category page
+        $this->assertSame(3 + 5 + 44, $withContent); // home, rates, offers, 5 groups, 44 sub-categories
+        $this->assertSame(253, $faqs); // 23 on home, 4 on rates, 4 on offers, 5 on each of the 5 groups' pages and the 44 sub-categories' pages (5 each for gold-plated)
     }
 
     public function test_copy_is_not_repeated_between_pages(): void
@@ -217,7 +217,7 @@ class SeoTest extends TestCase
             $intros[$copy['intro']] = $path;
         }
 
-        $this->assertCount(38, SeoCopy::categories());
+        $this->assertCount(49, SeoCopy::categories()); // 5 groups + 44 sub-categories
     }
 
     public function test_copy_makes_no_unsupported_claims_and_stays_current(): void

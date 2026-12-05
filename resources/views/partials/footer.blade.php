@@ -45,7 +45,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <span>© {{ date('Y') }} {{ setting('store_name', 'Lax Jewellers') }}. All rights reserved.</span>
+            <span>© {{ now()->year }} {{ setting('store_name', 'Lax Jewellers') }}. All rights reserved.</span>
             <span>Secure payment · {{ payment_methods_summary() }}</span>
         </div>
     </div>

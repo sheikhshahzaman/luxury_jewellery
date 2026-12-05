@@ -7,6 +7,7 @@
 @push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 @push('styles')
     <link rel="stylesheet" href="{{ asset_v('css/shop-mobile.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/gold-plated.css') }}">
 @endpush
 @push('scripts')
     <script src="{{ asset_v('js/shop-mobile.js') }}" defer></script>
@@ -27,6 +28,8 @@
         @endif
     </div>
 </div>
+
+@include('shop._gold-plated-banner')
 
 <div class="container">
     <div class="shop-layout">

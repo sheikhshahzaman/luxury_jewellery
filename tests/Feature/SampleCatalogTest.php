@@ -22,7 +22,8 @@ class SampleCatalogTest extends TestCase
 
     public function test_every_category_has_four_or_five_products_with_full_details(): void
     {
-        $subCategories = Category::whereNotNull('parent_id')->withCount('products')->get();
+        // The sample catalogue covers the original four menu groups; Gold-Plated Jewellery is filled in by the admin.
+        $subCategories = Category::whereNotNull('parent_id')->whereHas('parent', fn ($q) => $q->where('slug', '!=', 'gold-plated-jewellery'))->withCount('products')->get();
         $this->assertCount(34, $subCategories); // 10 + 10 jewellery types (incl. nose pins, anklets), 7 + 7 bar sizes
 
         foreach ($subCategories as $category) {
@@ -54,7 +55,7 @@ class SampleCatalogTest extends TestCase
 
     public function test_every_category_page_lists_its_products(): void
     {
-        foreach (Category::whereNotNull('parent_id')->with('parent')->get() as $category) {
+        foreach (Category::whereNotNull('parent_id')->whereHas('parent', fn ($q) => $q->where('slug', '!=', 'gold-plated-jewellery'))->with('parent')->get() as $category) {
             $first = $category->products()->orderBy('id')->firstOrFail();
             $this->get($category->url)->assertOk()->assertSee($first->name);
         }

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\BarShowcase;
+use App\Services\DiamondPkr;
 use App\Services\RateTables;
 use Illuminate\View\View;
 
@@ -16,12 +18,12 @@ class RatePagesController extends Controller
 
     public function gold(): View
     {
-        return view('pages.gold-rate', ['table' => $this->tables->gold(), 'collections' => $this->collections('gold-jewellery', ['rings', 'necklaces', 'bangles', 'earrings'])]);
+        return view('pages.gold-rate', ['table' => $this->tables->gold(), 'bars' => BarShowcase::for('gold-bars'), 'collections' => $this->collections('gold-jewellery', ['rings', 'necklaces', 'bangles', 'earrings'])]);
     }
 
     public function silver(): View
     {
-        return view('pages.silver-rate', ['table' => $this->tables->silver(), 'collections' => $this->collections('silver-jewellery', ['rings', 'necklaces', 'bracelets', 'chains'])]);
+        return view('pages.silver-rate', ['table' => $this->tables->silver(), 'bars' => BarShowcase::for('silver-bars'), 'collections' => $this->collections('silver-jewellery', ['rings', 'necklaces', 'bracelets', 'chains'])]);
     }
 
     public function diamond(): View
@@ -33,7 +35,7 @@ class RatePagesController extends Controller
             ->filter(fn (Product $p) => preg_match('/diamond(?!-cut)/i', $p->name.' '.$p->description))
             ->take(4)->values();
 
-        return view('pages.diamond-rate', ['products' => $products, 'collections' => $this->collections('gold-jewellery', ['rings', 'pendants', 'earrings', 'sets'])]);
+        return view('pages.diamond-rate', ['pkr' => app(DiamondPkr::class)->table(), 'products' => $products, 'collections' => $this->collections('gold-jewellery', ['rings', 'pendants', 'earrings', 'sets'])]);
     }
 
     /** Group page plus a few of its active sub-categories, for the "shop this metal" links. @return array{group: ?Category, children: \Illuminate\Support\Collection} */

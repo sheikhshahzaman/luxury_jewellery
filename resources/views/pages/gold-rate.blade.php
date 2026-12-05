@@ -10,6 +10,7 @@
 @section('title', $seo['title'])
 @section('meta_description', $seo['description'])
 @section('canonical', $seo['canonical'])
+@section('og_image', (string) data_get($bars, 'products.0.image_url', ''))
 @push('jsonld'){!! \App\Support\Seo::jsonLd($seo['schema']) !!}@endpush
 @push('scripts')
     <script src="{{ asset_v('js/rate-calc.js') }}" defer></script>
@@ -45,6 +46,7 @@
             </div>
         </div>
     </section>
+    @include('partials.rate-bars', ['bars' => $bars, 'metal' => 'gold', 'heading' => 'Gold bars', 'lead' => 'Gold bars priced from today’s gold rate, in sizes from 1 gram to 1 kg. Each bar links to its own product page.'])
     @include('partials.rate-article')
     @include('partials.rate-links', ['heading' => 'Shop gold at today’s rate', 'collections' => $collections, 'extra' => [['Silver rate today', route('rate.silver')], ['Diamond price guide', route('rate.diamond')], ['Gold bars', route('shop.category', ['parent' => 'gold-bars'])], ['Live rates', route('rates.index')]]])
     @include('partials.rate-faq')
