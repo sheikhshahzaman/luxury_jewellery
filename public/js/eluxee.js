@@ -546,3 +546,12 @@ if (admOn && admOn.parentElement.scrollWidth > admOn.parentElement.clientWidth) 
   const row = admOn.parentElement;
   row.scrollLeft += admOn.getBoundingClientRect().left - row.getBoundingClientRect().left - 16;
 }
+
+// Mobile menu: "Live rates" stays a link; its +/- button shows Gold / Silver / Diamond Rate.
+document.querySelectorAll('[data-mobile-split]').forEach(box => {
+  const toggle = box.querySelector('.ms-toggle');
+  const sub = box.querySelector('.ms-sub');
+  const set = open => { toggle.setAttribute('aria-expanded', String(open)); sub.hidden = !open; };
+  toggle.addEventListener('click', () => set(sub.hidden));
+  if (box.hasAttribute('data-open')) set(true);
+});

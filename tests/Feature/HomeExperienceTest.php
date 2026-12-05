@@ -51,6 +51,23 @@ class HomeExperienceTest extends TestCase
         $this->assertStringContainsString('js/home.js', $html);
     }
 
+    public function test_first_hero_slide_has_the_brand_positioning_copy_and_working_ctas(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $slide = substr($html, strpos($html, 'hx-brand'), strpos($html, 'hx-platform') - strpos($html, 'hx-brand'));
+
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('<h1 class="hx-title">', $slide);
+        $this->assertSame('Jewellery That Makes Every Moment Last', trim(preg_replace('/\s+/', ' ', strip_tags(preg_match('/<h1[^>]*>(.*?)<\/h1>/s', $slide, $h) ? $h[1] : ''))));
+        $this->assertStringContainsString('F-7 Markaz, Islamabad • Certified Purity', $slide);
+        $this->assertStringContainsString('Shop certified gold, 925 sterling silver, diamonds, and bullion bars at Lax Jewellers—with zero making charges.', $slide);
+        $this->assertMatchesRegularExpression('/<a class="btn btn-gold" href="#collections">Explore Collections/', $slide);
+        $this->assertMatchesRegularExpression('/<a class="btn btn-light" href="'.preg_quote(route('rates.index'), '/').'">Check Live Rates<\/a>/', $slide);
+
+        // The targets exist: the Collections section on this page and the Live Rates page.
+        $this->assertStringContainsString('id="collections"', $html);
+        $this->get(route('rates.index'))->assertOk();
+    }
     public function test_six_collections_link_to_existing_routes(): void
     {
         $html = $this->get('/')->assertOk()->getContent();

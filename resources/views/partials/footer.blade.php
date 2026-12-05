@@ -17,7 +17,10 @@
                 <h4>Company</h4>
                 <ul>
                     <li><a href="{{ route('page.about') }}">Our story</a></li>
-                    <li><a href="{{ route('rates.index') }}">Gold &amp; silver rates</a></li>
+                    <li><a href="{{ route('rates.index') }}">Live Rate</a></li>
+                    <li><a href="{{ route('rate.gold') }}">Gold rate today</a></li>
+                    <li><a href="{{ route('rate.silver') }}">Silver rate today</a></li>
+                    <li><a href="{{ route('rate.diamond') }}">Diamond rate guide</a></li>
                     <li><a href="{{ route('page.offers') }}">Offers &amp; coupons</a></li>
                     <li><a href="{{ route('page.contact') }}">Contact us</a></li>
                     <li><a href="{{ route('account.dashboard') }}">My account</a></li>

@@ -576,3 +576,18 @@ table.shop-table{width:100%;border-collapse:collapse;font-size:14px;min-width:56
 .faq-item summary::after{content:"+";flex:none;font-size:20px;color:var(--champagne)}
 .faq-item[open] summary::after{content:"−"}
 .faq-item p{margin:0 0 18px;font-size:15px;line-height:1.7;color:var(--moss)}
+/* Live rates: link plus a chevron that opens Gold / Silver / Diamond Rate */
+.nav-split{display:flex;align-items:center;gap:4px}
+.nav-drop-caret{padding:6px 4px}
+.nav-drop-caret::after{display:none}
+.nav-split .nav-menu{left:0;min-width:180px}
+.mobile-split{display:block}
+.mobile-split .ms-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mobile-split .ms-row a{flex:1;border-bottom:none}
+.ms-toggle{flex:none;width:36px;height:36px;border:0;background:none;cursor:pointer;color:var(--champagne);font-size:18px;line-height:1}
+.ms-toggle::after{content:"+"}
+.ms-toggle[aria-expanded=true]::after{content:"−"}
+.ms-toggle:focus-visible{outline:2px solid var(--champagne);outline-offset:2px}
+.mobile-split .ms-sub{display:flex;flex-direction:column;padding-bottom:6px}
+.mobile-split .ms-sub[hidden]{display:none}
+.mobile-menu .mobile-split .ms-sub a{padding:9px 0 9px 14px;font-size:14px;letter-spacing:.06em;text-transform:none;border-bottom:none}

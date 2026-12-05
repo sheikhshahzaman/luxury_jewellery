@@ -33,6 +33,9 @@ class SeoController extends Controller
         $entries = [
             [url('/'), null, 'daily', '1.0'],
             [route('rates.index'), null, 'hourly', '0.8'],
+            [route('rate.gold'), null, 'hourly', '0.8'],
+            [route('rate.silver'), null, 'hourly', '0.8'],
+            [route('rate.diamond'), null, 'monthly', '0.6'],
             [route('page.offers'), null, 'weekly', '0.6'],
             [route('page.about'), null, 'monthly', '0.5'],
             [route('page.contact'), null, 'monthly', '0.5'],

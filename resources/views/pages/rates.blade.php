@@ -122,6 +122,11 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        <div class="board-cta">
+                            <a href="{{ route($metal === 'gold' ? 'rate.gold' : 'rate.silver') }}" class="btn btn-ghost">View {{ $el['name'] }} Rates
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                            </a>
+                        </div>
                     </article>
                 @endforeach
             </div>

@@ -18,12 +18,12 @@
             <div class="container hx-center">
                 <img class="hx-mono" src="{{ asset('media/lax-monogram.png') }}" alt="" width="400" height="336" decoding="async">
                 <div class="hx-rule" aria-hidden="true"></div>
-                <div class="hx-eyebrow">LAX Jewellers · Islamabad</div>
-                <h1 class="hx-title"><span>Gold,</span> <span>silver</span> <span>&amp;</span> <span><em>diamonds</em></span> <span>you</span> <span>can</span> <span>trust.</span></h1>
-                <p class="hx-text">A new jewellery house in Islamabad: purity and weight listed on every piece, and prices shown openly from live rates.</p>
+                <div class="hx-eyebrow">F-7 Markaz, Islamabad • Certified Purity</div>
+                <h1 class="hx-title"><span>Jewellery</span> <span>That</span> <span>Makes</span> <span>Every</span> <span><em>Moment</em></span> <span>Last</span></h1>
+                <p class="hx-text">Shop certified gold, 925 sterling silver, diamonds, and bullion bars at Lax Jewellers—with zero making charges.</p>
                 <div class="hx-ctas">
-                    <a class="btn btn-gold" href="#collections">Shop the collection {!! $arrow !!}</a>
-                    <a class="btn btn-light" href="{{ route('rates.index') }}">Live rates</a>
+                    <a class="btn btn-gold" href="#collections">Explore Collections {!! $arrow !!}</a>
+                    <a class="btn btn-light" href="{{ route('rates.index') }}">Check Live Rates</a>
                 </div>
             </div>
         </article>

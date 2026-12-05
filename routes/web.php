@@ -9,6 +9,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\RatePagesController;
 use App\Http\Controllers\RatesController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SeoController;
@@ -39,6 +40,9 @@ Route::get('/{parent}/{child?}', [ShopController::class, 'category'])
 
 Route::get('/offers', [PageController::class, 'offers'])->name('page.offers');
 Route::get('/rates', [RatesController::class, 'index'])->name('rates.index');
+Route::get('/gold-rate', [RatePagesController::class, 'gold'])->name('rate.gold');
+Route::get('/silver-rate', [RatePagesController::class, 'silver'])->name('rate.silver');
+Route::get('/diamond-rate', [RatePagesController::class, 'diamond'])->name('rate.diamond');
 Route::get('/rates/live', [RatesController::class, 'live'])->middleware('throttle:120,1')->name('rates.live');
 Route::get('/about', [PageController::class, 'about'])->name('page.about');
 Route::get('/contact', [PageController::class, 'contact'])->name('page.contact');

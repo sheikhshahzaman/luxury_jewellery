@@ -145,7 +145,52 @@ class Groups
                     ['Where can I find a silver shop in Islamabad?', 'LAX Jewellers is a silver shop in F-7 Markaz, Islamabad, with 925 sterling silver jewellery and silver bars in sizes from 1 gram to 1 kg. You can browse online or visit Shop LG-18, Pakland Trade Center, Jinnah Super Market.'],
                 ],
             ],
-            'rates' => [
+            'gold-rate' => [
+                'title' => 'Gold Rate Today in Pakistan, 24K to 18K | LAX Jewellers',
+                'description' => 'Today’s gold rate in Pakistan from LAX Jewellers, Islamabad: 24K, 22K, 21K and 18K gold per tola, 10 grams and 1 gram, with the time it was last updated.',
+                'body_title' => 'How we work out the gold rate',
+                'body' => [
+                    'The gold rate on this page comes from the same price board we use for every gold product on the site, set per tola for 24K gold. 24K is pure gold, so the 22K, 21K and 18K rates are worked out from it by their gold content: 22K is 22/24 (91.7%), 21K is 21/24 (87.5%) and 18K is 18/24 (75%) of the 24K rate. One tola is 11.6638 grams.',
+                    'The rates are for the gold metal, shown per tola, per 10 grams and per gram. The price of a piece of jewellery is its weight times the rate for its purity, plus any making charge, so each product page shows the rate it uses. Rates move with the market, and the final price is confirmed when you order.',
+                ],
+                'faqs' => [
+                    ['What is the gold rate per tola today?', 'The table at the top of this page shows today’s 24K, 22K, 21K and 18K gold rate per tola, with the time it was last updated.'],
+                    ['How is the 22K gold rate calculated?', 'It is the 24K rate multiplied by 22/24, because 22K gold is 22 parts gold in 24. The 21K and 18K rates are worked out the same way, with 21/24 and 18/24.'],
+                    ['How many grams are there in one tola?', 'One tola is 11.6638 grams. This page also shows the rate per 10 grams and per gram, so you can compare in whichever unit you use.'],
+                    ['Is the price of gold jewellery the same as the gold rate?', 'No. The rate is for the metal only. A piece is priced from its weight and purity at the day’s rate, plus its making charge, and the product page shows each step.'],
+                    ['Which gold purity should I choose?', '22K has the most gold. 21K and 18K contain more of other metals, which makes them harder, so they are often chosen for everyday wear. Each product page lists its purity and weight.'],
+                ],
+            ],
+            'silver-rate' => [
+                'title' => 'Silver Rate Today in Pakistan per Tola | LAX Jewellers',
+                'description' => 'Today’s silver rate in Pakistan from LAX Jewellers, Islamabad, per tola, 10 grams and 1 gram, for pure 999 and 925 sterling silver, with the last-updated time.',
+                'body_title' => 'How we work out the silver rate',
+                'body' => [
+                    'The silver rate on this page comes from the same price board we use for every silver product on the site. The board prices pure silver (999), and the 925 sterling silver rate is worked out from it: sterling silver is 92.5% silver, so its rate is 0.925 times the pure silver rate. One tola is 11.6638 grams.',
+                    'The rates are for the silver metal, shown per tola, per 10 grams and per gram. The price of a piece is its weight times the rate for its purity, plus any making charge, and bars show their packaging charge on a separate line. Rates move with the market, and the final price is confirmed when you order.',
+                ],
+                'faqs' => [
+                    ['What is the silver rate per tola today?', 'The table at the top of this page shows today’s silver rate per tola, per 10 grams and per gram, with the time it was last updated.'],
+                    ['What is the difference between 999 and 925 silver?', 'Pure silver (999) is 99.9% silver. Sterling silver (925) is 92.5% silver mixed with other metals, which makes it harder and better for jewellery.'],
+                    ['How is the 925 sterling silver rate calculated?', 'It is the pure silver rate multiplied by 0.925, the share of silver in sterling silver.'],
+                    ['Is silver jewellery priced at the silver rate?', 'The rate is for the metal only. A piece priced on the live rate is its weight times the rate for its purity, plus its making charge, and the product page shows the rate it used.'],
+                ],
+            ],
+            'diamond-rate' => [
+                'title' => 'Diamond Price Guide: Carat, Cut, Clarity | LAX Jewellers',
+                'description' => 'How diamonds are priced: carat, cut, clarity and colour explained by LAX Jewellers, Islamabad. We do not publish a diamond rate; ask for a quote on a piece.',
+                'body_title' => 'How diamond prices are decided',
+                'body' => [
+                    'Unlike gold and silver, diamonds do not have one daily rate. Each stone is priced on its own qualities, so two diamonds of the same weight can differ widely in price. Jewellers and graders look at four things, known as the 4Cs: carat, cut, clarity and colour.',
+                    'That is why this page does not show a live diamond rate. We only publish prices we can stand behind, such as the listed price of a piece in our store, and a diamond’s price is confirmed from its grading details. If you are looking at a diamond piece, contact us with what you have in mind and we will tell you what we can offer.',
+                ],
+                'faqs' => [
+                    ['What is the price of a diamond per carat?', 'There is no single price per carat. It depends on the stone’s cut, clarity and colour as well as its size, so a price can only be given for a specific diamond.'],
+                    ['What are the 4Cs of a diamond?', 'Carat is the weight, cut is how well the stone is shaped and faceted, clarity is how free it is from marks inside and on the surface, and colour is how colourless it is.'],
+                    ['Why does LAX Jewellers not show a live diamond rate?', 'Diamond prices are not set by a daily market rate like gold and silver, and we do not have a verified feed for them, so we do not publish one. We show listed prices of pieces only.'],
+                    ['How can I get a price for a diamond piece?', 'Send us the details through the contact page or visit the store in F-7 Markaz, Islamabad. Ask for the grading report of any diamond you consider, as it records its carat, cut, clarity and colour.'],
+                ],
+            ],            'rates' => [
                 'title' => 'Gold & Silver Rates Today in Pakistan | LAX Jewellers',
                 'description' => 'See today’s gold and silver rates in Pakistan per tola, gram and kilogram, shown live by LAX Jewellers, Islamabad, with spot prices in dollars.',
                 'body_title' => 'How to read today’s gold and silver rates',

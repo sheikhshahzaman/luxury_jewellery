@@ -133,6 +133,9 @@ class Seo
         $url = match ($name) {
             'home' => url('/'),
             'rates' => route('rates.index'),
+            'gold-rate' => route('rate.gold'),
+            'silver-rate' => route('rate.silver'),
+            'diamond-rate' => route('rate.diamond'),
             'offers' => route('page.offers'),
             'about' => route('page.about'),
             'contact' => route('page.contact'),
@@ -147,7 +150,7 @@ class Seo
                 'potentialAction' => ['@type' => 'SearchAction', 'target' => route('search.index').'?q={search_term_string}', 'query-input' => 'required name=search_term_string'],
             ];
         } else {
-            $label = ['rates' => 'Gold & Silver Rates', 'offers' => 'Offers & Coupons', 'about' => 'Our Story', 'contact' => 'Contact'][$name] ?? $name;
+            $label = ['rates' => 'Gold & Silver Rates', 'gold-rate' => 'Gold Rate', 'silver-rate' => 'Silver Rate', 'diamond-rate' => 'Diamond Rate', 'offers' => 'Offers & Coupons', 'about' => 'Our Story', 'contact' => 'Contact'][$name] ?? $name;
             $nodes[] = self::breadcrumbList([['Home', url('/')], [$label, $url]]);
         }
         if ($faq = self::faqPage($copy['faqs'] ?? [])) {
@@ -227,6 +230,12 @@ class Seo
         if ($category->isGroup()) {
             foreach ($category->children()->active()->ordered()->get() as $child) {
                 $links[] = [$label($category->slug.'/'.$child->slug, $child), route('shop.category', ['parent' => $category->slug, 'child' => $child->slug])];
+            }
+
+            // The metal's rate page, for shoppers comparing prices.
+            $rate = ['gold-jewellery' => ['Gold rate today', 'rate.gold'], 'gold-bars' => ['Gold rate today', 'rate.gold'], 'silver-jewellery' => ['Silver rate today', 'rate.silver'], 'silver-bars' => ['Silver rate today', 'rate.silver']][$category->slug] ?? null;
+            if ($rate) {
+                $links[] = [$rate[0], route($rate[1])];
             }
 
             return $links;

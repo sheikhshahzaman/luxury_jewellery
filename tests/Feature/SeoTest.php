@@ -420,25 +420,25 @@ class SeoTest extends TestCase
         $this->assertStringContainsString('Gold Rate (Per Gram)', $gold);
         $this->assertStringContainsString('Rs. 400,000', $gold);   // per tola, as on the board
         $this->assertStringContainsString('Rs. 34,294', $gold);    // per gram: 400,000 ÷ 11.6638
-        $this->assertStringNotContainsString('Silver Rate', $gold);
+        $this->assertStringNotContainsString('Silver Rate (Per Tola)', $gold);
 
         $silver = $this->page(route('product.show', Product::where('name', '925 Sterling Silver Classic Band Ring')->firstOrFail()))['html'];
         $this->assertStringContainsString('Today\'s Silver Rate', $silver);
         $this->assertStringContainsString('Silver Rate (Per Tola)', $silver);
         $this->assertStringContainsString('Rs. 8,000', $silver);
         $this->assertStringContainsString('Rs. 686', $silver);     // 8,000 ÷ 11.6638
-        $this->assertStringNotContainsString('Gold Rate', $silver);
+        $this->assertStringNotContainsString('Gold Rate (Per Tola)', $silver);
     }
 
     public function test_bars_show_the_matching_rate(): void
     {
         $goldBar = $this->page(route('product.show', Product::where('name', 'Gold Minted Bar 10 Tola')->firstOrFail()))['html'];
         $this->assertStringContainsString('Today\'s Gold Rate', $goldBar);
-        $this->assertStringNotContainsString('Silver Rate', $goldBar);
+        $this->assertStringNotContainsString('Silver Rate (Per Tola)', $goldBar);
 
         $silverBar = $this->page(route('product.show', Product::where('name', 'Silver Bar 1 KG Gift Box')->firstOrFail()))['html'];
         $this->assertStringContainsString('Today\'s Silver Rate', $silverBar);
-        $this->assertStringNotContainsString('Gold Rate', $silverBar);
+        $this->assertStringNotContainsString('Gold Rate (Per Tola)', $silverBar);
     }
 
     public function test_no_product_ever_shows_the_wrong_metals_rate(): void

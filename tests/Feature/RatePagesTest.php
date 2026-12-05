@@ -1,0 +1,243 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\MetalRate;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Services\LiveRates;
+use App\Services\ProductPricing;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class RatePagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Setting::flushCache();
+        LiveRates::forget();
+    }
+
+    protected function board(?\DateTimeInterface $at = null): void
+    {
+        foreach ([['gold', '1 Tola', 'tola', 1, 438993], ['silver', '1 Tola', 'tola', 1, 7996]] as [$metal, $label, $unit, $qty, $buy]) {
+            $rate = MetalRate::create([
+                'key' => "{$metal}_1_tola", 'metal' => $metal, 'label' => $label, 'unit' => $unit,
+                'quantity' => $qty, 'buy' => $buy, 'sell' => $buy - 4000, 'is_active' => true,
+            ]);
+            $rate->forceFill(['updated_at' => $at ?? now()])->saveQuietly();
+        }
+        LiveRates::forget();
+    }
+
+    public function test_gold_rate_derives_every_karat_from_the_24k_board_rate_like_product_pages_do(): void
+    {
+        $this->board();
+        $html = $this->get('/gold-rate')->assertOk()->getContent();
+
+        $perGram = 438993 / 11.6638;
+        foreach (['24K' => 1, '22K' => 22 / 24, '21K' => 21 / 24, '18K' => 18 / 24] as $karat => $f) {
+            $this->assertStringContainsString($karat.' gold', $html);
+            foreach ([round($perGram * $f * 11.6638), round($perGram * $f * 10), round($perGram * $f)] as $value) {
+                $this->assertStringContainsString('Rs '.number_format($value), $html, "$karat $value");
+            }
+        }
+
+        // The 24K tola/gram figures equal the ones on the product-page rate box.
+        $box = app(ProductPricing::class)->displayRate('Gold');
+        $this->assertStringContainsString('Rs '.number_format($box['per_tola']), $html);
+        $this->assertStringContainsString('Rs '.number_format($box['per_gram']), $html);
+
+        $this->assertStringContainsString('Last updated', $html);
+        $this->assertStringContainsString('<time datetime=', $html);
+        $this->assertStringNotContainsString('may not be current', $html);
+    }
+
+    public function test_rate_follows_the_board_nothing_is_hardcoded(): void
+    {
+        $this->board();
+        MetalRate::where('key', 'gold_1_tola')->update(['buy' => 500000]);
+        LiveRates::forget();
+
+        $html = $this->get('/gold-rate')->assertOk()->getContent();
+        $this->assertStringContainsString('Rs '.number_format(500000), $html);
+        $this->assertStringContainsString('Rs '.number_format(round(500000 * 22 / 24)), $html);
+        $this->assertStringNotContainsString('438,993', $html);
+    }
+
+    public function test_old_rates_carry_a_not_current_note_and_missing_rates_do_not_break_the_page(): void
+    {
+        $this->board(now()->subDays(3));
+        $this->get('/gold-rate')->assertOk()->assertSee('may not be current');
+
+        MetalRate::query()->delete();
+        LiveRates::forget();
+        foreach (['/gold-rate', '/silver-rate'] as $url) {
+            $this->get($url)->assertOk()->assertSee('The rate is not available right now');
+        }
+    }
+
+    public function test_silver_rate_shows_pure_and_sterling_per_tola_10_grams_and_gram(): void
+    {
+        $this->board();
+        $html = $this->get('/silver-rate')->assertOk()->getContent();
+        $perGram = 7996 / 11.6638;
+
+        foreach ([1, 0.925] as $f) {
+            foreach ([round($perGram * $f * 11.6638), round($perGram * $f * 10), round($perGram * $f)] as $value) {
+                $this->assertStringContainsString('Rs '.number_format($value), $html);
+            }
+        }
+        $this->assertStringContainsString('Sterling silver (925)', $html);
+        $this->assertStringContainsString('Last updated', $html);
+    }
+
+    public function test_diamond_page_gives_no_invented_rate_and_lists_only_real_diamond_pieces(): void
+    {
+        $rings = Category::where('slug', 'rings')->firstOrFail();
+        Product::create(['category_id' => $rings->id, 'name' => 'Textured Bangle', 'slug' => 'tb', 'description' => 'A hand-finished diamond-cut texture.', 'price' => 100, 'stock' => 1, 'is_active' => true]);
+
+        $html = $this->get('/diamond-rate')->assertOk()->getContent();
+        $this->assertStringContainsString('No live diamond rate', $html);
+        $this->assertStringNotContainsString('rp-table', $html);
+        $this->assertStringNotContainsString('Textured Bangle', $html);
+        $this->assertStringContainsString('no diamond pieces listed online', $html);
+        foreach (['Carat', 'Cut', 'Clarity', 'Colour'] as $c) {
+            $this->assertStringContainsString('<h3>'.$c.'</h3>', $html);
+        }
+
+        Product::create(['category_id' => $rings->id, 'name' => 'Diamond Solitaire Ring', 'slug' => 'ds', 'price' => 250000, 'stock' => 1, 'is_active' => true]);
+        $this->get('/diamond-rate')->assertSee('Diamond Solitaire Ring')->assertSee('listed prices');
+    }
+
+    public function test_seo_is_unique_indexable_and_structured(): void
+    {
+        $this->board();
+        Setting::set('hide_from_search', '0'); // the store is open to search engines
+        $titles = $descriptions = [];
+
+        foreach (['/gold-rate' => 'gold', '/silver-rate' => 'silver', '/diamond-rate' => 'diamond'] as $path => $key) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $dom = new \DOMDocument;
+            @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
+            $xp = new \DOMXPath($dom);
+
+            $title = trim($xp->query('//title')->item(0)->textContent);
+            $desc = $xp->query('//meta[@name="description"]/@content')->item(0)->nodeValue;
+            $this->assertArrayNotHasKey($title, $titles);
+            $this->assertArrayNotHasKey($desc, $descriptions);
+            $titles[$title] = $descriptions[$desc] = true;
+            $this->assertLessThanOrEqual(70, mb_strlen($title));
+            $this->assertLessThanOrEqual(165, mb_strlen($desc));
+
+            $this->assertSame(url($path), $xp->query('//link[@rel="canonical"]/@href')->item(0)->nodeValue);
+            $this->assertStringStartsWith('index', $xp->query('//meta[@name="robots"]/@content')->item(0)->nodeValue);
+            $this->assertSame(1, $xp->query('//h1')->length);
+            $this->assertGreaterThanOrEqual(2, $xp->query('//h2')->length);
+
+            preg_match_all('/<script type="application\/ld\+json">(.*?)<\/script>/s', $html, $m);
+            $types = collect($m[1])->flatMap(fn ($j) => json_decode($j, true)['@graph'] ?? [])->pluck('@type')->all();
+            foreach (['BreadcrumbList', 'WebPage', 'FAQPage'] as $type) {
+                $this->assertContains($type, $types, "$path $type");
+            }
+            $this->assertNotContains('Product', $types);
+            $this->assertNotContains('Offer', $types);
+
+            // The visible FAQs and the FAQ schema list the same questions.
+            $visible = collect($xp->query('//details[contains(@class,"faq-item")]//h3'))->map(fn ($h) => trim($h->textContent))->all();
+            $faq = collect($m[1])->flatMap(fn ($j) => json_decode($j, true)['@graph'] ?? [])->firstWhere('@type', 'FAQPage');
+            $this->assertSame($visible, collect($faq['mainEntity'])->pluck('name')->all());
+        }
+    }
+
+    public function test_pages_are_in_the_sitemap_and_linked_from_navigation_and_collections(): void
+    {
+        $this->board();
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $home = $this->get('/')->assertOk()->getContent();
+
+        foreach (['gold', 'silver', 'diamond'] as $key) {
+            $url = route('rate.'.$key);
+            $this->assertStringContainsString('<loc>'.$url.'</loc>', $sitemap);
+            $this->assertStringContainsString('href="'.$url.'"', $home);
+        }
+        $this->get('/gold-jewellery')->assertSee(route('rate.gold'));
+        $this->get('/silver-bars')->assertSee(route('rate.silver'));
+
+        // Each rate page links to its collections and to the other rate pages.
+        $gold = $this->get('/gold-rate')->getContent();
+        foreach (['/gold-jewellery', '/gold-jewellery/rings', '/gold-bars', '/silver-rate', '/diamond-rate', '/rates'] as $path) {
+            $this->assertStringContainsString('href="'.url($path).'"', $gold, $path);
+        }
+    }
+
+    public function test_the_existing_live_rates_page_is_unchanged(): void
+    {
+        $this->board();
+        $this->get('/rates')->assertOk()->assertSee('Gold &amp; silver rates today', false)->assertSee('data-rates', false);
+        $this->get('/rates/live')->assertOk()->assertJsonStructure(['spot', 'prices']);
+    }
+
+    public function test_navbar_footer_and_live_rates_page_link_to_the_rate_pages(): void
+    {
+        $this->board();
+        $home = $this->get('/')->assertOk()->getContent();
+
+        // Header: Live rates stays a link, with a dropdown (chevron button + menu) holding the three pages.
+        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(route('rates.index'), '/').'"[^>]*nav-rates[^>]*>.*?Live rates<\/a>\s*<button[^>]*nav-drop-caret[^>]*aria-controls="menu-rates"/s', $home);
+        preg_match('/id="menu-rates">(.*?)<\/div>/s', $home, $menu);
+        $this->assertSame([route('rate.gold'), route('rate.silver'), route('rate.diamond')], array_map('html_entity_decode', $this->hrefs($menu[1])));
+        $this->assertStringContainsString('Gold Rate', $menu[1]);
+        $this->assertStringContainsString('data-mobile-split', $home);
+        preg_match('/id="mobileRates"[^>]*>(.*?)<\/div>/s', $home, $mobile);
+        $this->assertSame([route('rate.gold'), route('rate.silver'), route('rate.diamond')], $this->hrefs($mobile[1]));
+
+        // Footer: the main rates link now reads "Live Rate" and still points at the Live Rates page.
+        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(route('rates.index'), '/').'">Live Rate<\/a>/', $home);
+        $this->assertDoesNotMatchRegularExpression('/>Gold &amp; silver rates<\/a>/', substr($home, strpos($home, '<footer')));
+
+        // Live Rates page: one button under each board.
+        $rates = $this->get('/rates')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(route('rate.gold'), '/').'" class="btn btn-ghost">\s*View Gold Rates/', $rates);
+        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(route('rate.silver'), '/').'" class="btn btn-ghost">\s*View Silver Rates/', $rates);
+    }
+
+    /** @return array<int, string> */
+    protected function hrefs(string $html): array
+    {
+        preg_match_all('/href="([^"]+)"/', $html, $m);
+
+        return $m[1];
+    }
+    public function test_gold_rate_calculator_offers_four_purities_with_the_same_rates_as_the_table(): void
+    {
+        $this->board();
+        $html = $this->get('/gold-rate')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Gold Rate Calculator', $html);
+        $this->assertStringContainsString('js/rate-calc.js', $html);
+        preg_match_all('/<button type="button" role="radio" class="rp-calc-btn" aria-checked="(true|false)"[^>]*data-key="([^"]+)"[^>]*data-tola="(\d+)" data-gram="(\d+)">/', $html, $m, PREG_SET_ORDER);
+        $this->assertSame(['24K', '22K', '21K', '18K'], array_column($m, 2));
+        $this->assertSame(['true', 'false', 'false', 'false'], array_column($m, 1)); // 24K is the default
+
+        $perGram = 438993 / 11.6638;
+        foreach ($m as [, , $key, $tola, $gram]) {
+            $f = (int) $key / 24;
+            $this->assertSame((int) round($perGram * $f * 11.6638), (int) $tola, "$key per tola");
+            $this->assertSame((int) round($perGram * $f), (int) $gram, "$key per gram");
+            // The same figures appear in the purity table beside it.
+            $this->assertStringContainsString('Rs '.number_format((int) $tola), $html);
+            $this->assertStringContainsString('Rs '.number_format((int) $gram), $html);
+        }
+        // The default (24K) is already shown before any click.
+        $this->assertMatchesRegularExpression('/data-calc-tola>Rs 438,993</', $html);
+
+        // No board price, no calculator (and no error).
+        MetalRate::query()->delete();
+        LiveRates::forget();
+        $this->get('/gold-rate')->assertOk()->assertDontSee('Gold Rate Calculator')->assertSee('The rate is not available right now');
+    }}

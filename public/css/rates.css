@@ -172,3 +172,7 @@ tr.flash-down .rate{color:var(--down);transition:color 1.4s}
   .board-table tbody tr.flash-up,.board-table tbody tr.flash-down{animation:none}
   .spark-line.draw{animation:none;stroke-dashoffset:0}
 }
+
+/* Buttons under each rate board (links to the gold / silver rate pages) */
+.board-cta{display:flex;justify-content:center;padding:22px 26px 26px;border-top:1px solid var(--line)}
+.board-cta .btn{padding:14px 26px}

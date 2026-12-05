@@ -21,10 +21,22 @@
                                 <a href="{{ $child->url }}" @class(['on' => request()->route('parent') === $group->slug && request()->route('child') === $child->slug])>{{ $child->name }}</a>
                             @endforeach
                             <a href="{{ $group->url }}" class="nm-all">All {{ Str::lower($group->name) }}</a>
+                            @if ($group->slug === 'gold-jewellery')<a href="{{ route('rate.gold') }}">Gold rate today</a>@elseif ($group->slug === 'silver-jewellery')<a href="{{ route('rate.silver') }}">Silver rate today</a>@endif
                         </div>
                     </li>
                 @endforeach
-                <li><a href="{{ route('rates.index') }}" @class(['nav-rates', 'active' => request()->routeIs('rates.*')])><span class="nav-live" aria-hidden="true"></span>Live rates</a></li>
+                {{-- Live rates stays a normal link; the chevron beside it opens the three rate pages. --}}
+                <li class="nav-dropdown nav-split" data-dropdown>
+                    <a href="{{ route('rates.index') }}" @class(['nav-rates', 'active' => request()->routeIs('rates.*', 'rate.*')])><span class="nav-live" aria-hidden="true"></span>Live rates</a>
+                    <button type="button" class="nav-drop-btn nav-drop-caret" aria-expanded="false" aria-controls="menu-rates" aria-label="Gold, silver and diamond rates">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="nav-menu nav-menu-text" id="menu-rates">
+                        <a href="{{ route('rate.gold') }}" @class(['on' => request()->routeIs('rate.gold')])>Gold Rate</a>
+                        <a href="{{ route('rate.silver') }}" @class(['on' => request()->routeIs('rate.silver')])>Silver Rate</a>
+                        <a href="{{ route('rate.diamond') }}" @class(['on' => request()->routeIs('rate.diamond')])>Diamond Rate</a>
+                    </div>
+                </li>
                 <li><a href="{{ route('page.offers') }}" @class(['active' => request()->routeIs('page.offers')])>Offers</a></li>
                 <li><a href="{{ route('page.about') }}" @class(['active' => request()->routeIs('page.about')])>Our Story</a></li>
                 <li><a href="{{ route('page.contact') }}" @class(['active' => request()->routeIs('page.contact')])>Contact</a></li>
@@ -72,9 +84,20 @@
                     <a href="{{ $child->url }}">{{ $child->name }}</a>
                 @endforeach
                 <a href="{{ $group->url }}">All {{ Str::lower($group->name) }}</a>
+                @if ($group->slug === 'gold-jewellery')<a href="{{ route('rate.gold') }}">Gold rate today</a>@elseif ($group->slug === 'silver-jewellery')<a href="{{ route('rate.silver') }}">Silver rate today</a>@endif
             </details>
         @endforeach
-        <a href="{{ route('rates.index') }}">Live gold &amp; silver rates</a>
+        <div class="mobile-cats mobile-split" data-mobile-split @if(request()->routeIs('rate.*')) data-open @endif>
+            <div class="ms-row">
+                <a href="{{ route('rates.index') }}">Live gold &amp; silver rates</a>
+                <button type="button" class="ms-toggle" aria-expanded="false" aria-controls="mobileRates" aria-label="Show gold, silver and diamond rate pages"></button>
+            </div>
+            <div class="ms-sub" id="mobileRates" hidden>
+                <a href="{{ route('rate.gold') }}">Gold Rate</a>
+                <a href="{{ route('rate.silver') }}">Silver Rate</a>
+                <a href="{{ route('rate.diamond') }}">Diamond Rate</a>
+            </div>
+        </div>
         <a href="{{ route('page.offers') }}">Offers</a>
         <a href="{{ route('page.about') }}">Our Story</a>
         <a href="{{ route('page.contact') }}">Contact</a>

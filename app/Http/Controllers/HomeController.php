@@ -108,7 +108,10 @@ class HomeController extends Controller
     {
         $products = Product::active()
             ->where(fn ($q) => $q->where('name', 'like', '%diamond%')->orWhere('description', 'like', '%diamond%'))
-            ->latest()->take(4)->get();
+            ->latest()->get()
+            // "diamond-cut" is a surface finish, not a stone.
+            ->filter(fn (Product $p) => preg_match('/diamond(?!-cut)/i', $p->name.' '.$p->description))
+            ->take(4)->values();
 
         return [
             'title' => 'Diamond jewellery',
