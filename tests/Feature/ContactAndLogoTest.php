@@ -40,11 +40,11 @@ class ContactAndLogoTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<button[^>]*nav-drop-btn[^>]*>\s*Gold\s*<svg/', $html);
-        $this->assertMatchesRegularExpression('/<button[^>]*nav-drop-btn[^>]*>\s*Silver\s*<svg/', $html);
-        $this->assertMatchesRegularExpression('/<summary>Gold<\/summary>/', $html);
-        $this->assertMatchesRegularExpression('/<summary>Silver<\/summary>/', $html);
-        $this->assertDoesNotMatchRegularExpression('/<summary>(Gold|Silver) Jewellery<\/summary>/', $html);
+        $this->assertMatchesRegularExpression('/<a href=\"[^\"]+\" [^>]*nav-group-link[^>]*>Gold<\/a>/', $html);
+        $this->assertMatchesRegularExpression('/<a href=\"[^\"]+\" [^>]*nav-group-link[^>]*>Silver<\/a>/', $html);
+        $this->assertMatchesRegularExpression('/<div class=\"ms-row\">\s*<a href=\"[^\"]+\">Gold<\/a>/', $html);
+        $this->assertMatchesRegularExpression('/<div class=\"ms-row\">\s*<a href=\"[^\"]+\">Silver<\/a>/', $html);
+        $this->assertDoesNotMatchRegularExpression('/nav-group-link[^>]*>(Gold|Silver) Jewellery<\/a>/', $html);
         $this->assertStringContainsString('/gold-jewellery', $html);
         $this->assertStringContainsString('/silver-jewellery', $html);
         $this->get('/gold-jewellery')->assertOk();

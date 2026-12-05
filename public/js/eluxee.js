@@ -233,15 +233,21 @@ if (pdOptions && pdPrice) {
 // Header categories dropdown: hover/focus on desktop, tap on touch, Esc to close
 document.querySelectorAll('[data-dropdown]').forEach(dd => {
   const btn = dd.querySelector('.nav-drop-btn');
-  const setOpen = open => { dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+  // pinned: opened by clicking the arrow, so it stays open (even when the pointer leaves) until the arrow is clicked again.
+  let pinned = false;
+  const setOpen = open => { if (!open) pinned = false; dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
   let closeTimer = null;
   const canHover = window.matchMedia('(hover: hover)').matches;
 
   if (canHover) {
     dd.addEventListener('mouseenter', () => { clearTimeout(closeTimer); setOpen(true); });
-    dd.addEventListener('mouseleave', () => { closeTimer = setTimeout(() => setOpen(false), 160); });
+    dd.addEventListener('mouseleave', () => { if (!pinned) closeTimer = setTimeout(() => setOpen(false), 160); });
   }
-  btn.addEventListener('click', () => setOpen(!dd.classList.contains('open')));
+  btn.addEventListener('click', () => {
+    clearTimeout(closeTimer);
+    if (dd.classList.contains('open') && pinned) { setOpen(false); return; } // arrow pressed again: close
+    setOpen(true); pinned = true;                                            // pressed (or already open from hover): keep open
+  });
   dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) setOpen(false); });
   dd.addEventListener('keydown', e => { if (e.key === 'Escape') { setOpen(false); btn.focus(); } });
   document.addEventListener('click', e => { if (!dd.contains(e.target)) setOpen(false); });

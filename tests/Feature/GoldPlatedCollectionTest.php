@@ -75,8 +75,8 @@ class GoldPlatedCollectionTest extends TestCase
         $home = $this->get('/')->assertOk()->getContent();
         $url = url('/gold-plated-jewellery');
 
-        $this->assertMatchesRegularExpression('/<button type="button" class="nav-drop-btn[^>]*>\s*Gold-Plated\s*<svg/', $home); // desktop nav
-        $this->assertMatchesRegularExpression('/<summary>Gold-Plated<\/summary>/', $home); // mobile menu
+        $this->assertMatchesRegularExpression('/<a href="'.preg_quote($url, '/').'"[^>]*nav-group-link[^>]*>Gold-Plated<\/a>/', $home); // desktop nav
+        $this->assertMatchesRegularExpression('/<div class="ms-row">\s*<a href="'.preg_quote($url, '/').'">Gold-Plated<\/a>/', $home); // mobile menu
         $this->assertGreaterThanOrEqual(3, substr_count($home, 'href="'.$url.'"'));
         $this->assertStringContainsString('Gold-Plated Jewellery', $home);
         $this->assertStringContainsString('Gold, silver and gold-plated jewellery', $home); // hero slide 2
