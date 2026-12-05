@@ -20,6 +20,14 @@ class RateTables
     /** Silver purities shown: [label, purity text understood by ProductPricing::purityFactor]. */
     public const SILVER = [['Pure silver (999)', '999'], ['Sterling silver (925)', '925']];
 
+    /** Weights the Gold Rate Calculator prices: [label, grams]. Grams of a tola come from config('rates.grams_per_tola'). */
+    public static function weights(): array
+    {
+        $tola = ProductPricing::gramsPerUnit('tola');
+
+        return [['10 Tola', 10 * $tola], ['1 Tola', $tola], ['10 Grams', 10.0], ['7.5 Grams', 7.5], ['5 Grams', 5.0], ['2.5 Grams', 2.5], ['1 Gram', 1.0]];
+    }
+
     public function __construct(protected ProductPricing $pricing)
     {
     }
@@ -66,6 +74,7 @@ class RateTables
                 'tola' => round($perGram * $tola),
                 'ten_gram' => round($perGram * 10),
                 'gram' => round($perGram),
+                'weights' => array_map(fn ($w) => ['label' => $w[0], 'grams' => $w[1], 'price' => round($perGram * $w[1])], self::weights()),
             ];
         }
 

@@ -213,31 +213,44 @@ class RatePagesTest extends TestCase
 
         return $m[1];
     }
-    public function test_gold_rate_calculator_offers_four_purities_with_the_same_rates_as_the_table(): void
+    public function test_gold_rate_calculator_prices_seven_weights_for_each_purity_from_the_live_rate(): void
     {
         $this->board();
         $html = $this->get('/gold-rate')->assertOk()->getContent();
 
         $this->assertStringContainsString('Gold Rate Calculator', $html);
         $this->assertStringContainsString('js/rate-calc.js', $html);
-        preg_match_all('/<button type="button" role="radio" class="rp-calc-btn" aria-checked="(true|false)"[^>]*data-key="([^"]+)"[^>]*data-tola="(\d+)" data-gram="(\d+)">/', $html, $m, PREG_SET_ORDER);
+        preg_match_all('/<button type="button" role="radio" class="rp-calc-btn" aria-checked="(true|false)"[^>]*data-key="([^"]+)"[^>]*data-prices="([^"]+)">/', $html, $m, PREG_SET_ORDER);
         $this->assertSame(['24K', '22K', '21K', '18K'], array_column($m, 2));
         $this->assertSame(['true', 'false', 'false', 'false'], array_column($m, 1)); // 24K is the default
 
-        $perGram = 438993 / 11.6638;
-        foreach ($m as [, , $key, $tola, $gram]) {
-            $f = (int) $key / 24;
-            $this->assertSame((int) round($perGram * $f * 11.6638), (int) $tola, "$key per tola");
-            $this->assertSame((int) round($perGram * $f), (int) $gram, "$key per gram");
-            // The same figures appear in the purity table beside it.
-            $this->assertStringContainsString('Rs '.number_format((int) $tola), $html);
-            $this->assertStringContainsString('Rs '.number_format((int) $gram), $html);
+        // The seven weights, in order, and their grams.
+        $tola = 11.6638;
+        $grams = [10 * $tola, $tola, 10, 7.5, 5, 2.5, 1];
+        preg_match_all('/<li data-w="\d+">\s*<span>([^<]+)<\/span>\s*<b data-w-price>([^<]+)<\/b>/', $html, $rows, PREG_SET_ORDER);
+        $this->assertSame(['10 Tola', '1 Tola', '10 Grams', '7.5 Grams', '5 Grams', '2.5 Grams', '1 Gram'], array_column($rows, 1));
+
+        $perGram = 438993 / $tola;
+        foreach ($m as [, $checked, $key, $json]) {
+            $prices = json_decode(html_entity_decode($json), true);
+            $this->assertCount(7, $prices);
+            foreach ($grams as $i => $g) {
+                $this->assertSame((int) round($perGram * ((int) $key / 24) * $g), (int) $prices[$i], "$key weight #$i");
+            }
+            // The 1 Tola and 10 Grams prices match the purity table beside it.
+            $this->assertStringContainsString('Rs '.number_format($prices[1]), $html);
+            $this->assertStringContainsString('Rs '.number_format($prices[2]), $html);
+            if ($checked === 'true') {
+                // The default (24K) is already printed before any click.
+                foreach ($prices as $i => $price) {
+                    $this->assertSame('Rs '.number_format($price), $rows[$i][2]);
+                }
+            }
         }
-        // The default (24K) is already shown before any click.
-        $this->assertMatchesRegularExpression('/data-calc-tola>Rs 438,993</', $html);
 
         // No board price, no calculator (and no error).
         MetalRate::query()->delete();
         LiveRates::forget();
         $this->get('/gold-rate')->assertOk()->assertDontSee('Gold Rate Calculator')->assertSee('The rate is not available right now');
-    }}
+    }
+}

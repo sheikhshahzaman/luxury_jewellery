@@ -12,19 +12,17 @@
     <div class="rp-calc-btns" role="radiogroup" aria-labelledby="rp-calc-label">
         @foreach ($rows as $row)
             <button type="button" role="radio" class="rp-calc-btn" aria-checked="{{ $row['key'] === $first['key'] ? 'true' : 'false' }}" tabindex="{{ $row['key'] === $first['key'] ? '0' : '-1' }}"
-                    data-key="{{ $row['key'] }}" data-label="{{ $row['label'] }}" data-pct="{{ $pct($row) }}" data-tola="{{ $row['tola'] }}" data-gram="{{ $row['gram'] }}">{{ $row['key'] }}</button>
+                    data-key="{{ $row['key'] }}" data-label="{{ $row['label'] }}" data-pct="{{ $pct($row) }}" data-prices="{{ json_encode(array_column($row['weights'], 'price')) }}">{{ $row['key'] }}</button>
         @endforeach
     </div>
 
-    <div class="rp-calc-out" aria-live="polite">
-        <div class="rp-calc-tile">
-            <span>Gold rate per tola</span>
-            <b data-calc-tola>{{ $rs($first['tola']) }}</b>
-        </div>
-        <div class="rp-calc-tile">
-            <span>Gold rate per gram</span>
-            <b data-calc-gram>{{ $rs($first['gram']) }}</b>
-        </div>
-    </div>
-    <p class="rp-calc-note"><span data-calc-label>{{ $first['label'] }}</span> · <span data-calc-pct>{{ $pct($first) }}</span>% of the 24K rate. Same rates as the table, in Pakistani rupees.</p>
+    <ul class="rp-calc-list" aria-live="polite" aria-label="Gold price by weight">
+        @foreach ($first['weights'] as $i => $w)
+            <li data-w="{{ $i }}">
+                <span>{{ $w['label'] }}</span>
+                <b data-w-price>{{ $rs($w['price']) }}</b>
+            </li>
+        @endforeach
+    </ul>
+    <p class="rp-calc-note"><span data-calc-label>{{ $first['label'] }}</span> · <span data-calc-pct>{{ $pct($first) }}</span>% of the 24K rate. Weights are priced from the same per-gram rate as the table, in Pakistani rupees.</p>
 </div>
