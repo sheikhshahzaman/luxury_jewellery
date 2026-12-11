@@ -8,7 +8,6 @@ use App\Models\ContactMessage;
 use App\Models\Coupon;
 use App\Models\NewsletterSubscriber;
 use App\Models\Product;
-use App\Models\Review;
 use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -135,23 +134,6 @@ class InteractionsAuditTest extends TestCase
         $bank = BankAccount::create(['bank_name' => 'X', 'account_name' => 'Y', 'account_number' => '1']);
         $this->delete("/admin/bank-accounts/{$bank->id}")->assertRedirect();
         $this->assertDatabaseMissing('bank_accounts', ['id' => $bank->id]);
-    }
-
-    public function test_admin_review_unapprove_and_delete(): void
-    {
-        $this->actingAs($this->admin);
-        $cat = Category::create(['name' => 'R', 'slug' => 'r']);
-        $product = Product::create(['category_id' => $cat->id, 'name' => 'P', 'slug' => 'p', 'price' => 10, 'stock' => 1, 'is_active' => true]);
-        $review = Review::create(['product_id' => $product->id, 'user_id' => $this->customer->id, 'rating' => 5, 'is_approved' => true]);
-        $product->refreshRating();
-        $this->assertSame(1, $product->fresh()->reviews_count);
-
-        $this->post("/admin/reviews/{$review->id}/unapprove")->assertRedirect();
-        $this->assertFalse($review->fresh()->is_approved);
-        $this->assertSame(0, $product->fresh()->reviews_count);
-
-        $this->delete("/admin/reviews/{$review->id}")->assertRedirect();
-        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
     }
 
     public function test_admin_messages_and_newsletter(): void

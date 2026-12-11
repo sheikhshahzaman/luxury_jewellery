@@ -61,13 +61,9 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.4 4.6-5 8-5s6.4 1.6 8 5"/></svg>
                 Customers
             </a>
-            <a href="{{ route('admin.reviews.index') }}" @class(['on' => request()->routeIs('admin.reviews.*')])>
+            <a href="{{ route('admin.customer-reviews.index') }}" @class(['on' => request()->routeIs('admin.customer-reviews.*')])>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3 15 9l7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z"/></svg>
-                Reviews
-                @php $pendingRev = \App\Models\Review::where('is_approved', false)->count(); @endphp
-                @if ($pendingRev > 0)
-                    <span class="pill">{{ $pendingRev }}</span>
-                @endif
+                Customer reviews
             </a>
             <div class="group">Content</div>
             <a href="{{ route('admin.testimonials.index') }}" @class(['on' => request()->routeIs('admin.testimonials.*')])>

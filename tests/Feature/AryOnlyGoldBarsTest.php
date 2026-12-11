@@ -39,8 +39,8 @@ class AryOnlyGoldBarsTest extends TestCase
         $this->assertEquals(10, (float) $bar->weight);
         $this->assertSame('tola', $bar->weight_unit);
         $this->assertNull($bar->tag);
-        $this->assertSame('media/ary/ARY-10-Tola-Gold-Bar.png', $bar->image);
-        $this->assertSame(['media/ary/ARY-10-Tola-Gold-Bar-Front.png', 'media/ary/ARY-10-Tola-Gold-Bar-Back.png'], $bar->images()->orderBy('sort_order')->pluck('path')->all());
+        $this->assertSame('media/ary/ARY-10-Tola-Gold-Bar-Front.png', $bar->image); // the front only: one bar per picture
+        $this->assertSame(['media/ary/ARY-10-Tola-Gold-Bar-Back.png'], $bar->images()->orderBy('sort_order')->pluck('path')->all());
 
         // The cut-outs are real PNGs with a transparent background (no photographic backdrop left).
         foreach (['ARY-10-Tola-Gold-Bar.png', 'ARY-10-Tola-Gold-Bar-Front.png', 'ARY-10-Tola-Gold-Bar-Back.png'] as $file) {
@@ -57,11 +57,12 @@ class AryOnlyGoldBarsTest extends TestCase
             }
         }
 
-        // The product page opens with the combined view first, then the front and back.
+        // The product page opens on the front, with the back as the second picture (the combined picture is no longer used).
         $html = $this->get('/product/ary-gold-bar-10-tola')->assertOk()->assertSee('ARY Gold Bar 10 Tola')->assertSee('999.0')->getContent();
-        foreach (['ARY-10-Tola-Gold-Bar.png', 'ARY-10-Tola-Gold-Bar-Front.png', 'ARY-10-Tola-Gold-Bar-Back.png'] as $file) {
+        foreach (['ARY-10-Tola-Gold-Bar-Front.png', 'ARY-10-Tola-Gold-Bar-Back.png'] as $file) {
             $this->assertStringContainsString('media/ary/'.$file, $html);
         }
+        $this->assertStringNotContainsString('media/ary/ARY-10-Tola-Gold-Bar.png', $html);
         $this->assertStringNotContainsStringIgnoringCase('millatgold', $html);
     }
 
@@ -73,11 +74,11 @@ class AryOnlyGoldBarsTest extends TestCase
         $this->assertSame('1-kg', $kg->category->slug);
         $this->assertSame('Generic image', $kg->tag);
         $this->assertSame('kg', $kg->weight_unit);
-        $this->assertSame('media/ary/Generic-1-KG-Gold-Bar.png', $kg->image);
-        $this->assertFileExists(public_path('media/ary/Generic-1-KG-Gold-Bar.png'));
+        $this->assertSame('media/ary/Generic-1-KG-Gold-Bar-Front.png', $kg->image);
+        $this->assertFileExists(public_path('media/ary/Generic-1-KG-Gold-Bar-Front.png'));
 
         $page = $this->get('/product/gold-bar-1-kg')->assertOk()->assertSee('generic illustration')->assertSee('not an official ARY product image')->getContent();
-        $this->assertStringContainsString('media/ary/Generic-1-KG-Gold-Bar.png', $page);
+        $this->assertStringContainsString('media/ary/Generic-1-KG-Gold-Bar-Front.png', $page);
         $this->get('/gold-bars/1-kg')->assertOk()->assertSee('Gold Bar 1 KG')->assertSee('Generic image');
     }
 

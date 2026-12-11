@@ -140,6 +140,7 @@ class Seo
             'diamond-rate' => route('rate.diamond'),
             'offers' => route('page.offers'),
             'about' => route('page.about'),
+            'reviews' => route('page.reviews'),
             'contact' => route('page.contact'),
             default => url('/'),
         };
@@ -152,7 +153,7 @@ class Seo
                 'potentialAction' => ['@type' => 'SearchAction', 'target' => route('search.index').'?q={search_term_string}', 'query-input' => 'required name=search_term_string'],
             ];
         } else {
-            $label = ['rates' => 'Gold & Silver Rates', 'gold-rate' => 'Gold Rate', 'silver-rate' => 'Silver Rate', 'diamond-rate' => 'Diamond Rate', 'offers' => 'Offers & Coupons', 'about' => 'Our Story', 'contact' => 'Contact'][$name] ?? $name;
+            $label = ['rates' => 'Gold & Silver Rates', 'gold-rate' => 'Gold Rate', 'silver-rate' => 'Silver Rate', 'diamond-rate' => 'Diamond Rate', 'offers' => 'Offers & Coupons', 'reviews' => 'Customer Reviews', 'about' => 'Our Story', 'contact' => 'Contact'][$name] ?? $name;
             $nodes[] = self::breadcrumbList([['Home', url('/')], [$label, $url]]);
         }
         if ($faq = self::faqPage($copy['faqs'] ?? [])) {
@@ -491,9 +492,6 @@ class Seo
         ];
         if ($product->tag !== 'Sample') {
             $node['brand'] = ['@type' => 'Brand', 'name' => self::brand()];
-        }
-        if ($product->reviews_count > 0 && (float) $product->rating_avg > 0) {
-            $node['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => (float) $product->rating_avg, 'reviewCount' => (int) $product->reviews_count];
         }
 
         return array_filter($node, fn ($v) => $v !== null && $v !== []);

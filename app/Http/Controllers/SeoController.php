@@ -40,6 +40,7 @@ class SeoController extends Controller
             [route('blog.index'), null, 'weekly', '0.7'],
             [route('news.index'), null, 'weekly', '0.6'],
             [route('page.about'), null, 'monthly', '0.5'],
+            [route('page.reviews'), null, 'weekly', '0.5'],
             [route('page.contact'), null, 'monthly', '0.5'],
         ];
 

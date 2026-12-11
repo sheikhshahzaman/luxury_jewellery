@@ -74,7 +74,6 @@ class ShopController extends Controller
             'price_asc' => $query->orderByRaw(Product::EFFECTIVE_PRICE_SQL.' asc'),
             'price_desc' => $query->orderByRaw(Product::EFFECTIVE_PRICE_SQL.' desc'),
             'name' => $query->orderBy('name'),
-            'rating' => $query->orderByDesc('rating_avg')->orderByDesc('reviews_count'),
             default => $query->latest(),
         };
 
@@ -103,25 +102,16 @@ class ShopController extends Controller
 
         $product->load(['category', 'images']);
 
-        $reviews = $product->approvedReviews()->with('user')->latest()->get();
-
         $related = Product::active()
             ->where('id', '!=', $product->id)
             ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
             ->take(3)
             ->get();
 
-        $canReview = false;
-        $hasReviewed = false;
-        if (auth()->check()) {
-            $hasReviewed = $product->reviews()->where('user_id', auth()->id())->exists();
-            $canReview = ! $hasReviewed && auth()->user()->hasPurchased($product);
-        }
-
         $metalRate = app(ProductPricing::class)->displayRate($product->rateMetal());
 
         $seo = Seo::product($product);
 
-        return view('shop.show', compact('product', 'reviews', 'related', 'canReview', 'hasReviewed', 'metalRate', 'seo'));
+        return view('shop.show', compact('product', 'related', 'metalRate', 'seo'));
     }
 }

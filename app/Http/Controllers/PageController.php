@@ -67,6 +67,18 @@ class PageController extends Controller
         ]);
     }
 
+    /** Customer Reviews: only the reviews added by hand in Admin and marked published. */
+    public function reviews(): View
+    {
+        $reviews = \App\Models\CustomerReview::published()->ordered()->get();
+
+        return view('pages.reviews', [
+            'reviews' => $reviews,
+            'average' => $reviews->isNotEmpty() ? round($reviews->avg('rating'), 1) : null,
+            'googleUrl' => filter_var(trim((string) setting('google_review_url')), FILTER_VALIDATE_URL) ?: null,
+        ]);
+    }
+
     public function contact(): View
     {
         return view('pages.contact');

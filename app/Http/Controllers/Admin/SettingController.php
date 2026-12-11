@@ -69,6 +69,7 @@ class SettingController extends Controller
             'instagram_url' => ['label' => 'Instagram URL', 'type' => 'text'],
         ],
         'Social media & opening hours' => [
+            'google_review_url' => ['label' => 'Google review link (shows a Write a review on Google button on the Customer Reviews page)', 'type' => 'text'],
             'facebook_url' => ['label' => 'Facebook page URL', 'type' => 'text'],
             'tiktok_url' => ['label' => 'TikTok profile URL', 'type' => 'text'],
             'youtube_url' => ['label' => 'YouTube channel URL', 'type' => 'text'],
@@ -181,7 +182,7 @@ class SettingController extends Controller
                 };
             }
         }
-        foreach (['facebook_url', 'tiktok_url', 'youtube_url', 'linkedin_url'] as $social) {
+        foreach (['google_review_url', 'facebook_url', 'tiktok_url', 'youtube_url', 'linkedin_url'] as $social) {
             $rules[$social] = ['nullable', 'url', 'max:500'];
         }
         $rules['whatsapp_number'] = ['nullable', 'string', 'max:30', 'regex:/^[+0-9 ()-]*$/'];

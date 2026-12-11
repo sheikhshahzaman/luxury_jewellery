@@ -271,6 +271,10 @@ class Groups
                 'title' => 'About LAX Jewellers | Jewellery Store in F-7, Islamabad',
                 'description' => 'Learn about LAX Jewellers, a gold and silver jewellery store in F-7 Markaz, Islamabad, and how we price and describe every piece we sell.',
             ],
+            'reviews' => [
+                'title' => 'Customer Reviews | LAX Jewellers, Islamabad',
+                'description' => 'Read what customers say about LAX Jewellers in F-7 Markaz, Islamabad: Google reviews of our gold and silver jewellery, bars and service.',
+            ],
             'contact' => [
                 'title' => 'Contact LAX Jewellers | Jewellery Store in F-7 Islamabad',
                 'description' => 'Contact LAX Jewellers in F-7 Markaz, Islamabad, about gold and silver jewellery, bars, orders or resizing. Send a message and we will reply soon.',

@@ -54,10 +54,10 @@ class ShopMobileNavTest extends TestCase
 
         // Filter & Sort drawer: price range, sorting, Apply and Clear. (There is no metal / purity filter on the shop.)
         preg_match('/id="m-filters".*?<\/form>/s', $html, $f);
-        foreach (['name="min"', 'name="max"', 'Apply Filters', 'Clear Filters', 'Price: low to high', 'Price: high to low', 'Top rated', 'Name A–Z'] as $needle) {
+        foreach (['name="min"', 'name="max"', 'Apply Filters', 'Clear Filters', 'Price: low to high', 'Price: high to low', 'Name A–Z'] as $needle) {
             $this->assertStringContainsString($needle, $f[0], $needle);
         }
-        $this->assertSame(5, substr_count($f[0], 'name="sort"'));
+        $this->assertSame(4, substr_count($f[0], 'name="sort"')); // newest, price low-high, price high-low, name
         $this->assertStringContainsString('action="'.url('/gold-jewellery/rings').'"', $f[0]);
     }
 

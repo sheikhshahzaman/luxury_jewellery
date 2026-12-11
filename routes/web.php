@@ -12,7 +12,6 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RatePagesController;
 use App\Http\Controllers\RatesController;
-use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
@@ -50,6 +49,7 @@ Route::get('/silver-rate', [RatePagesController::class, 'silver'])->name('rate.s
 Route::get('/diamond-rate', [RatePagesController::class, 'diamond'])->name('rate.diamond');
 Route::get('/rates/live', [RatesController::class, 'live'])->middleware('throttle:120,1')->name('rates.live');
 Route::get('/about', [PageController::class, 'about'])->name('page.about');
+Route::get('/customer-reviews', [PageController::class, 'reviews'])->name('page.reviews');
 Route::get('/pages/{slug}', [PageController::class, 'show'])->where('slug', '[a-z0-9\-]+')->name('page.show');
 Route::get('/contact', [PageController::class, 'contact'])->name('page.contact');
 Route::post('/contact', [PageController::class, 'submitContact'])->middleware('throttle:5,1')->name('page.contact.submit');
@@ -101,8 +101,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}/screenshot', [CheckoutController::class, 'screenshot'])->name('orders.screenshot');
 
     Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
-    Route::post('/product/{product}/review', [ReviewController::class, 'store'])->middleware('throttle:10,1')->name('product.review');
-
+    
     Route::prefix('account')->name('account.')->group(function () {
         Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
         Route::get('/orders', [AccountController::class, 'orders'])->name('orders');
@@ -157,10 +156,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('customers/{customer}', [Admin\CustomerController::class, 'update'])->name('customers.update');
     Route::post('customers/{customer}/toggle-block', [Admin\CustomerController::class, 'toggleBlock'])->name('customers.toggle-block');
 
-    Route::get('reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');
-    Route::post('reviews/{review}/approve', [Admin\ReviewController::class, 'approve'])->name('reviews.approve');
-    Route::post('reviews/{review}/unapprove', [Admin\ReviewController::class, 'unapprove'])->name('reviews.unapprove');
-    Route::delete('reviews/{review}', [Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
+    Route::resource('customer-reviews', Admin\CustomerReviewController::class)->except(['show']);
+    Route::post('customer-reviews/{customer_review}/toggle', [Admin\CustomerReviewController::class, 'toggle'])->name('customer-reviews.toggle');
 
     Route::get('diamond-rates', [Admin\DiamondRateController::class, 'edit'])->name('diamond-rates');
     Route::post('diamond-rates', [Admin\DiamondRateController::class, 'update'])->name('diamond-rates.update');

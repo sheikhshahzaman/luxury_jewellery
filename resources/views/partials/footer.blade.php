@@ -22,6 +22,7 @@
                     <li><a href="{{ route('rate.silver') }}">Silver rate today</a></li>
                     <li><a href="{{ route('rate.diamond') }}">Diamond rate guide</a></li>
                     <li><a href="{{ route('page.offers') }}">Offers &amp; coupons</a></li>
+                    <li><a href="{{ route('page.reviews') }}">Customer reviews</a></li>
                     <li><a href="{{ route('blog.index') }}">Gold information</a></li>
                     <li><a href="{{ route('news.index') }}">News</a></li>
                     <li><a href="{{ route('page.contact') }}">Contact us</a></li>

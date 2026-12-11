@@ -9,7 +9,7 @@
     $kids = $chipGroup ? $chipGroup->children->sortBy(fn ($c) => ($i = array_search($c->slug, $popular, true)) === false ? 100 + $c->sort_order : $i)->values() : collect();
     $short = fn ($g) => preg_replace('/\s+jewell?ery$/i', '', $g->name);
     $filterCount = collect(['min', 'max', 'sort'])->filter(fn ($k) => request()->filled($k))->count();
-    $sorts = ['' => 'Newest', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low', 'name' => 'Name A–Z', 'rating' => 'Top rated'];
+    $sorts = ['' => 'Newest', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low', 'name' => 'Name A–Z'];
 @endphp
 <div class="m-shop" data-m-shop>
     <nav class="m-chips" aria-label="Popular categories">
