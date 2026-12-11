@@ -17,8 +17,6 @@ class ProductImage extends Model
 
     public function getUrlAttribute(): string
     {
-        return Str::startsWith($this->path, ['http://', 'https://'])
-            ? $this->path
-            : asset('storage/'.$this->path);
+        return Product::resolveImage($this->path); // a full URL, a file shipped under public/media, or an upload in storage
     }
 }

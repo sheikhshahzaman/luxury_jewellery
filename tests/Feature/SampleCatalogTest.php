@@ -17,7 +17,7 @@ class SampleCatalogTest extends TestCase
     {
         parent::setUp();
         Setting::flushCache();
-        Product::where('slug', 'like', 'ary-gold-bar-%')->delete(); // the real ARY bars are tested in AryGoldBarsTest
+        Product::where('slug', 'like', 'ary-gold-bar-%')->orWhere('slug', 'gold-bar-1-kg')->delete(); // the real ARY bars are tested in AryGoldBarsTest
         $this->seed(SampleCatalogSeeder::class);
     }
 

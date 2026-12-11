@@ -396,7 +396,7 @@ class SeoTest extends TestCase
 
     public function test_placeholder_listings_are_noindex_and_out_of_the_sitemap(): void
     {
-        $ary = Product::where('name', 'ARY Gold Bar 10 Tola')->where('tag', 'Sample')->firstOrFail(); // the 10 tola and 1 kg ARY listings stay placeholders
+        $ary = Product::where('name', 'ARY Silver Bar 1 Gram')->where('tag', 'Sample')->firstOrFail(); // the ARY silver bars stay placeholders
         $page = $this->get(route('product.show', $ary))->assertOk()->getContent();
 
         $this->assertStringContainsString('<meta name="robots" content="noindex, follow">', $page);

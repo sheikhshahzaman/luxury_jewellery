@@ -30,6 +30,7 @@ class AryGoldBarsTest extends TestCase
         'ary-gold-bar-1-tola' => ['ARY Gold Bar 1 Tola', '1-tola', 1, 'tola', 'ARY-1-Tola-Gold-Bar.jpg'],
         'ary-gold-bar-2-tola' => ['ARY Gold Bar 2 Tola', '2-tola', 2, 'tola', 'ARY-2-Tola-Gold-Bar.jpg'],
         'ary-gold-bar-5-tola' => ['ARY Gold Bar 5 Tola', '5-tola', 5, 'tola', 'ARY-5-Tola-Gold-Bar.jpg'],
+        'ary-gold-bar-10-tola' => ['ARY Gold Bar 10 Tola', '10-tola', 10, 'tola', 'ARY-10-Tola-Gold-Bar.png'],
     ];
 
     protected function setUp(): void
@@ -47,7 +48,7 @@ class AryGoldBarsTest extends TestCase
 
     public function test_all_ten_ary_sizes_exist_once_with_the_right_weight_purity_category_and_image(): void
     {
-        $this->assertSame(10, Product::where('name', 'like', 'ARY Gold Bar%')->count());
+        $this->assertSame(11, Product::where('name', 'like', 'ARY Gold Bar%')->count()); // the ten Millat-card sizes + the 10 tola bar
 
         foreach (self::BARS as $slug => [$name, $page, $weight, $unit, $image]) {
             $product = Product::where('slug', $slug)->firstOrFail();
@@ -68,7 +69,7 @@ class AryGoldBarsTest extends TestCase
             $this->assertSame(asset('media/ary/'.$image), $product->image_url);
             $this->assertStringNotContainsStringIgnoringCase('millat', $product->image.$product->slug.$product->sku);
             $this->assertGreaterThan(20000, filesize(public_path('media/ary/'.$image)));
-            $this->assertSame('image/jpeg', mime_content_type(public_path('media/ary/'.$image)));
+            $this->assertSame(str_ends_with($image, '.png') ? 'image/png' : 'image/jpeg', mime_content_type(public_path('media/ary/'.$image)));
         }
 
         // Silver bars are untouched; gold bars gained the five new sizes in weight order.
@@ -198,7 +199,7 @@ class AryGoldBarsTest extends TestCase
         $migration->up();
         $migration->up(); // running it twice changes nothing more
 
-        $this->assertSame(10, Product::where('name', 'like', 'ARY Gold Bar%')->count());
+        $this->assertSame(10, Product::where('name', 'like', 'ARY Gold Bar%')->count()); // this migration adds the ten Millat-card sizes (the 10 tola bar comes from the next one)
         $sample->refresh();
         $this->assertSame('media/ary/ARY-1-Gram-Gold-Bar.jpg', $sample->image);
         $this->assertNull($sample->tag);
