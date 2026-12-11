@@ -29,12 +29,16 @@ class Product extends Model
         'is_featured', 'is_active', 'rating_avg', 'reviews_count',
         'metal_options', 'size_options', 'size_label', 'engraving_enabled', 'engraving_fee',
         'meta_title', 'meta_description', 'canonical_url', 'noindex', 'image_alt',
+        'uses_common_premium', 'premium_override', 'packaging_fee',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'sale_price' => 'decimal:2',
         'noindex' => 'boolean',
+        'uses_common_premium' => 'boolean',
+        'premium_override' => 'float',
+        'packaging_fee' => 'float',
         'rating_avg' => 'decimal:2',
         'engraving_fee' => 'decimal:2',
         'weight' => 'decimal:3',
@@ -69,6 +73,35 @@ class Product extends Model
                 $product->price = 0;
             }
         });
+    }
+
+    /**
+     * The premium % used when pricing this product on the live rate. The ARY gold bars follow the one common premium
+     * (Admin → Settings → ARY gold bars) unless the product has its own override; every other product uses its own premium.
+     */
+    public function getPremiumRateAttribute(): float
+    {
+        if ($this->uses_common_premium) {
+            return $this->premium_override !== null ? (float) $this->premium_override : (float) setting('ary_bar_premium_percent', 0);
+        }
+
+        return (float) $this->premium_percent;
+    }
+
+    /** The packaging charge per piece for a gold or silver bar (its own, else the store default); null for other products. */
+    public function packagingCharge(): ?float
+    {
+        if ($this->barMetal() === null) {
+            return null;
+        }
+
+        return $this->packaging_fee !== null ? (float) $this->packaging_fee : max(0.0, (float) setting('bar_packaging_fee', 3500));
+    }
+
+    /** True when the premium comes from the common ARY setting rather than from the product itself. */
+    public function usesCommonPremiumNow(): bool
+    {
+        return (bool) $this->uses_common_premium && $this->premium_override === null;
     }
 
     public function getRouteKeyName(): string

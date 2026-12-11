@@ -148,16 +148,25 @@ class Offers
      */
     public function packaging(Collection $items): array
     {
-        $gold = (int) $items->filter(fn ($l) => $l['product']->barMetal() === 'gold')->sum('qty');
+        $isBar = fn ($l) => $l['product']->barMetal() !== null;
+        $perBar = max(0, self::value('bar_packaging_fee')); // the store default; a product's own packaging charge replaces it
+        $fee = fn ($l) => $l['product']->packaging_fee !== null ? max(0.0, (float) $l['product']->packaging_fee) : $perBar;
+
+        $goldLines = $items->filter(fn ($l) => $l['product']->barMetal() === 'gold');
+        $gold = (int) $goldLines->sum('qty');
         $silver = (int) $items->filter(fn ($l) => $l['product']->barMetal() === 'silver')->sum('qty');
         $bars = $gold + $silver;
-
-        $perBar = max(0, self::value('bar_packaging_fee'));
         $chargedPerBar = self::value('bar_packaging_per_bar') > 0;
-        $units = fn (int $count) => $chargedPerBar ? $count : ($count > 0 ? 1 : 0);
 
-        // Per-bar: every bar carries the charge. Once-per-order: a single charge when the cart holds bars.
-        $fee = $chargedPerBar ? $perBar * $bars : ($bars > 0 ? $perBar : 0.0);
+        $barLines = $items->filter($isBar);
+        $charged = $barLines->filter(fn ($l) => $fee($l) > 0);
+        $chargedBars = (int) $charged->sum('qty'); // bars that actually carry a packaging charge
+
+        // Per-bar: every piece carries its product's charge (some bars, such as the 10 tola, carry none).
+        // Once-per-order: a single charge, the largest one in the cart.
+        $total = $chargedPerBar
+            ? $barLines->sum(fn ($l) => $fee($l) * $l['qty'])
+            : ($charged->isEmpty() ? 0.0 : (float) $charged->max($fee));
 
         // 30% off the packaging of the gold bars once enough of them are bought (never the bar price).
         $discount = 0.0;
@@ -165,28 +174,30 @@ class Offers
         $needed = (int) max(1, self::value('offer_gold_bars_qty'));
         $percent = self::value('offer_gold_bars_packaging_percent');
         if ($percent > 0 && $gold >= $needed) {
-            $goldPackaging = $chargedPerBar ? $perBar * $units($gold) : $perBar;
+            $goldPackaging = $chargedPerBar
+                ? $goldLines->sum(fn ($l) => $fee($l) * $l['qty'])
+                : (float) ($goldLines->filter(fn ($l) => $fee($l) > 0)->max($fee) ?? 0);
             $discount = round($goldPackaging * $percent / 100, 2);
             $label = self::trim($percent).'% off packaging — '.$needed.' or more gold bars';
         }
 
-        $fee = round($fee, 2);
+        $total = round($total, 2);
+        $fees = $charged->map($fee)->unique();
 
         return [
-            'fee' => $fee,
-            'discount' => min($discount, $fee),
-            'net' => round($fee - min($discount, $fee), 2),
+            'fee' => $total,
+            'discount' => min($discount, $total),
+            'net' => round($total - min($discount, $total), 2),
             'bars' => $bars,
             'gold_bars' => $gold,
             'silver_bars' => $silver,
             'per_bar' => $perBar,
-            'label' => $chargedPerBar && $bars > 1
-                ? 'Packaging charge ('.$bars.' bars × '.price_format($perBar).')'
+            'label' => $chargedPerBar && $chargedBars > 1 && $fees->count() === 1
+                ? 'Packaging charge ('.$chargedBars.' bars × '.price_format($fees->first()).')'
                 : 'Packaging charge',
             'offer_label' => $discount > 0 ? $label : null,
         ];
     }
-
     /**
      * The offer cards on the Offers & Coupons page, in the same shape as coupon cards.
      *

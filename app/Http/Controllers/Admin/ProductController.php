@@ -165,6 +165,8 @@ class ProductController extends Controller
             'size_label' => ['nullable', 'string', 'max:40'],
             'engraving_enabled' => ['nullable', 'boolean'],
             'engraving_fee' => ['nullable', 'numeric', 'min:0'],
+            'premium_override' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'packaging_fee' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
         ] + \App\Support\SeoFields::rules(), [
             'sku.unique' => 'Another product already uses this SKU.',
             'sale_price.prohibited' => 'Live-rate products have no sale price: change the making, wastage or premium % instead.',
@@ -185,6 +187,7 @@ class ProductController extends Controller
             unset($data['price'], $data['sale_price']); // calculated when the product is saved
         }
 
+        $data['uses_common_premium'] = $request->boolean('uses_common_premium');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
         $data['sale_price'] = $data['sale_price'] ?? null;

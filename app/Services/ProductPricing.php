@@ -150,7 +150,7 @@ class ProductPricing
 
         $making = (float) $product->making_percent;
         $wastage = (float) $product->wastage_percent;
-        $premium = (float) $product->premium_percent;
+        $premium = $product->premium_rate; // the product's own premium, or the common ARY gold bar premium
         $percent = $making + $wastage + $premium;
         $extra = $base * $percent / 100;
 
