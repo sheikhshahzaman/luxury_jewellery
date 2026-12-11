@@ -284,14 +284,16 @@ class OfferCouponsTest extends TestCase
         $this->post('/cart/add/'.$this->silver(70000)->slug, ['qty' => 1]);
 
         $this->get('/cart')->assertOk()
-            ->assertSee('Special Offer Available!')
-            ->assertSee('Get Rs. 5,000 OFF on Silver Jewellery orders above Rs. 65,000. Use code SILVER5000.')
+            ->assertSee('Check Your Available Coupons')
+            ->assertSee('Rs. 5,000 OFF')
+            ->assertSee('Minimum purchase: Rs. 65,000 of Silver Jewellery')
+            ->assertSee('Applies to Silver Jewellery only')
             ->assertSee('data-code="SILVER5000"', false)
             ->assertSee('Apply coupon')
             ->assertSee('href="'.route('page.offers').'"', false)
-            ->assertSee('View Offers &amp; Apply Coupon', false)
-            ->assertDontSee('Use code GOLD3')
-            ->assertDontSee('Use code GOLDPACK40');
+            ->assertSee('View all offers')
+            ->assertDontSee('GOLD3')
+            ->assertDontSee('GOLDPACK40');
     }
 
     public function test_the_cart_says_how_much_more_silver_to_add(): void
@@ -301,10 +303,10 @@ class OfferCouponsTest extends TestCase
         $this->post('/cart/add/'.$this->gold(500000, 6)->slug, ['qty' => 1]);   // gold does not count towards silver offers
 
         $this->get('/cart')->assertOk()
-            ->assertSee('Use code SILVER5000')
+            ->assertSee('SILVER5000')
             ->assertSee('Add Rs. 25,000 more of Silver Jewellery to unlock this offer.')
             ->assertSee('Add Rs. 60,000 more of Silver Jewellery to unlock this offer.')   // SILVER6 needs 100,000
-            ->assertSee('Use code GOLD3');
+            ->assertSee('GOLD3');
     }
 
     public function test_a_gold_bar_cart_shows_the_packaging_offer_and_updates_with_the_quantity(): void
@@ -314,9 +316,10 @@ class OfferCouponsTest extends TestCase
         $this->post('/cart/add/'.$bar->slug, ['qty' => 3]);
 
         $this->get('/cart')->assertOk()
-            ->assertSee('Get 40% OFF Gold Bar packaging when you buy 5 or more eligible Gold Bars. Use code GOLDPACK40.')
+            ->assertSee('GOLDPACK40')
+            ->assertSee('40% OFF Packaging')
             ->assertSee('Add 2 more eligible Gold Bars to unlock this offer.')
-            ->assertDontSee('Use code SILVER6');
+            ->assertDontSee('SILVER6');
 
         $this->post('/cart/update/p'.$bar->id, ['qty' => 5]);
         $this->get('/cart')->assertOk()->assertSee('You qualify')->assertDontSee('to unlock this offer');
@@ -325,7 +328,7 @@ class OfferCouponsTest extends TestCase
         $this->get('/cart')->assertOk()->assertSee('Applied ✓', false)->assertSee('Coupon GOLDPACK40')->assertSee('Rs. 60,500'); // 50,000 + 17,500 − 7,000; 17,500 − 7,000
 
         $this->post('/cart/remove/p'.$bar->id);
-        $this->get('/cart')->assertOk()->assertDontSee('Special offers for your cart');
+        $this->get('/cart')->assertOk()->assertDontSee('Check Your Available Coupons'); // the cart is empty now
     }
 
     public function test_an_ineligible_coupon_is_refused_with_a_clear_message(): void
@@ -355,7 +358,7 @@ class OfferCouponsTest extends TestCase
         $this->post('/coupon/apply', ['code' => 'SILVER5000'])->assertSessionHas('success');
 
         $this->post('/checkout', [
-            'ship_name' => 'Customer', 'ship_phone' => '0300', 'ship_address' => 'Street 1', 'ship_city' => 'Lahore', 'ship_country' => 'Pakistan',
+            'ship_name' => 'Customer', 'ship_phone' => '0300 1234567', 'ship_address' => 'Street 1', 'ship_city' => 'Lahore', 'ship_country' => 'Pakistan',
             'payment_method' => 'bank', 'bank_account_id' => $bank->id, 'payment_reference' => 'TRX-1', 'payer_name' => 'Customer',
             'payment_screenshot' => UploadedFile::fake()->image('r.png', 600, 400),
         ])->assertSessionHasNoErrors();
@@ -378,7 +381,7 @@ class OfferCouponsTest extends TestCase
         $this->post('/coupon/apply', ['code' => 'GOLDPACK40'])->assertSessionHas('success');
 
         $this->post('/checkout', [
-            'ship_name' => 'Customer', 'ship_phone' => '0300', 'ship_address' => 'Street 1', 'ship_city' => 'Lahore', 'ship_country' => 'Pakistan',
+            'ship_name' => 'Customer', 'ship_phone' => '0300 1234567', 'ship_address' => 'Street 1', 'ship_city' => 'Lahore', 'ship_country' => 'Pakistan',
             'payment_method' => 'bank', 'bank_account_id' => $bank->id, 'payment_reference' => 'TRX-1', 'payer_name' => 'Customer',
             'payment_screenshot' => UploadedFile::fake()->image('r.png', 600, 400),
         ])->assertSessionHasNoErrors();

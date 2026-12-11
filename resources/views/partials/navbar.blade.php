@@ -63,6 +63,8 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
                     <span class="cart-count" id="cartCount">{{ cart_count() }}</span>
                 </a>
+                {{-- Add to cart / wishlist answers appear here, under the cart icon, when the button was not on a product page. --}}
+                @include('partials.notice', ['zone' => 'bubble', 'class' => 'notice-bubble'])
             </div>
         </nav>
     </div>

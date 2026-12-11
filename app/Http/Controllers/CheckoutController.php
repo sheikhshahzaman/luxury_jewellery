@@ -30,7 +30,7 @@ class CheckoutController extends Controller
         $summary = $this->cart->summary();
 
         if ($summary['items']->isEmpty()) {
-            return redirect()->route('cart.index')->with('info', 'Your cart is empty.');
+            return redirect()->route('cart.index')->with('info', 'Your cart is empty.')->with('flash_zone', 'cartpage');
         }
 
         $defaultAddress = auth()->user()->addresses()->orderByDesc('is_default')->first();
@@ -48,17 +48,22 @@ class CheckoutController extends Controller
         $summary = $this->cart->summary();
 
         if ($summary['items']->isEmpty()) {
-            return redirect()->route('cart.index')->with('info', 'Your cart is empty.');
+            return redirect()->route('cart.index')->with('info', 'Your cart is empty.')->with('flash_zone', 'cartpage');
         }
 
         $methods = $this->availableMethods();
         if ($methods === []) {
-            return back()->withInput()->with('error', 'Checkout is temporarily unavailable — no payment method is configured.');
+            return back()->withInput()->with('flash_zone', 'checkout')->with('error', 'Checkout is temporarily unavailable — no payment method is configured.');
         }
 
         $data = $request->validate([
             'ship_name' => ['required', 'string', 'max:255'],
-            'ship_phone' => ['required', 'string', 'max:30'],
+            'ship_phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
+                // Digits with an optional leading +, spaces, dashes, dots and brackets; at least 7 digits.
+                if (! preg_match('/^\+?[0-9][0-9\s().\-]*$/', (string) $value) || preg_match_all('/\d/', (string) $value) < 7) {
+                    $fail('Please enter a valid phone number, for example 0300 1234567.');
+                }
+            }],
             'ship_address' => ['required', 'string', 'max:500'],
             'ship_city' => ['required', 'string', 'max:120'],
             'ship_state' => ['nullable', 'string', 'max:120'],
@@ -72,6 +77,14 @@ class CheckoutController extends Controller
             'payment_screenshot' => ['exclude_if:payment_method,cod', 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'save_address' => ['nullable', 'boolean'],
         ], [
+            'ship_name.required' => 'Please enter your full name.',
+            'ship_phone.required' => 'Please enter your phone number.',
+            'ship_address.required' => 'Please enter your street address.',
+            'ship_city.required' => 'Please enter your city.',
+            'ship_country.required' => 'Please enter your country.',
+            'payment_screenshot.image' => 'The receipt must be a picture (JPG, PNG or WEBP).',
+            'payment_screenshot.mimes' => 'The receipt must be a JPG, PNG or WEBP picture.',
+            'payment_screenshot.max' => 'The receipt picture must be 5 MB or smaller.',
             'payment_method.required' => 'Please choose how you would like to pay.',
             'payment_method.in' => 'That payment method is not available.',
             'payment_screenshot.required' => 'Please upload a screenshot of your payment receipt to finalise the order.',
@@ -163,7 +176,7 @@ class CheckoutController extends Controller
                 Storage::disk('local')->delete($screenshotPath);
             }
 
-            return redirect()->route('cart.index')->with('error', $e->getMessage());
+            return redirect()->route('cart.index')->with('error', $e->getMessage())->with('flash_zone', 'cartpage');
         }
 
         if ($request->boolean('save_address')) {

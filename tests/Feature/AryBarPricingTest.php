@@ -117,7 +117,7 @@ class AryBarPricingTest extends TestCase
 
         $this->post('/cart/add/ary-gold-bar-1-tola', ['qty' => 1]);
         $this->post('/cart/add/ary-gold-bar-10-tola', ['qty' => 1]);
-        $this->post('/checkout', ['ship_name' => 'C', 'ship_phone' => '0300', 'ship_address' => 'Street', 'ship_city' => 'Lahore', 'ship_country' => 'Pakistan', 'payment_method' => 'cod']);
+        $this->post('/checkout', ['ship_name' => 'C', 'ship_phone' => '0300 1234567', 'ship_address' => 'Street', 'ship_city' => 'Lahore', 'ship_country' => 'Pakistan', 'payment_method' => 'cod']);
         $order = Order::latest('id')->firstOrFail();
 
         $this->assertEquals(3500, (float) $order->packaging_fee); // once: 1 tola yes, 10 tola none

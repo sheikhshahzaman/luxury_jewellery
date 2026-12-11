@@ -51,13 +51,14 @@
 <body>
     @include('partials.announcement')
     @include('partials.navbar')
-    @include('partials.flash')
+    @include('partials.flash-public')
 
     <main>
         @yield('content')
     </main>
 
     @include('partials.footer')
+    @include('partials.whatsapp-chat')
 
     <script src="{{ asset_v('js/eluxee.js') }}" defer></script>
     {{-- 3D + motion layer (npm run build). The store works without it. --}}

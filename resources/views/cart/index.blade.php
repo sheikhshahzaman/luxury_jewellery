@@ -11,6 +11,7 @@
 </div>
 
 <div class="container cart-wrap">
+    @include('partials.notice', ['zone' => 'cartpage'])
     @if ($items->isEmpty())
         <div class="empty">
             <span class="gem">✦</span>
@@ -21,7 +22,6 @@
     @else
         <div class="cart-grid">
             <div class="cart-lines">
-                @include('partials.cart-offers')
                 @foreach ($items as $line)
                     @php $product = $line['product']; @endphp
                     <div class="cart-line">

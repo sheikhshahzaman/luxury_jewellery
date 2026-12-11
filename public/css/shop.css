@@ -646,3 +646,77 @@ table.shop-table{width:100%;border-collapse:collapse;font-size:14px;min-width:56
 .cart-offers-link{display:inline-block;margin-top:4px;font-weight:700;color:#8a5a12;text-decoration:underline}
 .cart-offers-note{margin:10px 0 0;font-size:13px;color:#6b5a3a}
 @media (max-width:640px){.cart-offers{padding:16px 14px}.cart-offer-actions{gap:8px}}
+
+/* ---- Notices: shown where they matter (partials/notice.blade.php), not floating in the corner ---- */
+.notice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;font-size:13.5px;line-height:1.45;border:1px solid var(--line);background:var(--porcelain);color:var(--forest);margin:12px 0 4px;animation:noticeIn .28s ease}
+.notice-text{flex:1;min-width:0}
+.notice-success{border-color:var(--champagne);background:#FBF6E8}
+.notice-error{background:#F7ECEC;border-color:#D9B3B3;color:#7A3B3B}
+.notice-info{border-color:var(--line-dark)}
+.notice-link{color:var(--forest);font-weight:600;text-decoration:underline;white-space:nowrap}
+.notice.is-leaving{opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s}
+@keyframes noticeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.page-notice-wrap{padding-top:18px}
+.page-notice-wrap .notice{margin:0 0 8px}
+.pd-info .notice{margin-top:14px}
+.nav-actions{position:relative}
+.notice-bubble{position:absolute;top:calc(100% + 16px);right:-8px;width:min(300px,86vw);z-index:70;margin:0;box-shadow:0 18px 40px -18px rgba(40,28,10,.45);background:#fff}
+.notice-bubble::before{content:'';position:absolute;top:-6px;right:20px;width:10px;height:10px;background:inherit;border-left:1px solid var(--champagne);border-top:1px solid var(--champagne);transform:rotate(45deg)}
+.notice-bubble.notice-error::before{border-color:#D9B3B3}
+.notice-on-dark{max-width:520px;margin:14px auto 0;text-align:left}
+
+/* ---- Checkout: fields that need attention ---- */
+.field.has-error input,.field.has-error select,.field.has-error textarea{border-color:#B94A48;background:#FFF9F9;box-shadow:0 0 0 3px rgba(185,74,72,.12)}
+.field.has-error label{color:#8a3331}
+.field-error{display:block;margin-top:2px;font-size:13px;color:#A23B39}
+.field-error::before{content:'! ';font-weight:700}
+.upload-box.has-error{border-color:#B94A48;background:#FFF9F9}
+.pay-methods.has-error{outline:1.5px solid #B94A48;outline-offset:4px;border-radius:14px}
+.co-form-notice{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#F7ECEC;border:1px solid #D9B3B3;color:#7A3B3B;font-size:13.5px}
+.co-form-notice[hidden]{display:none}
+
+/* ---- Coupon section: one collapsed button, offers on demand ---- */
+.coupon-section{margin:18px 0 6px}
+.coupon-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--porcelain);border:1px solid var(--champagne);border-radius:12px;padding:11px 14px;font-family:var(--body);font-size:13.5px;color:var(--forest);cursor:pointer;transition:background .2s,border-color .2s}
+.coupon-toggle:hover,.coupon-toggle[aria-expanded="true"]{background:#FBF6E8}
+.coupon-toggle-label{display:inline-flex;align-items:center;gap:9px;font-weight:500;letter-spacing:.02em}
+.coupon-toggle-label svg{color:var(--champagne)}
+.coupon-count{background:var(--forest);color:#f1d9a0;border-radius:999px;font-size:11px;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+.coupon-chevron{transition:transform .25s}
+.coupon-toggle[aria-expanded="true"] .coupon-chevron{transform:rotate(180deg)}
+.coupon-offers{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.coupon-offers[hidden]{display:none}
+.co-offer{background:#fff;border:1px solid rgba(180,140,60,.32);border-left:3px solid var(--champagne);border-radius:10px;padding:11px 13px}
+.co-offer.is-locked{border-left-color:#cdc3ac;background:#fdfaf3}
+.co-offer.is-best{border-color:#b8872f;box-shadow:0 0 0 1px rgba(184,135,47,.25)}
+.co-offer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.co-offer-badge{font-family:var(--display);font-size:17px;font-weight:400;color:var(--forest)}
+.co-offer-tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;background:var(--forest);color:#f1d9a0;border-radius:999px;padding:3px 9px}
+.co-offer-tag.soft{background:#efe4c8;color:#5b4416}
+.co-offer-terms{list-style:none;margin:0 0 6px;padding:0;font-size:12.5px;color:var(--moss);line-height:1.5}
+.co-offer-save{margin:0 0 6px;font-size:12.5px;color:#2f6b3a;font-weight:600}
+.co-offer-short{margin:0 0 6px;font-size:12.5px;color:#8a5a12;font-weight:600}
+.co-offer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.co-offer-actions form{margin:0}
+.co-offer-actions code{background:#f4ead2;border:1px dashed #b8872f;border-radius:7px;padding:4px 10px;font-weight:700;letter-spacing:.08em;font-size:12.5px}
+.co-offer-actions .offer-copy{background:var(--forest);color:var(--ivory);border:none;border-radius:7px;padding:5px 12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.co-offer-apply{background:transparent;color:var(--forest);border:1px solid var(--forest);border-radius:7px;padding:5px 12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;cursor:pointer}
+.co-offer-apply:hover{background:var(--forest);color:#f1d9a0}
+.co-offer-applied{color:#2f6b3a;font-weight:700;font-size:12.5px}
+.coupon-none{margin:0;padding:10px 12px;border:1px dashed var(--line-dark);border-radius:10px;font-size:13px;color:var(--moss);text-align:center}
+.coupon-fineprint{margin:2px 0 0;font-size:12px;color:var(--moss)}
+.coupon-fineprint a{text-decoration:underline}
+.coupon-section .coupon-form{margin:12px 0 4px}
+.coupon-section .notice{margin-top:10px}
+@media (max-width:640px){.notice-bubble{right:-4px}}
+
+/* ---- Floating WhatsApp chat button (every page) ---- */
+.wa-chat{position:fixed;right:18px;bottom:20px;z-index:90;display:inline-flex;align-items:center;gap:0;background:#25D366;color:#fff;border-radius:999px;height:56px;min-width:56px;padding:0 14px;box-shadow:0 12px 28px -10px rgba(10,80,40,.55);text-decoration:none;transition:box-shadow .25s,transform .25s,padding .25s,gap .25s}
+.wa-chat:hover,.wa-chat:focus-visible{transform:translateY(-2px);box-shadow:0 18px 34px -12px rgba(10,80,40,.65);gap:10px;padding:0 20px 0 14px}
+.wa-chat svg{flex:none}
+.wa-chat-label{font-family:var(--body);font-size:13.5px;font-weight:500;letter-spacing:.03em;max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .3s ease}
+.wa-chat:hover .wa-chat-label,.wa-chat:focus-visible .wa-chat-label{max-width:140px}
+@media (hover:none){.wa-chat{right:14px;bottom:16px}}
+.checkout-wrap{padding-bottom:128px}
+/* the payment details a customer has just chosen stop below the sticky header when we scroll to them */
+.pay-panel{scroll-margin-top:110px}

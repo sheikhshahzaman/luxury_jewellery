@@ -98,7 +98,7 @@ class OffersAndPackagingTest extends TestCase
     protected function checkoutData(BankAccount $bank): array
     {
         return [
-            'ship_name' => 'Customer', 'ship_phone' => '0300', 'ship_address' => 'Street 1',
+            'ship_name' => 'Customer', 'ship_phone' => '0300 1234567', 'ship_address' => 'Street 1',
             'ship_city' => 'Lahore', 'ship_country' => 'Pakistan',
             'payment_method' => 'bank', 'bank_account_id' => $bank->id,
             'payment_reference' => 'TRX-1', 'payer_name' => 'Customer',

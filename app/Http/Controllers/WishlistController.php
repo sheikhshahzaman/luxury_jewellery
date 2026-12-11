@@ -16,11 +16,11 @@ class WishlistController extends Controller
         if ($user->wishlist()->where('product_id', $product->id)->exists()) {
             $user->wishlist()->detach($product->id);
 
-            return back()->with('success', $product->name.' removed from your wishlist.');
+            return back()->with('success', $product->name.' removed from your wishlist.')->with('flash_zone', 'bubble');
         }
 
         $user->wishlist()->attach($product->id);
 
-        return back()->with('success', $product->name.' added to your wishlist.');
+        return back()->with('success', $product->name.' added to your wishlist.')->with('flash_zone', 'bubble');
     }
 }
