@@ -22,7 +22,7 @@
     <div class="adm-card">
         <div class="label">Customers</div>
         <div class="value">{{ $customersCount }}</div>
-        <div class="sub">{{ $pendingReviews }} reviews · {{ $unreadMessages }} messages waiting</div>
+        <div class="sub">{{ $unreadMessages }} messages waiting</div>
     </div>
 </div>
 

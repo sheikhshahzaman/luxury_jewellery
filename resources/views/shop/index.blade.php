@@ -91,7 +91,6 @@
                         <option value="price_asc" @selected(request('sort') === 'price_asc')>Price: low to high</option>
                         <option value="price_desc" @selected(request('sort') === 'price_desc')>Price: high to low</option>
                         <option value="name" @selected(request('sort') === 'name')>Name A–Z</option>
-                        <option value="rating" @selected(request('sort') === 'rating')>Top rated</option>
                     </select>
                 </form>
             </div>

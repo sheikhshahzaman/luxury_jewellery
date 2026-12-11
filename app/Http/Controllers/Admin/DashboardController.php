@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\Review;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -59,7 +58,6 @@ class DashboardController extends Controller
             'lowStock' => Product::active()->where('stock', '<=', 5)->orderBy('stock')->take(6)->get(),
             'recentOrders' => Order::with('user')->latest()->take(8)->get(),
             'topProducts' => $topProducts,
-            'pendingReviews' => Review::where('is_approved', false)->count(),
             'unreadMessages' => ContactMessage::where('is_read', false)->count(),
         ]);
     }

@@ -20,17 +20,17 @@ class AryGoldBarsTest extends TestCase
 
     /** slug => [name, weight page, weight, unit, image file] */
     protected const BARS = [
-        'ary-gold-bar-1-gram' => ['ARY Gold Bar 1 Gram', '1-gram', 1, 'gram', 'ARY-1-Gram-Gold-Bar.jpg'],
-        'ary-gold-bar-25-grams' => ['ARY Gold Bar 2.5 Grams', '2-5-grams', 2.5, 'gram', 'ARY-2.5-Gram-Gold-Bar.jpg'],
-        'ary-gold-bar-5-grams' => ['ARY Gold Bar 5 Grams', '5-grams', 5, 'gram', 'ARY-5-Gram-Gold-Bar.jpg'],
-        'ary-gold-bar-10-grams' => ['ARY Gold Bar 10 Grams', '10-grams', 10, 'gram', 'ARY-10-Gram-Gold-Bar.jpg'],
-        'ary-gold-bar-50-grams' => ['ARY Gold Bar 50 Grams', '50-grams', 50, 'gram', 'ARY-50-Gram-Gold-Bar.jpg'],
-        'ary-gold-bar-1-ounce' => ['ARY Gold Bar 1 Ounce', '1-ounce', 1, 'oz', 'ARY-1-Ounce-Gold-Bar.jpg'],
-        'ary-gold-bar-half-tola' => ['ARY Gold Bar Half Tola', 'half-tola', 0.5, 'tola', 'ARY-Half-Tola-Gold-Bar.jpg'],
-        'ary-gold-bar-1-tola' => ['ARY Gold Bar 1 Tola', '1-tola', 1, 'tola', 'ARY-1-Tola-Gold-Bar.jpg'],
-        'ary-gold-bar-2-tola' => ['ARY Gold Bar 2 Tola', '2-tola', 2, 'tola', 'ARY-2-Tola-Gold-Bar.jpg'],
-        'ary-gold-bar-5-tola' => ['ARY Gold Bar 5 Tola', '5-tola', 5, 'tola', 'ARY-5-Tola-Gold-Bar.jpg'],
-        'ary-gold-bar-10-tola' => ['ARY Gold Bar 10 Tola', '10-tola', 10, 'tola', 'ARY-10-Tola-Gold-Bar.png'],
+        'ary-gold-bar-1-gram' => ['ARY Gold Bar 1 Gram', '1-gram', 1, 'gram', 'ARY-1-Gram-Gold-Bar.webp'],
+        'ary-gold-bar-25-grams' => ['ARY Gold Bar 2.5 Grams', '2-5-grams', 2.5, 'gram', 'ARY-2.5-Gram-Gold-Bar.webp'],
+        'ary-gold-bar-5-grams' => ['ARY Gold Bar 5 Grams', '5-grams', 5, 'gram', 'ARY-5-Gram-Gold-Bar.webp'],
+        'ary-gold-bar-10-grams' => ['ARY Gold Bar 10 Grams', '10-grams', 10, 'gram', 'ARY-10-Gram-Gold-Bar.webp'],
+        'ary-gold-bar-50-grams' => ['ARY Gold Bar 50 Grams', '50-grams', 50, 'gram', 'ARY-50-Gram-Gold-Bar.webp'],
+        'ary-gold-bar-1-ounce' => ['ARY Gold Bar 1 Ounce', '1-ounce', 1, 'oz', 'ARY-1-Ounce-Gold-Bar.webp'],
+        'ary-gold-bar-half-tola' => ['ARY Gold Bar Half Tola', 'half-tola', 0.5, 'tola', 'ARY-Half-Tola-Gold-Bar.webp'],
+        'ary-gold-bar-1-tola' => ['ARY Gold Bar 1 Tola', '1-tola', 1, 'tola', 'ARY-1-Tola-Gold-Bar.webp'],
+        'ary-gold-bar-2-tola' => ['ARY Gold Bar 2 Tola', '2-tola', 2, 'tola', 'ARY-2-Tola-Gold-Bar.webp'],
+        'ary-gold-bar-5-tola' => ['ARY Gold Bar 5 Tola', '5-tola', 5, 'tola', 'ARY-5-Tola-Gold-Bar.webp'],
+        'ary-gold-bar-10-tola' => ['ARY Gold Bar 10 Tola', '10-tola', 10, 'tola', 'ARY-10-Tola-Gold-Bar-Front.png'],
     ];
 
     protected function setUp(): void
@@ -69,7 +69,16 @@ class AryGoldBarsTest extends TestCase
             $this->assertSame(asset('media/ary/'.$image), $product->image_url);
             $this->assertStringNotContainsStringIgnoringCase('millat', $product->image.$product->slug.$product->sku);
             $this->assertGreaterThan(20000, filesize(public_path('media/ary/'.$image)));
-            $this->assertSame(str_ends_with($image, '.png') ? 'image/png' : 'image/jpeg', mime_content_type(public_path('media/ary/'.$image)));
+            $this->assertSame(str_ends_with($image, '.png') ? 'image/png' : 'image/webp', mime_content_type(public_path('media/ary/'.$image)));
+
+            // One card per picture: the back of the card is the second gallery picture, not part of the main one.
+            $back = str_replace(['.webp', '-Front.png'], ['-Back.webp', '-Back.png'], $image);
+            $this->assertSame(['media/ary/'.$back], $product->images()->pluck('path')->all());
+            $this->assertFileExists(public_path('media/ary/'.$back));
+            [$w, $h] = getimagesize(public_path('media/ary/'.$image));
+            [$bw, $bh] = getimagesize(public_path('media/ary/'.$back));
+            $this->assertSame([1000, 1000], [$w, $h, ]);
+            $this->assertSame([1000, 1000], [$bw, $bh]);
         }
 
         // Silver bars are untouched; gold bars gained the five new sizes in weight order.

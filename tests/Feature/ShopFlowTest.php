@@ -356,38 +356,6 @@ class ShopFlowTest extends TestCase
     // Reviews & wishlist
     // ------------------------------------------------------------------
 
-    public function test_only_buyers_can_review_and_admin_approves(): void
-    {
-        $this->actingAs($this->customer);
-
-        // Not a buyer yet.
-        $this->post('/product/test-ring/review', ['rating' => 5, 'comment' => 'Nice'])
-            ->assertSessionHas('error');
-
-        $this->placeOrder();
-
-        $this->post('/product/test-ring/review', ['rating' => 5, 'comment' => 'Stunning piece'])
-            ->assertSessionHas('success');
-
-        // Not yet visible (unapproved).
-        $this->assertSame(0, $this->product->fresh()->reviews_count);
-        $this->get('/product/test-ring')->assertDontSee('Stunning piece');
-
-        // Admin approves.
-        $review = $this->product->reviews()->first();
-        $this->actingAs($this->admin)->post('/admin/reviews/'.$review->id.'/approve');
-
-        $fresh = $this->product->fresh();
-        $this->assertSame(1, $fresh->reviews_count);
-        $this->assertEquals(5.0, (float) $fresh->rating_avg);
-        $this->get('/product/test-ring')->assertSee('Stunning piece');
-
-        // Duplicate review rejected.
-        $this->actingAs($this->customer)
-            ->post('/product/test-ring/review', ['rating' => 1])
-            ->assertSessionHas('error');
-    }
-
     public function test_wishlist_toggle(): void
     {
         $this->actingAs($this->customer);
@@ -418,7 +386,7 @@ class ShopFlowTest extends TestCase
         foreach (['/admin', '/admin/products', '/admin/products/create', '/admin/categories',
             '/admin/categories/create', '/admin/orders', '/admin/bank-accounts',
             '/admin/bank-accounts/create', '/admin/coupons', '/admin/coupons/create',
-            '/admin/customers', '/admin/reviews', '/admin/testimonials',
+            '/admin/customers', '/admin/customer-reviews', '/admin/testimonials',
             '/admin/testimonials/create', '/admin/settings', '/admin/newsletter', '/admin/messages'] as $path) {
             $this->get($path)->assertOk();
         }

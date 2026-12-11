@@ -382,7 +382,7 @@ class SeoTest extends TestCase
         $this->assertStringContainsString('22K Gold Classic Band Ring — 22K gold', $page['html']);
     }
 
-    public function test_fixed_price_product_faq_and_rating_data(): void
+    public function test_fixed_price_product_faq_and_no_rating_data(): void
     {
         $fixed = Product::where('pricing_method', 'fixed')->firstOrFail();
         $page = $this->page(route('product.show', $fixed));
@@ -391,7 +391,7 @@ class SeoTest extends TestCase
 
         $fixed->update(['reviews_count' => 3, 'rating_avg' => 4.5]);
         $node = collect($this->page(route('product.show', $fixed))['nodes'])->firstWhere('@type', 'Product');
-        $this->assertSame(['@type' => 'AggregateRating', 'ratingValue' => 4.5, 'reviewCount' => 3], $node['aggregateRating']);
+        $this->assertArrayNotHasKey('aggregateRating', $node); // product ratings are no longer shown or marked up
     }
 
     public function test_placeholder_listings_are_noindex_and_out_of_the_sitemap(): void

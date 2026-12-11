@@ -39,7 +39,6 @@
         @endif
     </div>
     <div class="prod-info">
-        <div class="stars">{{ str_repeat('★', (int) round($product->rating_avg)) }}{{ str_repeat('☆', 5 - (int) round($product->rating_avg)) }}<small>({{ $product->reviews_count }})</small></div>
         <h3 class="prod-name"><a href="{{ route('product.show', $product) }}">{{ $product->name }}</a></h3>
         <div class="prod-price-row">
             <span class="price">{{ price_format($product->current_price) }}</span>

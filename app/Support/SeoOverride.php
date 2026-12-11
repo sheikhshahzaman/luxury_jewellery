@@ -23,6 +23,7 @@ class SeoOverride
         'rate.diamond' => 'Diamond rate',
         'page.offers' => 'Offers & coupons',
         'page.about' => 'Our story',
+        'page.reviews' => 'Customer reviews',
         'page.contact' => 'Contact',
         'blog.index' => 'Gold Information (blog list)',
         'news.index' => 'News (list)',
