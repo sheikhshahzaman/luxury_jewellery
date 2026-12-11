@@ -10,15 +10,18 @@ use App\Services\DiamondPkr;
 use App\Services\LiveRates;
 use App\Services\SpotRates;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\RestoresOriginalSilverBars;
 use Tests\TestCase;
 
 class RateBarsAndDiamondPkrTest extends TestCase
 {
     use RefreshDatabase;
+    use RestoresOriginalSilverBars;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->restoreOriginalSilverBars();
         Setting::flushCache();
         Product::where('slug', 'like', 'ary-gold-bar-%')->orWhere('slug', 'gold-bar-1-kg')->delete(); // the real ARY bars are tested in AryGoldBarsTest
         LiveRates::forget();

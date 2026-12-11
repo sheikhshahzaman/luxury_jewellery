@@ -62,7 +62,7 @@ class OffersAndPackagingTest extends TestCase
 
     protected function silverBar(float $price = 10000): Product
     {
-        return $this->product('silver-bars', '1-gram', $price, ['metal' => 'Silver', 'purity' => '999', 'weight' => 1, 'weight_unit' => 'gram']);
+        return $this->product('silver-bars', '1-tola', $price, ['metal' => 'Silver', 'purity' => '999', 'weight' => 1, 'weight_unit' => 'gram']);
     }
 
     /** A gold piece of the given weight (tola) in Gold Jewellery. */
@@ -345,10 +345,11 @@ class OffersAndPackagingTest extends TestCase
     {
         $this->actingAs($this->customer());
 
-        $this->post('/cart/add/'.$this->silverBar(10000)->slug, ['qty' => 1]);
+        $bar = $this->silverBar(10000);
+        $this->post('/cart/add/'.$bar->slug, ['qty' => 1]);
         $this->get('/cart')->assertOk()->assertSee('Packaging charge')->assertSee('Rs. 3,500')->assertSee('Rs. 13,500');
 
-        $this->post('/cart/remove/p'.Product::where('metal', 'Silver')->value('id'));
+        $this->post('/cart/remove/p'.$bar->id);
         $this->post('/cart/add/'.$this->product('gold-jewellery', 'rings', 20000)->slug, ['qty' => 1]);
         $this->get('/cart')->assertOk()->assertDontSee('Packaging charge')->assertSee('Rs. 20,000');
     }

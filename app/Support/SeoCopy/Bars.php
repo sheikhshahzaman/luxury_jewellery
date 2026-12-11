@@ -24,6 +24,12 @@ class Bars
         '1-kg' => ['1 KG', '1 KG', '1 kg', '1,000 g'],
     ];
 
+    /** Silver-bar sizes added for the PSL, RGL and KBE bars. Same shape as SIZES. */
+    protected const SILVER_ONLY = [
+        '5-tola' => ['5 Tola', '5 Tola', '5 tola', 'about 58.32 g'],
+        '100-tola' => ['100 Tola', '100 Tola', '100 tola', 'about 1,166 g'],
+    ];
+
     /** Gold-bar sizes that silver bars do not come in (the ARY sizes). Same shape as SIZES. */
     protected const GOLD_ONLY = [
         '50-grams' => ['50 Gram', '50 Grams', '50 gram', '50 g'],
@@ -37,7 +43,7 @@ class Bars
     {
         $pages = [];
         foreach (['gold', 'silver'] as $metal) {
-            $sizes = $metal === 'gold' ? self::SIZES + self::GOLD_ONLY : self::SIZES;
+            $sizes = $metal === 'gold' ? self::SIZES + self::GOLD_ONLY : self::SIZES + self::SILVER_ONLY;
             foreach ($sizes as $slug => $size) {
                 $pages["{$metal}-bars/{$slug}"] = self::page($metal, $slug, $size);
             }
@@ -75,6 +81,8 @@ class Bars
                 '1-tola' => 'Shop 1 tola silver bars at LAX Jewellers in Islamabad. Bars of about 11.66 g with purity listed, and today’s silver rate per tola on every page.',
                 '10-tola' => 'Buy 10 tola silver bars from LAX Jewellers, Islamabad. Bars of about 116.6 g, with the day’s silver rate, weight and purity shown before you order.',
                 '1-kg' => 'See 1 kg silver bars at LAX Jewellers in Islamabad. Check the weight, purity and today’s silver rate, then order online or call in at F-7 Markaz.',
+                '5-tola' => 'Shop 5 tola silver bars at LAX Jewellers in Islamabad. PSL and RGL bars of about 58.32 g, with 999.0 purity listed and the day’s silver rate on every page.',
+                '100-tola' => 'See 100 tola silver bars at LAX Jewellers, Islamabad. PSL and KBE bars of about 1,166 g, with the weight, purity and day’s silver rate shown before you order.',
             ],
         ];
 
@@ -101,6 +109,8 @@ class Bars
                 '1-tola' => 'One tola of silver is about 11.66 grams, the same traditional unit used for gold in Pakistan. The 1 tola silver bar is the size most local rate lists are written around.',
                 '10-tola' => 'A 10 tola silver bar weighs about 116.6 grams. It is a larger piece of silver for people who prefer to hold a few heavier bars rather than many small ones.',
                 '1-kg' => 'A 1 kg silver bar is our largest silver size. Because silver costs far less per gram than gold, a kilogram is within reach of many savers and collectors.',
+                '5-tola' => 'A 5 tola silver bar weighs about 58.32 grams. It is a middle size, heavier than the everyday 1 tola bar but easy to handle, and the weight is a round number of tolas so it is simple to check against the day’s rate.',
+                '100-tola' => 'A 100 tola silver bar weighs about 1,166 grams, a little more than a kilogram. It is a bulk size for buyers who want a large amount of silver in one piece, and it is worth talking through in person before you decide.',
             ],
         ];
 
@@ -127,6 +137,8 @@ class Bars
                 '1-tola' => 'The 1 tola silver bar is priced from the silver rate per tola, shown on the page, plus a premium. The {pkg} packaging charge is separate. Compare the price per gram with the larger bars to see how the premium falls with size.',
                 '10-tola' => 'The price is ten times the per-tola silver rate plus a premium that is smaller per gram than on small bars. A packaging charge of {pkg} applies per bar and is shown separately. You can ask about stock at our store in F-7 Markaz, Islamabad.',
                 '1-kg' => 'A 1 kg silver bar is priced from the silver rate for 1,000 grams plus a premium. The packaging charge of {pkg} is listed on its own line. For a bar of this size, contact us or visit F-7 Markaz, Islamabad, to confirm stock and the day’s rate.',
+                '5-tola' => 'The price is five times the per-tola silver rate plus a premium, and each brand has its own premium. The product page shows the rate it uses, and a packaging charge of {pkg} per bar is listed on its own line.',
+                '100-tola' => 'The price is one hundred times the per-tola silver rate plus a premium that is smaller per gram than on the small bars. Each brand has its own premium, and the packaging charge of {pkg} is listed separately. For a bar of this size, contact us or visit F-7 Markaz, Islamabad, to confirm stock and the day’s rate.',
             ],
         ];
 

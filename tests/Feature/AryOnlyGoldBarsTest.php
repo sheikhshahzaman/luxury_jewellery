@@ -122,7 +122,7 @@ class AryOnlyGoldBarsTest extends TestCase
             $this->assertStringNotContainsString('Gold Minted Bar 1 KG', $html, $url);
         }
         $this->get('/product/gold-bar-1-gram-with-assay-card')->assertNotFound();
-        $this->get('/silver-bars/1-gram')->assertOk()->assertSee('Silver Bar 1 Gram with Assay Card');
+        $this->get('/silver-bars')->assertOk(); // silver bars are a separate collection (branded PSL / RGL / KBE bars)
         $this->assertStringNotContainsString('/product/gold-bar-1-gram-with-assay-card', $this->get('/sitemap.xml')->getContent());
 
         // The rate pages show only the ARY bars now.

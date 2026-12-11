@@ -71,22 +71,23 @@ class Groups
             ],
             'silver-bars' => [
                 'h1' => 'Silver Bars',
-                'title' => 'Silver Bars Price in Pakistan | LAX Jewellers',
-                'description' => 'Buy silver bars in Pakistan from LAX Jewellers, Islamabad. Sizes from 1 gram to 1 kg, with weight, purity and today’s silver rate on each page.',
-                'intro' => 'Buy silver bars at LAX Jewellers in Islamabad, in sizes from 1 gram to 1 kg, with today’s silver rate shown on each product page.',
+                'title' => 'PSL, RGL & KBE Silver Bars Price in Pakistan | LAX Jewellers',
+                'description' => 'Buy PSL, RGL and KBE silver bars in Pakistan from LAX Jewellers, Islamabad. 999.0 fine silver, 1 tola to 1 kg, with weight and today’s silver rate shown.',
+                'intro' => 'Buy PSL, RGL and KBE silver bars at LAX Jewellers in Islamabad, in sizes from 1 tola to 1 kg, with today’s silver rate shown on each product page.',
                 'body' => [
-                    'We list silver bars in the same seven sizes as our gold bars: 1 gram, 2.5 grams, 5 grams, 10 grams, 1 tola, 10 tola and 1 kg. Silver bullion costs far less per gram than gold, so even the larger sizes are reachable for many savers and collectors.',
-                    'A silver bar’s price follows the day’s silver rate and its weight, with a premium on top. The rate per tola and per gram is shown on every product page, and the {pkg} packaging charge is listed on its own line. Keep bars in their sealed packaging and handle them by the edges to keep the faces clean.',
-                    'Visit LAX Jewellers in F-7 Markaz, Islamabad, or order online. Choose a size below to compare the bars.',
+                    'We sell silver bars from three brands: PSL, RGL and KBE. Each is 999.0 fine silver, and each page names the brand, the weight and the markings on the bar. The sizes are 1 tola, 5 tola, 10 tola, 100 tola and 1 kg, although not every brand makes every size, so the size pages show only the bars that exist. Silver bullion costs far less per gram than gold, so even the larger sizes are reachable for many savers and collectors.',
+                    'A silver bar’s price follows the day’s silver rate and its weight, with a premium on top that is set for each brand. The rate per tola and per gram is shown on every product page, and the {pkg} packaging charge is listed on its own line. Keep bars in their sealed packaging and handle them by the edges to keep the faces clean.',
+                    'Visit LAX Jewellers in F-7 Markaz, Islamabad, or order online. Choose a size below to compare the PSL, RGL and KBE bars.',
                 ],
                 'faqs' => [
                     ['Where can I buy silver bars in Islamabad?', 'At LAX Jewellers in F-7 Markaz, Islamabad, or online from this page.'],
-                    ['What sizes of silver bars are available?', 'We list 1 gram, 2.5 grams, 5 grams, 10 grams, 1 tola, 10 tola and 1 kg bars.'],
+                    ['Which silver bar brands do you sell?', 'PSL, RGL and KBE. Every bar on this page is one of those three brands, and the brand is part of the product name.'],
+                    ['What sizes of silver bars are available?', 'We list 1 tola, 5 tola, 10 tola, 100 tola and 1 kg bars. Each size page shows the brands that make that size.'],
                     ['How is the silver bar price in Pakistan calculated?', 'From the day’s silver rate and the bar’s weight, plus a premium. The rate we use is shown on each product page.'],
-                    ['What is the purity of your silver bars?', 'They are listed as 999 silver. The purity appears on every product page.'],
+                    ['What is the purity of your silver bars?', 'They are 999.0 fine silver. The purity appears on every product page.'],
                     ['Is there a packaging charge on silver bars?', 'Yes, {pkg} per bar, shown as its own line in your cart.'],
                 ],
-                'keywords' => ['Silver Bars in Pakistan', 'Silver Bar Price in Pakistan', 'Buy Silver Bars', 'Silver Bullion', 'Silver Bars in Islamabad'],
+                'keywords' => ['Silver Bars in Pakistan', 'Silver Bar Price in Pakistan', 'PSL Silver Bar', 'RGL Silver Bar', 'KBE Silver Bar', 'Silver Bars in Islamabad'],
             ],
         ];
     }

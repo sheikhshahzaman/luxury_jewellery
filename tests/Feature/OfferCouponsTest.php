@@ -61,7 +61,7 @@ class OfferCouponsTest extends TestCase
 
     protected function silverBar(float $price = 10000): Product
     {
-        return $this->product('silver-bars', '1-gram', $price, ['metal' => 'Silver', 'purity' => '999', 'weight' => 1, 'weight_unit' => 'gram']);
+        return $this->product('silver-bars', '1-tola', $price, ['metal' => 'Silver', 'purity' => '999', 'weight' => 1, 'weight_unit' => 'gram']);
     }
 
     protected function lines(array $specs): Collection
