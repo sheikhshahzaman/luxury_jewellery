@@ -77,9 +77,11 @@ class CouponController extends Controller
 
         $data = $request->validate([
             'code' => ['required', 'string', 'max:50', Rule::unique('coupons', 'code')->ignore($ignoreId)],
-            'type' => ['required', 'in:percent,fixed'],
+            'type' => ['required', 'in:percent,fixed,packaging_percent'],
             'value' => ['required', 'numeric', 'min:0.01'],
             'min_order' => ['nullable', 'numeric', 'min:0'],
+            'min_qty' => ['nullable', 'integer', 'min:1'],
+            'min_item_tola' => ['nullable', 'numeric', 'min:0.01'],
             'max_discount' => ['nullable', 'numeric', 'min:0.01'],
             'max_uses' => ['nullable', 'integer', 'min:1'],
             'per_user_limit' => ['nullable', 'integer', 'min:1'],
@@ -93,7 +95,7 @@ class CouponController extends Controller
             'is_public' => ['nullable', 'boolean'],
         ]);
 
-        if ($data['type'] === 'percent' && (float) $data['value'] > 100) {
+        if (in_array($data['type'], ['percent', 'packaging_percent'], true) && (float) $data['value'] > 100) {
             $data['value'] = 100;
         }
 

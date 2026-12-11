@@ -44,17 +44,12 @@
             @endforeach
             @foreach ($coupons as $coupon)
                 <div class="offer-card reveal">
-                    <div class="offer-badge">{{ $coupon->summary }}</div>
+                    <div class="offer-badge">{{ $coupon->badge() }}</div>
                     <div class="offer-body">
                         <div class="offer-terms">
-                            @if ($coupon->min_order)
-                                <span>On orders over {{ price_format($coupon->min_order) }}</span>
-                            @else
-                                <span>On any order</span>
-                            @endif
-                            @if ($coupon->expires_at)
-                                <span>Ends {{ $coupon->expires_at->format('M j, Y') }}</span>
-                            @endif
+                            @foreach ($coupon->termLines() as $term)
+                                <span>{{ $term }}</span>
+                            @endforeach
                         </div>
                         <div class="offer-code">
                             <code>{{ $coupon->code }}</code>
@@ -72,7 +67,7 @@
                 @endif
             </p>
         @endif
-        <p class="form-note" style="margin-top:{{ $offerCards !== [] ? '14' : '34' }}px">Have a code already? <a href="{{ route('cart.index') }}">Go to your cart</a> to apply it at checkout.</p>
+        <p class="form-note" style="margin-top:{{ $offerCards !== [] ? '14' : '34' }}px">Every offer needs its code: enter it in your <a href="{{ route('cart.index') }}">cart</a> to apply it. Only one discount applies to an order, so if more than one code qualifies you get the largest. Packaging charges on bars are shown separately from the bar price.</p>
     @endif
 </div>
 

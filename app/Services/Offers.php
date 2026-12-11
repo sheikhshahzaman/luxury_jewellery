@@ -27,16 +27,17 @@ use Illuminate\Support\Collection;
 class Offers
 {
     public const DEFAULTS = [
+        // Every promotion is now a coupon code (Admin → Coupons). The automatic offers below stay available but start switched off (0).
         'offer_spend_flat_min' => 65000,
-        'offer_spend_flat_amount' => 5000,
+        'offer_spend_flat_amount' => 0,
         'offer_spend_percent_min' => 100000,
-        'offer_spend_percent' => 6,
-        'offer_tola_percent' => 4,
+        'offer_spend_percent' => 0,
+        'offer_tola_percent' => 0,
         'offer_tola_min_weight' => 5,
         'bar_packaging_fee' => 3500,
         'bar_packaging_per_bar' => 1,
         'offer_gold_bars_qty' => 5,
-        'offer_gold_bars_packaging_percent' => 30,
+        'offer_gold_bars_packaging_percent' => 0,
     ];
 
     public static function value(string $key): float
@@ -117,7 +118,14 @@ class Offers
             ? min($eligible, $enteredCoupon->eligibleSubtotal($subtotal, $items))
             : $eligible;
         $couponDiscount = $enteredCoupon ? $enteredCoupon->discountFor($couponBase) : 0.0;
-        $couponApplied = $enteredCoupon !== null && ($shopping === null || $couponDiscount >= $shopping['amount']);
+        // A packaging coupon saves on the packaging line instead of the items, so its saving is measured there.
+        $packagingCoupon = $enteredCoupon && $enteredCoupon->isPackagingCoupon() ? $enteredCoupon : null;
+        $packaging = $this->packaging($items, $packagingCoupon);
+        $couponBenefit = $packagingCoupon ? $packaging['coupon_discount'] : $couponDiscount;
+        $couponApplied = $enteredCoupon !== null && $couponBenefit > 0 && ($shopping === null || $couponBenefit >= $shopping['amount']);
+        if ($packagingCoupon && ! $couponApplied) {
+            $packaging = $this->packaging($items);
+        }
         $shoppingApplied = $shopping !== null && ! $couponApplied ? $shopping : null;
 
         $offers = $lineOffers;
@@ -125,7 +133,7 @@ class Offers
             $offers[] = ['key' => $shoppingApplied['key'], 'label' => $shoppingApplied['label'], 'amount' => $shoppingApplied['amount']];
         }
         $offerDiscount = round(array_sum(array_column($offers, 'amount')), 2);
-        $couponAmount = $couponApplied ? $couponDiscount : 0.0;
+        $couponAmount = $couponApplied && ! $packagingCoupon ? $couponDiscount : 0.0;
 
         return [
             'subtotal' => $subtotal,
@@ -137,7 +145,7 @@ class Offers
             'coupon_applied' => $couponApplied,
             'coupon_discount' => $couponAmount,
             'shopping_skipped' => $shopping !== null && $couponApplied ? $shopping : null,
-            'packaging' => $this->packaging($items),
+            'packaging' => $packaging,
         ];
     }
 
@@ -146,7 +154,7 @@ class Offers
      *
      * @return array{fee: float, discount: float, net: float, bars: int, gold_bars: int, silver_bars: int, per_bar: float, label: string, offer_label: ?string}
      */
-    public function packaging(Collection $items): array
+    public function packaging(Collection $items, ?Coupon $packagingCoupon = null): array
     {
         $isBar = fn ($l) => $l['product']->barMetal() !== null;
         $perBar = max(0, self::value('bar_packaging_fee')); // the store default; a product's own packaging charge replaces it
@@ -181,6 +189,24 @@ class Offers
             $label = self::trim($percent).'% off packaging — '.$needed.' or more gold bars';
         }
 
+        // A packaging coupon (e.g. GOLDPACK40): a percentage off the packaging of the bars it covers, only once enough of them
+        // are bought. Never the bar price. If the store-wide gold bars offer is also on, the larger saving is used, not both.
+        $couponDiscount = 0.0;
+        if ($packagingCoupon && $packagingCoupon->isPackagingCoupon()) {
+            $covered = $barLines->filter(fn ($l) => $packagingCoupon->appliesTo($l['product']));
+            $coveredCharged = $covered->filter(fn ($l) => $fee($l) > 0);
+            if ($coveredCharged->isNotEmpty() && (int) $covered->sum('qty') >= (int) ($packagingCoupon->min_qty ?? 1)) {
+                $coveredPackaging = $chargedPerBar
+                    ? $coveredCharged->sum(fn ($l) => $fee($l) * $l['qty'])
+                    : (float) $coveredCharged->max($fee);
+                $couponDiscount = round($coveredPackaging * (float) $packagingCoupon->value / 100, 2);
+                if ($couponDiscount > $discount) {
+                    $discount = $couponDiscount;
+                    $label = 'Coupon '.$packagingCoupon->code.' — '.self::trim((float) $packagingCoupon->value).'% off packaging';
+                }
+            }
+        }
+
         $total = round($total, 2);
         $fees = $charged->map($fee)->unique();
 
@@ -196,6 +222,7 @@ class Offers
                 ? 'Packaging charge ('.$chargedBars.' bars × '.price_format($fees->first()).')'
                 : 'Packaging charge',
             'offer_label' => $discount > 0 ? $label : null,
+            'coupon_discount' => min($couponDiscount, $total),
         ];
     }
     /**

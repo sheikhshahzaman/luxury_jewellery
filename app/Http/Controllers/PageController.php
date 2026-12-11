@@ -60,7 +60,7 @@ class PageController extends Controller
     public function offers(): View
     {
         return view('pages.offers', [
-            'coupons' => Coupon::publiclyListable()->orderByDesc('value')->get(),
+            'coupons' => Coupon::publiclyListable()->orderBy('id')->get(),
             'offerCards' => Offers::cards(),
             'packagingFee' => Offers::value('bar_packaging_fee'),
             'packagingPerBar' => Offers::value('bar_packaging_per_bar') > 0,
