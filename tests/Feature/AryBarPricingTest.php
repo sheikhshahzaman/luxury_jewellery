@@ -66,8 +66,8 @@ class AryBarPricingTest extends TestCase
             $this->assertTrue($bar->uses_common_premium, $slug);
             $this->assertStringNotContainsString('Out of stock', $this->get('/product/'.$slug)->assertOk()->getContent(), $slug);
         }
-        $this->assertSame(12, Product::where('uses_common_premium', true)->count());
-        $this->assertSame(0, Product::where('uses_common_premium', true)->where('stock', '!=', 10)->count());
+        $this->assertSame(12, Product::where('uses_common_premium', true)->whereNull('brand')->count());
+        $this->assertSame(0, Product::where('uses_common_premium', true)->whereNull('brand')->where('stock', '!=', 10)->count());
         $this->assertSame('0.336175', setting('ary_bar_premium_percent'));
     }
 

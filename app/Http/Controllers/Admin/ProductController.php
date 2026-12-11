@@ -165,6 +165,7 @@ class ProductController extends Controller
             'size_label' => ['nullable', 'string', 'max:40'],
             'engraving_enabled' => ['nullable', 'boolean'],
             'engraving_fee' => ['nullable', 'numeric', 'min:0'],
+            'brand' => ['nullable', 'string', 'max:40'],
             'premium_override' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'packaging_fee' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
         ] + \App\Support\SeoFields::rules(), [

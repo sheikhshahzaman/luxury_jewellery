@@ -45,7 +45,7 @@ class NavigationAndVisibilityTest extends TestCase
         $this->assertStringNotContainsString('?category=', $html);
         $this->assertStringNotContainsString(url('/shop'), $html);
 
-        foreach (['/gold-jewellery/rings', '/silver-bars/1-gram', '/search?q=ring'] as $page) {
+        foreach (['/gold-jewellery/rings', '/silver-bars/1-tola', '/search?q=ring'] as $page) {
             $page = $this->get($page)->assertOk()->getContent();
             $this->assertStringNotContainsString('?category=', $page);
             $this->assertStringNotContainsString(url('/shop'), $page);

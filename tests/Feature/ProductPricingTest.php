@@ -11,17 +11,20 @@ use App\Services\LiveRates;
 use App\Services\ProductPricing;
 use Database\Seeders\SampleCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\RestoresOriginalSilverBars;
 use Tests\TestCase;
 
 class ProductPricingTest extends TestCase
 {
     use RefreshDatabase;
+    use RestoresOriginalSilverBars;
 
     protected const TOLA = 11.6638; // config('rates.grams_per_tola')
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->restoreOriginalSilverBars();
         Setting::flushCache();
         Product::where('slug', 'like', 'ary-gold-bar-%')->orWhere('slug', 'gold-bar-1-kg')->delete(); // the real ARY bars are tested in AryGoldBarsTest
     }

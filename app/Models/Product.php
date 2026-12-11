@@ -29,7 +29,7 @@ class Product extends Model
         'is_featured', 'is_active', 'rating_avg', 'reviews_count',
         'metal_options', 'size_options', 'size_label', 'engraving_enabled', 'engraving_fee',
         'meta_title', 'meta_description', 'canonical_url', 'noindex', 'image_alt',
-        'uses_common_premium', 'premium_override', 'packaging_fee',
+        'uses_common_premium', 'premium_override', 'packaging_fee', 'brand',
     ];
 
     protected $casts = [
@@ -82,10 +82,21 @@ class Product extends Model
     public function getPremiumRateAttribute(): float
     {
         if ($this->uses_common_premium) {
-            return $this->premium_override !== null ? (float) $this->premium_override : (float) setting('ary_bar_premium_percent', 0);
+            return $this->premium_override !== null ? (float) $this->premium_override : (float) setting($this->commonPremiumSetting(), 0);
         }
 
         return (float) $this->premium_percent;
+    }
+
+    /** The brands of silver bar we sell (Admin → Settings → Silver bar brands holds one premium % per brand). */
+    public const SILVER_BAR_BRANDS = ['PSL', 'RGL', 'KBE'];
+
+    /** The setting that holds this product's common premium: the brand's own for a branded silver bar, else the ARY gold bar one. */
+    public function commonPremiumSetting(): string
+    {
+        return in_array(strtoupper((string) $this->brand), self::SILVER_BAR_BRANDS, true)
+            ? 'silver_bar_premium_'.strtolower($this->brand)
+            : 'ary_bar_premium_percent';
     }
 
     /** The packaging charge per piece for a gold or silver bar (its own, else the store default); null for other products. */

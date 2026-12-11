@@ -80,7 +80,7 @@ class SeoTest extends TestCase
         $urls = ['home' => url('/'), 'rates' => route('rates.index'), 'offers' => route('page.offers'), 'about' => route('page.about'), 'contact' => route('page.contact')];
         foreach (Category::whereNull('parent_id')->with('children')->get() as $group) {
             $urls[$group->slug] = $group->url;
-            foreach ($group->children as $child) {
+            foreach ($group->children->where('is_active', true) as $child) { // hidden sections have no page
                 $child->setRelation('parent', $group);
                 $urls[$group->slug.'/'.$child->slug] = $child->url;
             }
@@ -192,8 +192,8 @@ class SeoTest extends TestCase
             $faqs += count($page['faq_questions']);
         }
 
-        $this->assertSame(3 + 5 + 49, $withContent); // home, rates, offers, 5 groups, 49 sub-categories
-        $this->assertSame(278, $faqs); // 23 on home, 4 on rates, 4 on offers, 5 on each of the 5 groups' pages and the 44 sub-categories' pages (5 each for gold-plated)
+        $this->assertSame(3 + 5 + 47, $withContent); // home, rates, offers, 5 groups, 47 visible sub-categories (49 + 2 new silver bar sizes - 4 hidden)
+        $this->assertSame(271, $faqs); // home, rates, offers, the 5 groups and the 47 visible sub-categories (the silver bars group has 6, the new 5 and 100 tola silver pages 6 each, 4 silver sizes are hidden)
     }
 
     public function test_copy_is_not_repeated_between_pages(): void
@@ -217,7 +217,7 @@ class SeoTest extends TestCase
             $intros[$copy['intro']] = $path;
         }
 
-        $this->assertCount(54, SeoCopy::categories()); // 5 groups + 49 sub-categories (gold bars have five more sizes)
+        $this->assertCount(56, SeoCopy::categories()); // 5 groups + 51 sub-categories (gold bars have five more sizes, silver bars two more)
     }
 
     public function test_copy_makes_no_unsupported_claims_and_stays_current(): void
@@ -256,7 +256,7 @@ class SeoTest extends TestCase
             '/gold-jewellery/rings' => ['Gold Rings in Islamabad | LAX Jewellers', ['Gold Rings', 'Gold Ring Shop in Pakistan', 'Buy Gold Rings in Pakistan', 'Gold Jewellery Shop in Islamabad']],
             '/silver-jewellery' => ['Silver Jewellery in Pakistan | LAX Jewellers', ['Silver Jewellery', 'Silver Jewellery Shop in Islamabad', '925 Sterling Silver Jewellery', 'Buy Silver Jewellery']],
             '/gold-bars' => ['Gold Bars Price in Pakistan | LAX Jewellers', ['Gold Bars in Pakistan', 'Gold Bar Price in Pakistan', 'Buy Gold Bars', 'Gold Bullion', 'Gold Bars in Islamabad', '24K Gold Bars']],
-            '/silver-bars' => ['Silver Bars Price in Pakistan | LAX Jewellers', ['Silver Bars in Pakistan', 'Silver Bar Price in Pakistan', 'Buy Silver Bars', 'Silver Bullion', 'Silver Bars in Islamabad']],
+            '/silver-bars' => ['PSL, RGL & KBE Silver Bars Price in Pakistan | LAX Jewellers', ['Silver Bars in Pakistan', 'Silver Bar Price in Pakistan', 'PSL Silver Bar', 'RGL Silver Bar', 'KBE Silver Bar', 'Silver Bars in Islamabad']],
         ];
 
         foreach ($expect as $path => [$title, $keywords]) {

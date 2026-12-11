@@ -30,6 +30,12 @@
                 <input id="sku" type="text" name="sku" value="{{ old('sku', $product->sku) }}" placeholder="ELX-R-001">
             </div>
             <div class="field">
+                <label for="brand">Brand (bars: PSL, RGL or KBE for silver; its premium comes from Settings → Silver bar brands)</label>
+                <input id="brand" type="text" name="brand" list="brand-list" maxlength="40" value="{{ old('brand', $product->brand) }}" placeholder="PSL">
+                <datalist id="brand-list"><option value="PSL"><option value="RGL"><option value="KBE"><option value="ARY"></datalist>
+                @error('brand')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+            <div class="field">
                 <label for="metal">Metal</label>
                 <select id="metal" name="metal">
                     <option value="">— None —</option>
@@ -135,7 +141,10 @@
         @endif
         <label class="switch-row">
             <input type="checkbox" name="uses_common_premium" value="1" @checked(old('uses_common_premium', $product->uses_common_premium))>
-            Follow the common ARY gold bar premium ({{ rtrim(rtrim(number_format((float) setting('ary_bar_premium_percent', 0), 6), '0'), '.') }}%, set in Admin → Settings → ARY gold bars) instead of the premium % above
+            Follow the common bar premium instead of the premium % above:
+            @php $commonKey = $product->commonPremiumSetting(); @endphp
+            {{ rtrim(rtrim(number_format((float) setting($commonKey, 0), 6), '0'), '.') ?: '0' }}%
+            (set in Admin → Settings → {{ $commonKey === 'ary_bar_premium_percent' ? 'ARY gold bars' : 'Silver bar brands' }})
         </label>
         <label class="switch-row">
             <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))>

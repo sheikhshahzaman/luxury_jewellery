@@ -75,7 +75,7 @@ class AryGoldBarsTest extends TestCase
         // Silver bars are untouched; gold bars gained the five new sizes in weight order.
         $gold = Category::where('slug', 'gold-bars')->firstOrFail()->children()->orderBy('sort_order')->pluck('slug')->all();
         $this->assertSame(['1-gram', '2-5-grams', '5-grams', '10-grams', '50-grams', '1-ounce', 'half-tola', '1-tola', '2-tola', '5-tola', '10-tola', '1-kg'], $gold);
-        $this->assertCount(7, Category::where('slug', 'silver-bars')->firstOrFail()->children);
+        $this->assertCount(9, Category::where('slug', 'silver-bars')->firstOrFail()->children); // the 7 original sizes + 5 tola and 100 tola for the branded bars
     }
 
     public function test_each_bar_is_on_its_weight_page_and_the_main_gold_bars_page_with_a_working_link(): void

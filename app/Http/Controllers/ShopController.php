@@ -78,7 +78,9 @@ class ShopController extends Controller
             default => $query->latest(),
         };
 
-        $products = $query->paginate(12)->withQueryString();
+        // The main Gold Bars and Silver Bars pages show every bar on one page; everything else lists 12 at a time.
+        $perPage = $activeCategory && $activeCategory->parent_id === null && in_array($activeCategory->slug, ['gold-bars', 'silver-bars'], true) ? 24 : 12;
+        $products = $query->paginate($perPage)->withQueryString();
 
         $seo = $activeCategory
             ? Seo::category($activeCategory, (int) $request->query('page', 1))
