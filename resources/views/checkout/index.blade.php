@@ -11,13 +11,9 @@
 </div>
 
 <div class="container checkout-wrap">
-    @if ($errors->any())
-        <div class="reject-note" style="margin-bottom:26px">
-            Please review the highlighted fields below.
-        </div>
-    @endif
+    @include('partials.notice', ['zone' => 'checkout'])
 
-    <form method="POST" action="{{ route('checkout.place') }}" enctype="multipart/form-data" id="checkoutForm">
+    <form method="POST" action="{{ route('checkout.place') }}" enctype="multipart/form-data" id="checkoutForm" novalidate>
         @csrf
         <div class="checkout-grid">
             <div>
@@ -26,22 +22,22 @@
                     <h2><span class="co-num">1</span> Shipping details</h2>
                     <p class="co-sub">Where should we deliver your pieces?</p>
                     <div class="form-grid">
-                        <div class="field">
+                        <div class="field @error('ship_name') has-error @enderror">
                             <label for="ship_name">Full name</label>
                             <input id="ship_name" type="text" name="ship_name" value="{{ old('ship_name', $defaultAddress?->name ?? auth()->user()->name) }}" required>
                             @error('ship_name')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
-                        <div class="field">
+                        <div class="field @error('ship_phone') has-error @enderror">
                             <label for="ship_phone">Phone</label>
                             <input id="ship_phone" type="text" name="ship_phone" value="{{ old('ship_phone', $defaultAddress?->phone ?? auth()->user()->phone) }}" required>
                             @error('ship_phone')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
-                        <div class="field full">
+                        <div class="field full @error('ship_address') has-error @enderror">
                             <label for="ship_address">Street address</label>
                             <input id="ship_address" type="text" name="ship_address" value="{{ old('ship_address', $defaultAddress?->address) }}" required>
                             @error('ship_address')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
-                        <div class="field">
+                        <div class="field @error('ship_city') has-error @enderror">
                             <label for="ship_city">City</label>
                             <input id="ship_city" type="text" name="ship_city" value="{{ old('ship_city', $defaultAddress?->city) }}" required>
                             @error('ship_city')<span class="field-error">{{ $message }}</span>@enderror
@@ -54,7 +50,7 @@
                             <label for="ship_postal">Postal code</label>
                             <input id="ship_postal" type="text" name="ship_postal" value="{{ old('ship_postal', $defaultAddress?->postal_code) }}">
                         </div>
-                        <div class="field">
+                        <div class="field @error('ship_country') has-error @enderror">
                             <label for="ship_country">Country</label>
                             <input id="ship_country" type="text" name="ship_country" value="{{ old('ship_country', $defaultAddress?->country) }}" required>
                             @error('ship_country')<span class="field-error">{{ $message }}</span>@enderror
@@ -87,7 +83,7 @@
                     @if ($methods === [])
                         <div class="reject-note">Checkout is temporarily unavailable — no payment method is configured. Please contact us to complete your order.</div>
                     @else
-                        <div class="pay-methods" role="radiogroup" aria-label="Payment method">
+                        <div class="pay-methods @error('payment_method') has-error @enderror" role="radiogroup" aria-label="Payment method" id="payMethods">
                             @foreach ($methods as $method => $label)
                                 <label class="pay-method">
                                     <input type="radio" name="payment_method" value="{{ $method }}" id="pm-{{ $method }}" @checked($selectedMethod === $method)>
@@ -159,19 +155,19 @@
                     <p class="co-sub">After sending the payment, upload a screenshot of the receipt and enter its details. Your order stays <b style="font-weight:400">pending</b> until our team verifies it.</p>
 
                     <div class="form-grid">
-                        <div class="field">
+                        <div class="field @error('payment_reference') has-error @enderror">
                             <label for="payment_reference">Transaction ID</label>
                             <input id="payment_reference" type="text" name="payment_reference" value="{{ old('payment_reference') }}" placeholder="e.g. 0123456789" autocomplete="off">
                             @error('payment_reference')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
-                        <div class="field">
+                        <div class="field @error('payer_name') has-error @enderror">
                             <label for="payer_name">Sent from (account holder name)</label>
                             <input id="payer_name" type="text" name="payer_name" value="{{ old('payer_name', auth()->user()->name) }}">
                             @error('payer_name')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                     </div>
 
-                    <div class="upload-box @if($errors->has('payment_screenshot')) has-file @endif" id="uploadBox">
+                    <div class="upload-box @error('payment_screenshot') has-error @enderror" id="uploadBox">
                         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
                         <div class="up-title">Click to upload your payment receipt</div>
                         <div class="up-hint">Screenshot or photo · JPG, PNG or WEBP · max 5&nbsp;MB</div>
@@ -211,6 +207,8 @@
                     <div class="sum-row cod-only"><span>Cash on delivery fee</span><b>{{ price_format($codFee) }}</b></div>
                 @endif
                 <div class="sum-row total"><span>Total</span><span id="coTotal" data-total="{{ price_format($total) }}" data-total-cod="{{ price_format($total + $codFee) }}">{{ price_format($selectedMethod === 'cod' ? $total + $codFee : $total) }}</span></div>
+
+                <div class="co-form-notice" id="coFormNotice" role="alert" @if (! $errors->any()) hidden @endif>Please complete the highlighted fields to place your order.</div>
 
                 <button type="submit" class="btn btn-solid" @if($methods === []) disabled style="opacity:.6" @endif>
                     Place order

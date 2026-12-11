@@ -8,6 +8,7 @@
             <input type="email" name="email" placeholder="Your email address" required aria-label="Email address" value="{{ old('email') }}">
             <button type="submit">Subscribe</button>
         </form>
+        @include('partials.notice', ['zone' => 'newsletter', 'class' => 'notice-on-dark'])
         @error('email')
             <div class="news-note" style="color:#D9B3B3">{{ $message }}</div>
         @enderror

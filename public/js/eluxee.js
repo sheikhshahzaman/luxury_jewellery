@@ -26,6 +26,26 @@ if (flashStack) {
   }, 4500);
 }
 
+// Notices: success messages fade away after a few seconds, and a notice that sits further down the page (for example in the coupon box) is scrolled into view.
+document.querySelectorAll('[data-notice][data-autohide]').forEach(n => {
+  setTimeout(() => { n.classList.add('is-leaving'); setTimeout(() => n.remove(), 450); }, n.dataset.zone === 'bubble' ? 6000 : 9000);
+});
+const scrollNotice = document.querySelector('[data-notice][data-scroll]');
+if (scrollNotice) {
+  const r = scrollNotice.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > window.innerHeight) scrollNotice.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+// Collapsible blocks (the coupon list): a button with data-toggle and aria-controls
+document.querySelectorAll('[data-toggle]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!target) return;
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    target.hidden = open;
+  });
+});
 // Quantity steppers (product page + cart)
 document.querySelectorAll('.qty-box').forEach(box => {
   const input = box.querySelector('input');
@@ -80,8 +100,120 @@ if (checkoutForm) {
     if (radios.length && ![...radios].some(r => r.checked)) radios[0].checked = true;
     syncBankCards();
   };
-  checkoutForm.querySelectorAll('input[name=payment_method]').forEach(r => r.addEventListener('change', applyMethod));
+  // Choosing a method takes the customer straight to its account details, so they never have to hunt for them.
+  const showMethodDetails = () => {
+    const method = checkoutForm.querySelector('input[name=payment_method]:checked')?.value;
+    const panel = method ? checkoutForm.querySelector('.pay-panel[data-method="' + method + '"]') : null;
+    if (!panel) return;
+    // wait a beat so the panel has opened (it is shown by CSS) before measuring where it is
+    requestAnimationFrame(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+  checkoutForm.querySelectorAll('input[name=payment_method]').forEach(r => r.addEventListener('change', () => { applyMethod(); showMethodDetails(); }));
+  // Tapping the method that is already selected should take them there too.
+  checkoutForm.querySelectorAll('.pay-method').forEach(l => l.addEventListener('click', () => setTimeout(showMethodDetails, 30)));
   applyMethod();
+
+  // ---- Checkout validation: highlight what is missing, say why under the field, jump to the first one ----
+  // (The server checks everything again; this only saves the customer a round trip.)
+  const phoneOk = v => /^\+?[0-9][0-9\s().\-]*$/.test(v.trim()) && (v.match(/\d/g) || []).length >= 7;
+  const rules = {
+    ship_name: v => v.trim() ? '' : 'Please enter your full name.',
+    ship_phone: v => !v.trim() ? 'Please enter your phone number.' : (phoneOk(v) ? '' : 'Please enter a valid phone number, for example 0300 1234567.'),
+    ship_address: v => v.trim() ? '' : 'Please enter your street address.',
+    ship_city: v => v.trim() ? '' : 'Please enter your city.',
+    ship_country: v => v.trim() ? '' : 'Please enter your country.',
+    payment_reference: v => v.trim() ? '' : 'Please enter the transaction ID from your receipt.',
+    payer_name: v => v.trim() ? '' : 'Please enter the name the payment was sent from.',
+  };
+  const formNotice = document.getElementById('coFormNotice');
+  const messageFor = (holder, after) => {
+    let msg = holder.querySelector(':scope > .field-error') || (after && after.nextElementSibling && after.nextElementSibling.classList.contains('field-error') ? after.nextElementSibling : null);
+    if (!msg) {
+      msg = document.createElement('span');
+      msg.className = 'field-error';
+      msg.setAttribute('role', 'alert');
+      (after || holder).insertAdjacentElement(after ? 'afterend' : 'beforeend', msg);
+    }
+    return msg;
+  };
+  const setError = (el, text) => {
+    const holder = el.closest('.field');
+    holder.classList.add('has-error');
+    messageFor(holder).textContent = text;
+    el.setAttribute('aria-invalid', 'true');
+  };
+  const clearError = el => {
+    const holder = el.closest('.field');
+    holder.classList.remove('has-error');
+    holder.querySelectorAll(':scope > .field-error').forEach(m => m.remove());
+    el.removeAttribute('aria-invalid');
+  };
+  const checkField = el => {
+    const text = rules[el.name] ? rules[el.name](el.value) : '';
+    if (text) setError(el, text); else clearError(el);
+    return !text;
+  };
+  const fileBox = document.getElementById('uploadBox');
+  const fileInput = fileBox ? fileBox.querySelector('input[type=file]') : null;
+  const setFileError = text => {
+    if (!fileBox) return;
+    fileBox.classList.toggle('has-error', !!text);
+    let msg = fileBox.nextElementSibling && fileBox.nextElementSibling.classList.contains('field-error') ? fileBox.nextElementSibling : null;
+    if (text) {
+      if (!msg) { msg = document.createElement('span'); msg.className = 'field-error'; msg.setAttribute('role', 'alert'); msg.style.cssText = 'display:block;margin-top:10px'; fileBox.insertAdjacentElement('afterend', msg); }
+      msg.textContent = text;
+    } else if (msg) {
+      msg.remove();
+    }
+  };
+  // Once a field is flagged, re-check it as the customer types and drop the highlight the moment it is fine.
+  Object.keys(rules).forEach(name => {
+    const el = checkoutForm.elements[name];
+    if (!el) return;
+    el.addEventListener('input', () => { if (el.closest('.field').classList.contains('has-error')) checkField(el); });
+    el.addEventListener('blur', () => { if (el.value.trim() !== '' && el.closest('.field').classList.contains('has-error')) checkField(el); });
+  });
+  if (fileInput) fileInput.addEventListener('change', () => { if (fileInput.files.length) setFileError(''); });
+  checkoutForm.querySelectorAll('input[name=payment_method]').forEach(r => r.addEventListener('change', () => {
+    const group = document.getElementById('payMethods'); if (group) group.classList.remove('has-error');
+  }));
+
+  checkoutForm.addEventListener('submit', e => {
+    const invalid = [];
+    Object.keys(rules).forEach(name => {
+      const el = checkoutForm.elements[name];
+      if (el && !el.disabled && !checkField(el)) invalid.push(el);
+    });
+    const method = checkoutForm.querySelector('input[name=payment_method]:checked');
+    if (!method) {
+      const group = document.getElementById('payMethods');
+      if (group) { group.classList.add('has-error'); invalid.push(group.querySelector('input')); }
+    }
+    if (fileInput && !fileInput.disabled && !fileInput.files.length) {
+      setFileError('Please upload a screenshot of your payment receipt to finalise the order.');
+      invalid.push(fileBox);
+    }
+    // Keep them in page order, so the first one we jump to is the first one on screen.
+    invalid.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1);
+    if (invalid.length) {
+      e.preventDefault();
+      if (formNotice) formNotice.hidden = false;
+      const first = invalid[0];
+      const target = first.closest('.field') || first;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (first.focus && first !== fileBox) first.focus({ preventScroll: true });
+    } else if (formNotice) {
+      formNotice.hidden = true;
+    }
+  });
+
+  // After the server sends the form back with errors, take the customer to the first one.
+  const firstServerError = checkoutForm.querySelector('.field.has-error, .upload-box.has-error, .pay-methods.has-error');
+  if (firstServerError) {
+    const input = firstServerError.querySelector('input, textarea, select');
+    firstServerError.scrollIntoView({ block: 'center' });
+    if (input) input.focus({ preventScroll: true });
+  }
 }
 
 // Copy buttons (account numbers, IBAN)

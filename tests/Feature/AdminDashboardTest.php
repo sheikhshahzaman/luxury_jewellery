@@ -54,7 +54,7 @@ class AdminDashboardTest extends TestCase
     protected function shipping(array $extra = []): array
     {
         return $extra + [
-            'ship_name' => 'Customer', 'ship_phone' => '0300', 'ship_address' => 'Street 1', 'ship_city' => 'Lahore', 'ship_country' => 'Pakistan',
+            'ship_name' => 'Customer', 'ship_phone' => '0300 1234567', 'ship_address' => 'Street 1', 'ship_city' => 'Lahore', 'ship_country' => 'Pakistan',
             'payment_method' => 'cod',
         ];
     }

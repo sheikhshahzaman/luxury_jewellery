@@ -96,7 +96,7 @@ class PageController extends Controller
 
         ContactMessage::create($data);
 
-        return back()->with('success', 'Thank you — your message has been sent. We reply within one business day.');
+        return back()->with('success', 'Thank you — your message has been sent. We reply within one business day.')->with('flash_zone', 'contact');
     }
 
     public function subscribe(Request $request): RedirectResponse
@@ -107,6 +107,6 @@ class PageController extends Controller
 
         NewsletterSubscriber::firstOrCreate(['email' => strtolower($request->input('email'))]);
 
-        return back()->with('success', 'Welcome to the circle — you are subscribed.');
+        return back()->with('success', 'Welcome to the circle — you are subscribed.')->with('flash_zone', 'newsletter');
     }
 }

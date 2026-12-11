@@ -87,6 +87,7 @@
     <div class="reveal in">
         <div class="co-section" style="margin-bottom:0">
             <h2 style="margin-bottom:20px">Send a message</h2>
+            @include('partials.notice', ['zone' => 'contact'])
             <form method="POST" action="{{ route('page.contact.submit') }}">
                 @csrf
                 <div class="form-grid">

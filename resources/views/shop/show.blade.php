@@ -95,6 +95,7 @@
             @if ($product->in_stock)
                 <form class="pd-buy" method="POST" action="{{ route('cart.add', $product) }}" id="buyForm">
                     @csrf
+                    <input type="hidden" name="notice_zone" value="buy">
                     @if ($product->hasOptions())
                         @include('shop.partials.options')
                     @endif
@@ -120,6 +121,8 @@
                     <span class="form-note" style="align-self:center">Add to wishlist and we will keep it for you.</span>
                 </div>
             @endif
+            {{-- Add to cart / stock answers appear right here, under the button. --}}
+            @include('partials.notice', ['zone' => 'buy'])
             <form id="wishForm" method="POST" action="{{ route('wishlist.toggle', $product) }}">@csrf</form>
 
             @if (! empty($metalRate))
