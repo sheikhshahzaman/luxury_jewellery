@@ -7,6 +7,7 @@
     <a href="{{ route('admin.orders.index') }}" class="btn-sm ghost">← All orders</a>
     <div style="display:flex;gap:10px;align-items:center">
         <span class="badge b-{{ $order->payment_status }}">{{ $order->payment_status_label }}</span>
+        <a href="{{ route('admin.orders.invoice', $order) }}" class="btn-sm ghost" target="_blank" rel="noopener">Invoice</a>
         <span class="badge b-{{ $order->status }}">{{ $order->status_label }}</span>
     </div>
 </div>
@@ -136,9 +137,9 @@
     </div>
 
     <div>
-        {{-- Status --}}
+        {{-- Status + shipping --}}
         <div class="adm-panel">
-            <h2>Order status</h2>
+            <h2>Order status &amp; shipping</h2>
             <form method="POST" action="{{ route('admin.orders.status', $order) }}">
                 @csrf
                 <div class="field">
@@ -153,8 +154,21 @@
                     </select>
                 </div>
                 <div class="field">
+                    <label for="courier_name">Courier / delivery service</label>
+                    <input id="courier_name" type="text" name="courier_name" value="{{ old('courier_name', $order->courier_name) }}" placeholder="e.g. TCS, Leopards, M&P">
+                </div>
+                <div class="field">
                     <label for="tracking_number">Tracking number</label>
                     <input id="tracking_number" type="text" name="tracking_number" value="{{ old('tracking_number', $order->tracking_number) }}">
+                </div>
+                <div class="field">
+                    <label for="tracking_url">Tracking link (optional)</label>
+                    <input id="tracking_url" type="url" name="tracking_url" value="{{ old('tracking_url', $order->tracking_url) }}" placeholder="https://…">
+                    @error('tracking_url')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="estimated_delivery">Expected delivery date</label>
+                    <input id="estimated_delivery" type="date" name="estimated_delivery" value="{{ old('estimated_delivery', $order->estimated_delivery?->format('Y-m-d')) }}">
                 </div>
                 <div class="field">
                     <label for="admin_note">Internal note (not shown to customer)</label>
@@ -162,9 +176,55 @@
                 </div>
                 <button type="submit" class="btn-sm">Update order</button>
             </form>
-            <p class="muted" style="font-size:12px;margin-top:12px">Only the next allowed steps are listed. Cancelling restores stock and the coupon use; delivered orders are final.</p>
+            <p class="muted" style="font-size:12px;margin-top:12px">Only the next allowed steps are listed. Cancelling restores stock and the coupon use; delivered orders are final. Courier, tracking and expected date are shown to the customer.</p>
         </div>
 
+        {{-- Payment details edit --}}
+        <div class="adm-panel">
+            <h2>Payment details</h2>
+            <form method="POST" action="{{ route('admin.orders.payment', $order) }}">
+                @csrf
+                <div class="field">
+                    <label for="payment_method">Payment method</label>
+                    <select id="payment_method" name="payment_method">
+                        @foreach (\App\Models\Order::PAYMENT_METHODS as $value => $label)
+                            <option value="{{ $value }}" @selected(old('payment_method', $order->payment_method) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="payment_status">Payment status</label>
+                    <select id="payment_status" name="payment_status">
+                        @foreach (['unpaid' => 'Unpaid / pay on delivery', 'submitted' => 'Awaiting verification', 'verified' => 'Verified / paid', 'rejected' => 'Rejected'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('payment_status', $order->payment_status) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('payment_status')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="payment_note_edit">Note (required when rejecting; shown to the customer)</label>
+                    <textarea id="payment_note_edit" name="payment_note" style="min-height:56px">{{ old('payment_note') }}</textarea>
+                    @error('payment_note')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <button type="submit" class="btn-sm ghost">Save payment details</button>
+            </form>
+        </div>
+
+        {{-- Timeline --}}
+        <div class="adm-panel">
+            <h2>History</h2>
+            <ul style="list-style:none;padding:0;margin:0;font-size:13.5px">
+                @forelse ($order->history as $entry)
+                    <li style="padding:9px 0;border-bottom:1px solid var(--line)">
+                        <span class="muted" style="font-size:12px">{{ $entry->created_at->format('M j, Y H:i') }}@if ($entry->user) · {{ $entry->user->name }}@endif</span><br>
+                        {{ $entry->summary }}
+                        @if ($entry->note) <span class="muted">— {{ $entry->note }}</span>@endif
+                    </li>
+                @empty
+                    <li class="muted">No history yet.</li>
+                @endforelse
+            </ul>
+        </div>
         {{-- Customer --}}
         <div class="adm-panel">
             <h2>Customer</h2>

@@ -25,9 +25,17 @@
                 <option value="{{ $value }}" @selected(request('method') === $value)>{{ $label }}</option>
             @endforeach
         </select>
+        <input type="date" name="from" value="{{ request('from') }}" title="Placed from" aria-label="Placed from">
+        <input type="date" name="to" value="{{ request('to') }}" title="Placed until" aria-label="Placed until">
         <button type="submit" class="btn-sm ghost">Filter</button>
+        @if (request()->hasAny(['q', 'status', 'payment', 'method', 'from', 'to']))
+            <a href="{{ route('admin.orders.index') }}" class="btn-sm ghost">Clear</a>
+        @endif
     </form>
-    <a href="{{ route('admin.orders.index', ['payment' => 'submitted']) }}" class="btn-sm">Payments to verify</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="{{ route('admin.orders.export', request()->query()) }}" class="btn-sm ghost">Export CSV</a>
+        <a href="{{ route('admin.orders.index', ['payment' => 'submitted']) }}" class="btn-sm">Payments to verify</a>
+    </div>
 </div>
 
 <div class="adm-table-wrap">

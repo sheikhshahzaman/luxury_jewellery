@@ -112,7 +112,11 @@ class Offers
         }
 
         // 3. One order-level discount: the shopping discount or the coupon, whichever is larger.
-        $couponDiscount = $enteredCoupon ? $enteredCoupon->discountFor($eligible) : 0.0;
+        // A coupon limited to certain products / categories only discounts those lines (after their own offers).
+        $couponBase = $enteredCoupon && $enteredCoupon->isRestricted()
+            ? min($eligible, $enteredCoupon->eligibleSubtotal($subtotal, $items))
+            : $eligible;
+        $couponDiscount = $enteredCoupon ? $enteredCoupon->discountFor($couponBase) : 0.0;
         $couponApplied = $enteredCoupon !== null && ($shopping === null || $couponDiscount >= $shopping['amount']);
         $shoppingApplied = $shopping !== null && ! $couponApplied ? $shopping : null;
 

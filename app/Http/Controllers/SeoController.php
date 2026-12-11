@@ -46,18 +46,24 @@ class SeoController extends Controller
         $groups = Category::active()->groups()->with(['children' => fn ($q) => $q->active()->ordered()])->get();
         foreach ($groups as $group) {
             $group->children->each->setRelation('parent', $group);
-            $entries[] = [$group->url, $group->updated_at, 'daily', '0.9'];
-            foreach ($group->children as $child) {
+            if (! $group->noindex) {
+                $entries[] = [$group->url, $group->updated_at, 'daily', '0.9'];
+            }
+            foreach ($group->children->where('noindex', false) as $child) {
                 $entries[] = [$child->url, $child->updated_at, 'daily', '0.8'];
             }
         }
 
         // Placeholder ("Sample") listings are noindex, so they stay out of the sitemap too.
-        Product::active()->where(fn ($q) => $q->whereNull('tag')->orWhere('tag', '!=', 'Sample'))->orderBy('id')->each(function (Product $product) use (&$entries) {
+        Product::active()->where('noindex', false)->where(fn ($q) => $q->whereNull('tag')->orWhere('tag', '!=', 'Sample'))->orderBy('id')->each(function (Product $product) use (&$entries) {
             $entries[] = [route('product.show', $product), $product->updated_at, 'weekly', '0.7'];
         });
 
-        foreach (\App\Models\Post::published()->orderBy('id')->get() as $post) {
+        foreach (\App\Models\Page::published()->where('noindex', false)->orderBy('id')->get() as $page) {
+            $entries[] = [$page->url, $page->updated_at, 'monthly', '0.4'];
+        }
+
+        foreach (\App\Models\Post::published()->where('noindex', false)->orderBy('id')->get() as $post) {
             $entries[] = [$post->url, $post->updated_at, 'monthly', $post->type === 'blog' ? '0.7' : '0.5'];
         }
 

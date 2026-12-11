@@ -107,7 +107,7 @@ class CheckoutController extends Controller
                 // (only when it is the discount in use, not replaced by a larger offer).
                 if ($summary['coupon'] && $summary['coupon_applied']) {
                     $coupon = Coupon::lockForUpdate()->find($summary['coupon']->id);
-                    if (! $coupon || $coupon->validationError($summary['subtotal']) !== null) {
+                    if (! $coupon || $coupon->validationError($summary['subtotal'], $summary['items'], auth()->user()) !== null) {
                         throw new \RuntimeException('Coupon '.$summary['coupon']->code.' can no longer be applied. Please review your cart.');
                     }
                     $coupon->increment('used_count');

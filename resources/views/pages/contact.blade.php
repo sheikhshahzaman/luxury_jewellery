@@ -69,6 +69,18 @@
                     <div><span>Atelier</span>@if ($mapLink)<a href="{{ $mapLink }}" target="_blank" rel="noopener">{{ setting('contact_address') }}</a>@else{{ setting('contact_address') }}@endif</div>
                 </div>
             @endif
+            @if (setting('opening_hours'))
+                <div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <div><span>Opening hours</span>{{ setting('opening_hours') }}</div>
+                </div>
+            @endif
+            @if (setting('whatsapp_number'))
+                <div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12a9 9 0 1 1-4.4-7.7L21 3l-1.2 4.5A9 9 0 0 1 21 12Z"/></svg>
+                    <div><span>WhatsApp</span><a href="https://wa.me/{{ preg_replace('/\D/', '', setting('whatsapp_number')) }}" target="_blank" rel="noopener">{{ setting('whatsapp_number') }}</a></div>
+                </div>
+            @endif
         </div>
     </div>
 

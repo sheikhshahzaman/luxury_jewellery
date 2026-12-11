@@ -28,11 +28,13 @@ class Product extends Model
         'price', 'sale_price', 'stock', 'image', 'tag',
         'is_featured', 'is_active', 'rating_avg', 'reviews_count',
         'metal_options', 'size_options', 'size_label', 'engraving_enabled', 'engraving_fee',
+        'meta_title', 'meta_description', 'canonical_url', 'noindex', 'image_alt',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'sale_price' => 'decimal:2',
+        'noindex' => 'boolean',
         'rating_avg' => 'decimal:2',
         'engraving_fee' => 'decimal:2',
         'weight' => 'decimal:3',

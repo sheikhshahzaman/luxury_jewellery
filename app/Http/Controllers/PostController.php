@@ -69,7 +69,7 @@ class PostController extends Controller
             ->sortBy('name')->values();
 
         $active = $categories->firstWhere('slug', (string) $request->query('category'));
-        $query = (clone $base)->when($active, fn ($q) => $q->where('category', $active['name']))->orderByDesc('published_at')->orderByDesc('id');
+        $query = (clone $base)->when($active, fn ($q) => $q->where('category', $active['name']))->orderByDesc('is_featured')->orderByDesc('published_at')->orderByDesc('id');
 
         $posts = $query->paginate(self::PER_PAGE)->withQueryString();
         $page = $posts->currentPage();

@@ -39,7 +39,7 @@
 
     @if ($post->image_url)
         <div class="container post-wide">
-            <figure class="post-figure"><img src="{{ $post->image_url }}" alt="{{ $post->title }}" width="1200" height="675" fetchpriority="high"></figure>
+            <figure class="post-figure"><img src="{{ $post->image_url }}" alt="{{ $post->image_alt ?: $post->title }}" width="1200" height="675" fetchpriority="high"></figure>
         </div>
     @endif
 

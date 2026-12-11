@@ -14,6 +14,13 @@
         $seoCanonical = trim($__env->yieldContent('canonical')) ?: e(\App\Support\Seo::canonical());
         $seoRobots = trim($__env->yieldContent('robots')) ?: \App\Support\Seo::robots();
         $seoImage = trim($__env->yieldContent('og_image'));
+        // Values typed in the admin (Admin → SEO, or the SEO box on a product / category / article / page) win over generated ones.
+        if ($override = \App\Support\SeoOverride::current()) {
+            $seoTitle = isset($override['title']) ? e($override['title']) : $seoTitle;
+            $seoDescription = isset($override['description']) ? e($override['description']) : $seoDescription;
+            $seoCanonical = isset($override['canonical']) ? e($override['canonical']) : $seoCanonical;
+            $seoRobots = $override['robots'] ?? $seoRobots;
+        }
     @endphp
     <title>{!! $seoTitle !!}</title>
     <meta name="description" content="{!! $seoDescription !!}">

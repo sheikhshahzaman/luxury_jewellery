@@ -92,10 +92,10 @@ class PostController extends Controller
             'author_name' => ['required', 'string', 'max:120'],
             'author_role' => ['nullable', 'string', 'max:120'],
             'published_at' => ['nullable', 'date'],
-            'meta_title' => ['nullable', 'string', 'max:70'],
-            'meta_description' => ['nullable', 'string', 'max:170'],
-        ]);
+        ] + \App\Support\SeoFields::rules());
 
+        $data = \App\Support\SeoFields::clean($request, $data);
+        $data['is_featured'] = $request->boolean('is_featured');
         $data['is_published'] = $request->boolean('is_published');
         $data['published_at'] = ! empty($data['published_at']) ? $data['published_at'] : now();
         $data['image'] = $data['image'] ?? null;

@@ -44,6 +44,10 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>
                 Live rates
             </a>
+            <a href="{{ route('admin.diamond-rates') }}" @class(['on' => request()->routeIs('admin.diamond-rates*')])>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4h12l4 6-10 11L2 10l4-6Z"/><path d="M2 10h20M9 4l3 6 3-6M12 10v11"/></svg>
+                Diamond rates
+            </a>
             <a href="{{ route('admin.coupons.index') }}" @class(['on' => request()->routeIs('admin.coupons.*')])>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9V5h16v4a2 2 0 0 0 0 6v4H4v-4a2 2 0 0 0 0-6Z"/><path d="M12 5v14" stroke-dasharray="2 3"/></svg>
                 Coupons
@@ -74,6 +78,10 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h11l3 3v13H5V4Z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>
                 News &amp; Blog
             </a>
+            <a href="{{ route('admin.pages.index') }}" @class(['on' => request()->routeIs('admin.pages.*')])>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
+                Pages &amp; policies
+            </a>
             <a href="{{ route('admin.newsletter.index') }}" @class(['on' => request()->routeIs('admin.newsletter.*')])>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                 Newsletter
@@ -87,6 +95,10 @@
                 @endif
             </a>
             <div class="group">System</div>
+            <a href="{{ route('admin.seo') }}" @class(['on' => request()->routeIs('admin.seo*')])>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+                SEO
+            </a>
             <a href="{{ route('admin.settings') }}" @class(['on' => request()->routeIs('admin.settings')])>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.1-1.3L14 3h-4l-.5 2.6a7 7 0 0 0-2.1 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.1 1.3L10 21h4l.5-2.6a7 7 0 0 0 2.1-1.3l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>
                 Settings

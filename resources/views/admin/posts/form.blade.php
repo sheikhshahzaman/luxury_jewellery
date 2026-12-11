@@ -90,18 +90,13 @@
         </label>
     </div>
 
+    @include('admin.partials.seo-fields', ['model' => $post, 'altField' => true])
+
     <div class="adm-panel">
-        <h2>Search and sharing (optional)</h2>
-        <div class="form-grid">
-            <div class="field full">
-                <label for="meta_title">Meta title (up to about 60 characters)</label>
-                <input id="meta_title" type="text" name="meta_title" maxlength="70" value="{{ old('meta_title', $post->meta_title) }}" placeholder="the article title plus the store name is used if empty">
-            </div>
-            <div class="field full">
-                <label for="meta_description">Meta description (up to about 160 characters)</label>
-                <textarea id="meta_description" name="meta_description" rows="2" maxlength="170">{{ old('meta_description', $post->meta_description) }}</textarea>
-            </div>
-        </div>
+        <label class="switch-row" style="margin:0">
+            <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $post->is_featured))>
+            Feature this article (shown first on its list page)
+        </label>
     </div>
 
     <div style="display:flex;gap:12px">

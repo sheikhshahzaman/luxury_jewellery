@@ -103,8 +103,9 @@ class CategoryController extends Controller
             'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
-        ]);
+        ] + \App\Support\SeoFields::rules());
 
+        $data = \App\Support\SeoFields::clean($request, $data);
         $data['is_active'] = $request->boolean('is_active');
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         unset($data['image_file']);

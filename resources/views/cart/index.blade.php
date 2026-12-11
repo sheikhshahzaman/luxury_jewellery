@@ -24,7 +24,7 @@
                 @foreach ($items as $line)
                     @php $product = $line['product']; @endphp
                     <div class="cart-line">
-                        <a href="{{ route('product.show', $product) }}"><img src="{{ $product->image_url }}" alt="{{ $product->name }}"></a>
+                        <a href="{{ route('product.show', $product) }}"><img src="{{ $product->image_url }}" alt="{{ $product->image_alt ?: $product->name }}"></a>
                         <div>
                             <div class="cl-name"><a href="{{ route('product.show', $product) }}">{{ $product->name }}</a></div>
                             @if ($product->category)
@@ -67,24 +67,7 @@
                 @endif
                 <div class="sum-row total"><span>Total</span><span>{{ price_format($total) }}</span></div>
 
-                @if ($coupon)
-                    <div class="coupon-on">
-                        <span>✦ {{ $coupon->code }} — {{ $coupon->summary }}</span>
-                        <form method="POST" action="{{ route('coupon.remove') }}">
-                            @csrf
-                            <button type="submit" aria-label="Remove coupon">×</button>
-                        </form>
-                    </div>
-                    @unless ($coupon_applied)
-                        <div class="free-ship-note">Not applied: your shopping discount is larger. Offers and coupons are not combined.</div>
-                    @endunless
-                @else
-                    <form class="coupon-form" method="POST" action="{{ route('coupon.apply') }}">
-                        @csrf
-                        <input type="text" name="code" placeholder="Coupon code" required>
-                        <button type="submit">Apply</button>
-                    </form>
-                @endif
+                @include('partials.coupon-box')
 
                 <a href="{{ route('checkout.show') }}" class="btn btn-solid">Proceed to checkout
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>

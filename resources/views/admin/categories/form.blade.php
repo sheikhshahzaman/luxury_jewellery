@@ -66,6 +66,8 @@
         </div>
     </div>
 
+    @include('admin.partials.seo-fields', ['model' => $category, 'altField' => true])
+
     <div style="display:flex;gap:12px">
         <button type="submit" class="btn-sm">{{ $category->exists ? 'Save changes' : 'Create category' }}</button>
         <a href="{{ route('admin.categories.index') }}" class="btn-sm ghost">Cancel</a>

@@ -6,7 +6,20 @@
 <div class="adm-toolbar">
     <form method="GET" action="{{ route('admin.customers.index') }}">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Search name or email…">
-        <button type="submit" class="btn-sm ghost">Search</button>
+        <select name="status" onchange="this.form.submit()">
+            <option value="">Any status</option>
+            <option value="active" @selected(request('status') === 'active')>Active</option>
+            <option value="blocked" @selected(request('status') === 'blocked')>Blocked</option>
+        </select>
+        <select name="orders" onchange="this.form.submit()">
+            <option value="">With or without orders</option>
+            <option value="with" @selected(request('orders') === 'with')>Has ordered</option>
+            <option value="none" @selected(request('orders') === 'none')>Never ordered</option>
+        </select>
+        <input type="date" name="from" value="{{ request('from') }}" title="Joined from" aria-label="Joined from">
+        <input type="date" name="to" value="{{ request('to') }}" title="Joined until" aria-label="Joined until">
+        <button type="submit" class="btn-sm ghost">Filter</button>
+        @if (request()->hasAny(['q', 'status', 'orders', 'from', 'to'])) <a href="{{ route('admin.customers.index') }}" class="btn-sm ghost">Clear</a> @endif
     </form>
 </div>
 

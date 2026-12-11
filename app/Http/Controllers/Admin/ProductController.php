@@ -37,6 +37,22 @@ class ProductController extends Controller
         ]);
     }
 
+    /** Stock, visibility and featured flag changed straight from the product list. */
+    public function quick(Request $request, Product $product): RedirectResponse
+    {
+        $data = $request->validate([
+            'stock' => ['required', 'integer', 'min:0', 'max:100000'],
+        ]);
+
+        $product->update([
+            'stock' => (int) $data['stock'],
+            'is_active' => $request->boolean('is_active'),
+            'is_featured' => $request->boolean('is_featured'),
+        ]);
+
+        return back()->with('success', $product->name.' updated.');
+    }
+
     public function create(): View
     {
         return view('admin.products.form', [
@@ -149,7 +165,7 @@ class ProductController extends Controller
             'size_label' => ['nullable', 'string', 'max:40'],
             'engraving_enabled' => ['nullable', 'boolean'],
             'engraving_fee' => ['nullable', 'numeric', 'min:0'],
-        ], [
+        ] + \App\Support\SeoFields::rules(), [
             'sku.unique' => 'Another product already uses this SKU.',
             'sale_price.prohibited' => 'Live-rate products have no sale price: change the making, wastage or premium % instead.',
             'metal.required' => 'Choose the metal: live-rate pricing needs it.',
@@ -157,6 +173,7 @@ class ProductController extends Controller
             'weight.required' => 'Enter the weight: live-rate pricing needs it.',
         ]);
 
+        $data = \App\Support\SeoFields::clean($request, $data);
         $data['pricing_method'] = $live ? 'live' : 'fixed';
         $data['weight_unit'] = $data['weight_unit'] ?? 'gram';
         foreach (['making_percent', 'wastage_percent', 'premium_percent'] as $field) {

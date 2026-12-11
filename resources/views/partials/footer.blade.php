@@ -27,6 +27,9 @@
                     <li><a href="{{ route('page.contact') }}">Contact us</a></li>
                     <li><a href="{{ route('account.dashboard') }}">My account</a></li>
                     <li><a href="{{ route('account.orders') }}">Track my order</a></li>
+                    @foreach (\App\Models\Page::inFooter()->get() as $footerPage)
+                        <li><a href="{{ $footerPage->url }}">{{ $footerPage->title }}</a></li>
+                    @endforeach
                 </ul>
             </div>
             <div>
@@ -40,6 +43,26 @@
                     @endif
                     @if (setting('contact_address'))
                         <li><span style="font-size:14px">{{ setting('contact_address') }}</span></li>
+                    @endif
+                    @if (setting('opening_hours'))
+                        <li><span style="font-size:14px">{{ setting('opening_hours') }}</span></li>
+                    @endif
+                    @php
+                        $socials = array_filter([
+                            'Instagram' => setting('instagram_url'),
+                            'Facebook' => setting('facebook_url'),
+                            'TikTok' => setting('tiktok_url'),
+                            'YouTube' => setting('youtube_url'),
+                            'LinkedIn' => setting('linkedin_url'),
+                            'WhatsApp' => setting('whatsapp_number') ? 'https://wa.me/'.preg_replace('/\D/', '', setting('whatsapp_number')) : null,
+                        ]);
+                    @endphp
+                    @if ($socials)
+                        <li class="footer-social" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px">
+                            @foreach ($socials as $label => $url)
+                                <a href="{{ $url }}" target="_blank" rel="noopener me">{{ $label }}</a>
+                            @endforeach
+                        </li>
                     @endif
                 </ul>
             </div>
