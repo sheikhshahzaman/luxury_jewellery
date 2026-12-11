@@ -23,6 +23,7 @@ class ProductPricingTest extends TestCase
     {
         parent::setUp();
         Setting::flushCache();
+        Product::where('slug', 'like', 'ary-gold-bar-%')->delete(); // the real ARY bars are tested in AryGoldBarsTest
     }
 
     /** Put prices on the rates board (the "buy" column is the customer's price). */

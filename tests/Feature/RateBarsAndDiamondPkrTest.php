@@ -20,6 +20,7 @@ class RateBarsAndDiamondPkrTest extends TestCase
     {
         parent::setUp();
         Setting::flushCache();
+        Product::where('slug', 'like', 'ary-gold-bar-%')->delete(); // the real ARY bars are tested in AryGoldBarsTest
         LiveRates::forget();
         foreach ([['gold', 438993], ['silver', 7996]] as [$metal, $buy]) {
             MetalRate::create(['key' => "{$metal}_1_tola", 'metal' => $metal, 'label' => '1 Tola', 'unit' => 'tola', 'quantity' => 1, 'buy' => $buy, 'sell' => $buy - 4000, 'is_active' => true]);

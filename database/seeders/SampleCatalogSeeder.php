@@ -356,6 +356,12 @@ class SampleCatalogSeeder extends Seeder
         $photo = fn (int $n) => 'https://images.unsplash.com/photo-'.$pool[$n % count($pool)].'?w=800&q=80';
         $slug = str($data['name'])->slug()->toString();
 
+        // A real ARY bar (the migration that adds them, or an admin edit) is never replaced by sample data.
+        $existing = Product::where('slug', $slug)->first();
+        if ($existing && str_starts_with($slug, 'ary-') && $existing->tag !== 'Sample') {
+            return $existing;
+        }
+
         $product = Product::updateOrCreate(['slug' => $slug], $data + [
             'stock' => 3 + (crc32($slug) % 28),
             'image' => $photo($imageIndex),

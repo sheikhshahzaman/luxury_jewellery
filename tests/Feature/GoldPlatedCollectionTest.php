@@ -45,7 +45,8 @@ class GoldPlatedCollectionTest extends TestCase
         }
         // The other groups are untouched.
         $this->assertSame(10, Category::where('slug', 'gold-jewellery')->firstOrFail()->children()->count());
-        $this->assertSame(7, Category::where('slug', 'gold-bars')->firstOrFail()->children()->count());
+        $this->assertSame(12, Category::where('slug', 'gold-bars')->firstOrFail()->children()->count()); // 7 original sizes + the 5 ARY sizes
+        $this->assertSame(7, Category::where('slug', 'silver-bars')->firstOrFail()->children()->count());
     }
 
     public function test_seo_titles_headings_banner_and_sitemap(): void
