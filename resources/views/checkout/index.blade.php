@@ -201,6 +201,7 @@
                     @endforeach
                 </div>
                 <div class="sum-row"><span>Subtotal</span><b>{{ price_format($subtotal) }}</b></div>
+                @include('partials.coupon-box', ['formId' => 'coCoupon'])
                 @include('partials.price-adjustments')
                 <div class="sum-row"><span>Shipping</span>@if ($shipping == 0)<span class="free">Free</span>@else<b>{{ price_format($shipping) }}</b>@endif</div>
                 @if ($tax > 0)
@@ -219,5 +220,8 @@
             </aside>
         </div>
     </form>
+    {{-- Coupon forms sit outside the checkout form (forms cannot nest); the box above points at them. --}}
+    <form id="coCoupon-apply" method="POST" action="{{ route('coupon.apply') }}">@csrf</form>
+    <form id="coCoupon-remove" method="POST" action="{{ route('coupon.remove') }}">@csrf</form>
 </div>
 @endsection

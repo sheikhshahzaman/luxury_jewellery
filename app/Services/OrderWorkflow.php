@@ -67,10 +67,93 @@ class OrderWorkflow
                 'payment_note' => null,
             ]);
 
-            if ($order->status === 'pending') {
+            $statusBefore = $order->status;
+            if ($order->status === 'pending' || $order->status === 'confirmed') {
                 $order->status = 'processing';
             }
             $order->save();
+            $order->logHistory('payment', null, $order->isCod() ? 'Cash collected' : 'Payment verified');
+            if ($statusBefore !== $order->status) {
+                $order->logHistory('status', $statusBefore, $order->status, 'Moved on when the payment was verified');
+            }
+
+            return $order;
+        });
+    }
+
+    /**
+     * Admin sets the payment status and/or method by hand (for example a cash payment taken in the shop,
+     * or a customer who paid with a different method). Verifying also moves a pending order on.
+     */
+    public function setPayment(Order $order, string $paymentStatus, ?string $method, ?string $note = null): Order
+    {
+        return DB::transaction(function () use ($order, $paymentStatus, $method, $note) {
+            $order = $this->lock($order);
+
+            if (! in_array($paymentStatus, Order::PAYMENT_STATUSES, true)) {
+                throw new DomainException('Unknown payment status.');
+            }
+            if ($method !== null && ! array_key_exists($method, Order::PAYMENT_METHODS)) {
+                throw new DomainException('Unknown payment method.');
+            }
+            if ($order->status === 'cancelled' && $paymentStatus === 'verified') {
+                throw new DomainException('This order is cancelled — reactivate it before verifying payment.');
+            }
+
+            $changes = [];
+            if ($method !== null && $method !== $order->payment_method) {
+                $changes[] = 'method '.$order->payment_method_label.' → '.(Order::PAYMENT_METHODS[$method]);
+                $order->payment_method = $method;
+            }
+            if ($paymentStatus !== $order->payment_status) {
+                $changes[] = 'status '.$order->payment_status_label.' → '.ucfirst($paymentStatus);
+                $order->payment_status = $paymentStatus;
+                $order->payment_verified_at = $paymentStatus === 'verified' ? now() : null;
+                $order->payment_note = $paymentStatus === 'rejected' ? $note : null;
+            }
+            $statusBefore = $order->status;
+            if ($order->payment_status === 'verified' && in_array($order->status, ['pending', 'confirmed'], true)) {
+                $order->status = 'processing';
+            }
+            $order->save();
+
+            if ($changes !== [] || $note) {
+                $order->logHistory('payment', null, $changes ? implode('; ', $changes) : 'Note', $note);
+            }
+            if ($statusBefore !== $order->status) {
+                $order->logHistory('status', $statusBefore, $order->status, 'Moved on when the payment was verified');
+            }
+
+            return $order;
+        });
+    }
+
+    /** Courier, tracking link, delivery estimate and the internal note. Every change is logged. */
+    public function updateShipping(Order $order, array $data): Order
+    {
+        return DB::transaction(function () use ($order, $data) {
+            $order = $this->lock($order);
+            $fields = ['courier_name' => 'Courier', 'tracking_number' => 'Tracking number', 'tracking_url' => 'Tracking link', 'estimated_delivery' => 'Estimated delivery'];
+            $changes = [];
+            foreach ($fields as $key => $label) {
+                if (! array_key_exists($key, $data)) {
+                    continue;
+                }
+                $new = $data[$key] === '' ? null : $data[$key];
+                $old = $key === 'estimated_delivery' ? $order->estimated_delivery?->toDateString() : $order->$key;
+                if ((string) $old !== (string) $new) {
+                    $changes[] = $label.': '.($new ?? 'cleared');
+                    $order->$key = $new;
+                }
+            }
+            if (array_key_exists('admin_note', $data)) {
+                $order->admin_note = $data['admin_note'] === '' ? null : $data['admin_note'];
+            }
+            $order->save();
+
+            if ($changes !== []) {
+                $order->logHistory('shipping', null, implode('; ', $changes));
+            }
 
             return $order;
         });
@@ -96,6 +179,7 @@ class OrderWorkflow
                 'payment_verified_at' => null,
                 'payment_note' => $note,
             ]);
+            $order->logHistory('payment', null, 'Payment rejected', $note);
 
             return $order;
         });
@@ -138,7 +222,7 @@ class OrderWorkflow
 
         if ($status === 'shipped') {
             $order->shipped_at ??= now();
-        } elseif (in_array($status, ['pending', 'processing'], true)) {
+        } elseif (in_array($status, ['pending', 'confirmed', 'processing'], true)) {
             $order->shipped_at = null;
         }
 
@@ -154,6 +238,7 @@ class OrderWorkflow
 
         $order->status = $status;
         $order->save();
+        $order->logHistory('status', $old, $status);
     }
 
     protected function adjustCoupon(Order $order, int $delta): void

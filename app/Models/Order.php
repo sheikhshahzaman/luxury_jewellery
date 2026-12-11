@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
-    public const STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+    public const STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
     /** "unpaid" is used for cash on delivery until the cash is collected. */
     public const PAYMENT_STATUSES = ['submitted', 'verified', 'rejected', 'unpaid'];
@@ -22,8 +22,9 @@ class Order extends Model
 
     /** Which status an order may move to from each status. */
     public const TRANSITIONS = [
-        'pending' => ['processing', 'cancelled'],
-        'processing' => ['pending', 'shipped', 'cancelled'],
+        'pending' => ['confirmed', 'processing', 'cancelled'],
+        'confirmed' => ['pending', 'processing', 'cancelled'],
+        'processing' => ['pending', 'confirmed', 'shipped', 'cancelled'],
         'shipped' => ['processing', 'delivered', 'cancelled'],
         'delivered' => [],
         'cancelled' => ['pending'],
@@ -36,7 +37,7 @@ class Order extends Model
         'shipping_fee', 'tax', 'payment_fee', 'total',
         'ship_name', 'ship_phone', 'ship_address', 'ship_city', 'ship_state',
         'ship_postal', 'ship_country', 'order_note', 'tracking_number', 'admin_note',
-        'shipped_at', 'delivered_at', 'cancelled_at',
+        'shipped_at', 'delivered_at', 'cancelled_at', 'courier_name', 'tracking_url', 'estimated_delivery',
     ];
 
     protected $casts = [
@@ -54,6 +55,7 @@ class Order extends Model
         'shipped_at' => 'datetime',
         'delivered_at' => 'datetime',
         'cancelled_at' => 'datetime',
+        'estimated_delivery' => 'date',
     ];
 
     protected static function booted(): void
@@ -67,6 +69,25 @@ class Order extends Model
                 $order->order_number = $number;
             }
         });
+
+        // Every order starts its timeline with one entry.
+        static::created(function (Order $order) {
+            $order->history()->create(['type' => 'status', 'to_value' => $order->status ?: 'pending', 'note' => 'Order placed', 'created_at' => now()]);
+        });
+    }
+
+    public function history(): HasMany
+    {
+        return $this->hasMany(OrderHistory::class)->latest('created_at')->latest('id');
+    }
+
+    /** Add a line to the timeline (who did it is the signed-in admin, if any). */
+    public function logHistory(string $type, ?string $from, ?string $to, ?string $note = null): OrderHistory
+    {
+        return $this->history()->create([
+            'type' => $type, 'from_value' => $from, 'to_value' => $to, 'note' => $note,
+            'user_id' => auth()->id(), 'created_at' => now(),
+        ]);
     }
 
     public function user(): BelongsTo

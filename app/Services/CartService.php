@@ -255,7 +255,7 @@ class CartService
         }
 
         $coupon = Coupon::where('code', $code)->first();
-        if (! $coupon || $coupon->validationError($this->subtotal()) !== null) {
+        if (! $coupon || $coupon->validationError($this->subtotal(), $this->items(), auth()->user()) !== null) {
             $this->removeCoupon();
 
             return null;
@@ -278,7 +278,7 @@ class CartService
         $coupon = $this->coupon();
         $fingerprint = md5(serialize([
             $items->map(fn ($i) => [$i['key'], $i['qty'], $i['line_total']])->all(),
-            $coupon?->id, $coupon?->value, $coupon?->min_order, Offers::settings(),
+            $coupon?->id, $coupon?->value, $coupon?->min_order, $coupon?->max_discount, $coupon?->product_ids, $coupon?->category_ids, Offers::settings(),
         ]));
 
         if ($this->pricingCache !== null && $this->pricingCacheFor === $fingerprint) {

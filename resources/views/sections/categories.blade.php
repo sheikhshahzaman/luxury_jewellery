@@ -9,7 +9,7 @@
         <div class="cat-grid">
             @foreach ($categories as $category)
                 <a href="{{ $category->url }}" class="cat-card reveal">
-                    <div class="arch"><img src="{{ $category->image_url }}" alt="{{ $category->name }}" loading="lazy"></div>
+                    <div class="arch"><img src="{{ $category->image_url }}" alt="{{ $category->image_alt ?: $category->name }}" loading="lazy"></div>
                     <span class="cat-arrow">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17 17 7M9 7h8v8"/></svg>
                     </span>

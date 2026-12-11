@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\HomeCopy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -59,7 +60,34 @@ class SettingController extends Controller
             'instagram_handle' => ['label' => 'Instagram handle', 'type' => 'text'],
             'instagram_url' => ['label' => 'Instagram URL', 'type' => 'text'],
         ],
-        'Homepage — opening (hero)' => [
+        'Social media & opening hours' => [
+            'facebook_url' => ['label' => 'Facebook page URL', 'type' => 'text'],
+            'tiktok_url' => ['label' => 'TikTok profile URL', 'type' => 'text'],
+            'youtube_url' => ['label' => 'YouTube channel URL', 'type' => 'text'],
+            'linkedin_url' => ['label' => 'LinkedIn page URL', 'type' => 'text'],
+            'whatsapp_number' => ['label' => 'WhatsApp number (with country code, e.g. +923261167111)', 'type' => 'text'],
+            'opening_hours' => ['label' => 'Opening hours (shown on the Contact page and in the footer)', 'type' => 'text'],
+        ],
+        'Homepage – hero slide 1 (brand)' => [
+            'hero1_eyebrow' => ['label' => 'Small line above the headline', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero1_eyebrow']],
+            'hero1_title' => ['label' => 'Headline (put *stars* around the word shown in italics)', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero1_title']],
+            'hero1_text' => ['label' => 'Paragraph', 'type' => 'textarea', 'default' => HomeCopy::DEFAULTS['hero1_text']],
+            'hero1_button1' => ['label' => 'First button text (goes to the collections)', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero1_button1']],
+            'hero1_button2' => ['label' => 'Second button text (goes to Live rates)', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero1_button2']],
+        ],
+        'Homepage – hero slide 2 (all jewellery)' => [
+            'hero2_eyebrow' => ['label' => 'Small line above the headline', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero2_eyebrow']],
+            'hero2_title' => ['label' => 'Headline (put *stars* around the italic words)', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero2_title']],
+            'hero2_text' => ['label' => 'Paragraph', 'type' => 'textarea', 'default' => HomeCopy::DEFAULTS['hero2_text']],
+            'hero2_button1' => ['label' => 'First button text', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero2_button1']],
+            'hero2_button2' => ['label' => 'Second button text', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero2_button2']],
+        ],
+        'Homepage – hero slide 3 (live rates)' => [
+            'hero3_eyebrow' => ['label' => 'Small line above the headline', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero3_eyebrow']],
+            'hero3_title' => ['label' => 'Headline (put *stars* around the italic words)', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero3_title']],
+            'hero3_text' => ['label' => 'Paragraph', 'type' => 'textarea', 'default' => HomeCopy::DEFAULTS['hero3_text']],
+            'hero3_button1' => ['label' => 'Button text', 'type' => 'text', 'default' => HomeCopy::DEFAULTS['hero3_button1']],
+        ],        'Homepage — opening (hero)' => [
             'hero_eyebrow' => ['label' => 'Small line above the headline', 'type' => 'text'],
             'hero_title' => ['label' => 'Headline (HTML <em> allowed)', 'type' => 'text'],
             'hero_text' => ['label' => 'Intro paragraph', 'type' => 'textarea'],
@@ -145,6 +173,10 @@ class SettingController extends Controller
                 };
             }
         }
+        foreach (['facebook_url', 'tiktok_url', 'youtube_url', 'linkedin_url'] as $social) {
+            $rules[$social] = ['nullable', 'url', 'max:500'];
+        }
+        $rules['whatsapp_number'] = ['nullable', 'string', 'max:30', 'regex:/^[+0-9 ()-]*$/'];
         $rules['tax_rate'][] = 'max:100';
         foreach (['offer_spend_percent', 'offer_tola_percent', 'offer_gold_bars_packaging_percent'] as $percent) {
             $rules[$percent][] = 'max:100';

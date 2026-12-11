@@ -50,6 +50,7 @@ Route::get('/silver-rate', [RatePagesController::class, 'silver'])->name('rate.s
 Route::get('/diamond-rate', [RatePagesController::class, 'diamond'])->name('rate.diamond');
 Route::get('/rates/live', [RatesController::class, 'live'])->middleware('throttle:120,1')->name('rates.live');
 Route::get('/about', [PageController::class, 'about'])->name('page.about');
+Route::get('/pages/{slug}', [PageController::class, 'show'])->where('slug', '[a-z0-9\-]+')->name('page.show');
 Route::get('/contact', [PageController::class, 'contact'])->name('page.contact');
 Route::post('/contact', [PageController::class, 'submitContact'])->middleware('throttle:5,1')->name('page.contact.submit');
 Route::post('/newsletter', [PageController::class, 'subscribe'])->middleware('throttle:10,1')->name('newsletter.subscribe');
@@ -106,6 +107,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
         Route::get('/orders', [AccountController::class, 'orders'])->name('orders');
         Route::get('/orders/{order}', [AccountController::class, 'showOrder'])->name('orders.show');
+    Route::get('/orders/{order}/invoice', [AccountController::class, 'invoice'])->name('orders.invoice');
         Route::post('/orders/{order}/payment', [AccountController::class, 'resubmitPayment'])->middleware('throttle:10,1')->name('orders.payment');
         Route::post('/orders/{order}/cancel', [AccountController::class, 'cancelOrder'])->name('orders.cancel');
         Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
@@ -130,13 +132,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('products', Admin\ProductController::class)->except(['show']);
+    Route::post('products/{product}/quick', [Admin\ProductController::class, 'quick'])->name('products.quick');
     Route::delete('product-images/{image}', [Admin\ProductController::class, 'destroyImage'])->name('products.images.destroy');
 
     Route::resource('categories', Admin\CategoryController::class)->except(['show']);
 
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/export', [Admin\OrderController::class, 'export'])->name('orders.export');
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::get('orders/{order}/invoice', [Admin\OrderController::class, 'invoice'])->name('orders.invoice');
     Route::post('orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
+    Route::post('orders/{order}/payment', [Admin\OrderController::class, 'updatePayment'])->name('orders.payment');
     Route::post('orders/{order}/verify-payment', [Admin\OrderController::class, 'verifyPayment'])->name('orders.verify');
     Route::post('orders/{order}/reject-payment', [Admin\OrderController::class, 'rejectPayment'])->name('orders.reject');
 
@@ -144,9 +150,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::resource('coupons', Admin\CouponController::class)->except(['show']);
     Route::resource('testimonials', Admin\TestimonialController::class)->except(['show']);
     Route::resource('posts', Admin\PostController::class)->except(['show']);
+    Route::resource('pages', Admin\PageController::class)->except(['show']);
 
     Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
     Route::get('customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+    Route::put('customers/{customer}', [Admin\CustomerController::class, 'update'])->name('customers.update');
     Route::post('customers/{customer}/toggle-block', [Admin\CustomerController::class, 'toggleBlock'])->name('customers.toggle-block');
 
     Route::get('reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');
@@ -154,12 +162,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('reviews/{review}/unapprove', [Admin\ReviewController::class, 'unapprove'])->name('reviews.unapprove');
     Route::delete('reviews/{review}', [Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
 
+    Route::get('diamond-rates', [Admin\DiamondRateController::class, 'edit'])->name('diamond-rates');
+    Route::post('diamond-rates', [Admin\DiamondRateController::class, 'update'])->name('diamond-rates.update');
     Route::get('rates', [Admin\RateController::class, 'index'])->name('rates.index');
     Route::post('rates', [Admin\RateController::class, 'update'])->name('rates.update');
     Route::post('rates/spot', [Admin\RateController::class, 'spot'])->name('rates.spot');
     Route::post('rates/fetch', [Admin\RateController::class, 'fetch'])->middleware('throttle:6,1')->name('rates.fetch');
     Route::delete('rates/{rate}', [Admin\RateController::class, 'destroy'])->name('rates.destroy');
 
+    Route::get('seo', [Admin\SeoController::class, 'edit'])->name('seo');
+    Route::post('seo', [Admin\SeoController::class, 'update'])->name('seo.update');
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');
     Route::post('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
 

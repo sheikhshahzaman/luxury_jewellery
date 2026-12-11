@@ -107,7 +107,9 @@ class Seo
     /** The store, as a local business. Only facts the store has told us: name, town, area. */
     public static function organization(): array
     {
-        return [
+        $profiles = array_values(array_filter(array_map(fn ($key) => trim((string) setting($key)), ['instagram_url', 'facebook_url', 'tiktok_url', 'youtube_url', 'linkedin_url'])));
+
+        return ($profiles ? ['sameAs' => $profiles] : []) + [
             '@type' => 'JewelryStore',
             '@id' => url('/').'#store',
             'name' => self::brand(),

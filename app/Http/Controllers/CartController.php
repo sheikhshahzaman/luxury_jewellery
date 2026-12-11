@@ -85,7 +85,7 @@ class CartController extends Controller
             return back()->with('error', 'That coupon code is not valid.');
         }
 
-        if ($error = $coupon->validationError($this->cart->subtotal())) {
+        if ($error = $coupon->validationError($this->cart->subtotal(), $this->cart->items(), $request->user())) {
             return back()->with('error', $error);
         }
 

@@ -28,6 +28,28 @@
 </div>
 
 <div class="adm-panel">
+    <h2>Contact details</h2>
+    <form method="POST" action="{{ route('admin.customers.update', $customer) }}">
+        @csrf @method('PUT')
+        <div class="form-grid">
+            <div class="field">
+                <label for="cname">Name</label>
+                <input id="cname" type="text" name="name" value="{{ old('name', $customer->name) }}" required maxlength="120">
+            </div>
+            <div class="field">
+                <label for="cemail">Email</label>
+                <input id="cemail" type="email" name="email" value="{{ old('email', $customer->email) }}" required maxlength="190">
+            </div>
+            <div class="field">
+                <label for="cphone">Phone</label>
+                <input id="cphone" type="text" name="phone" value="{{ old('phone', $customer->phone) }}" maxlength="40">
+            </div>
+        </div>
+        <button type="submit" class="btn-sm">Save contact details</button>
+    </form>
+</div>
+
+<div class="adm-panel">
     <h2>Orders</h2>
     @if ($orders->isEmpty())
         <div class="adm-empty"><span class="gem">✦</span>No orders yet.</div>

@@ -1,5 +1,30 @@
-{{-- Diamond price guide in rupees. $pkr = App\Services\DiamondPkr::table() (null = no USD/PKR rate, no rupee figures are shown). --}}
-@php $rs = fn ($v) => 'Rs '.number_format($v); @endphp
+{{-- Diamond price guide in rupees. Either the rates the store typed in (Admin → Diamond rates) or, when none are saved, the
+     converted guide: $pkr = App\Services\DiamondPkr::table() (null = no USD/PKR rate, so no rupee figures are shown). --}}
+@php $manualRates = \App\Services\DiamondRates::manual(); @endphp
+@if ($manualRates)
+    @php $rsm = fn ($v) => 'Rs '.number_format($v); @endphp
+    <div class="rp-table-wrap">
+        <table class="rp-table rp-table-guide">
+            <caption class="sr-only">Diamond rates in Pakistani rupees</caption>
+            <thead>
+                <tr><th scope="col">Stone</th><th scope="col">Price<small>PKR, lowest to highest</small></th></tr>
+            </thead>
+            <tbody>
+                @foreach ($manualRates['rows'] as $row)
+                    <tr>
+                        <th scope="row">{{ $row['label'] }}</th>
+                        <td data-label="Price">{{ $rsm($row['low']) }} – {{ $rsm($row['high']) }} <small style="display:inline;opacity:.7">{{ \App\Services\DiamondRates::UNITS[$row['unit']] ?? '' }}</small></td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <ul class="rp-pkr-meta">
+        <li><b>Set by LAX Jewellers.</b>@if ($manualRates['updated']) Valid as of {{ $manualRates['updated']->format('j F Y') }}.@endif @if ($manualRates['source']) Source: {{ $manualRates['source'] }}.@endif These are indicative rates, not a live market price.</li>
+        @if ($manualRates['note'])<li>{{ $manualRates['note'] }}</li>@endif
+        <li><b>Limits.</b> Diamonds are priced stone by stone, so the final price depends on the stone's cut, clarity, colour and grading report. Ask us for a quote.</li>
+    </ul>
+@else@php $rs = fn ($v) => 'Rs '.number_format($v); @endphp
 @if ($pkr)
     <div class="rp-table-wrap">
         <table class="rp-table rp-table-guide">
@@ -25,4 +50,5 @@
     </ul>
 @else
     <p class="rp-empty">The dollar to rupee rate is not available right now, so rupee figures are not shown. See the <a href="{{ route('rate.diamond') }}#price-guide">diamond price guide</a> for the published dollar ranges.</p>
+@endif
 @endif

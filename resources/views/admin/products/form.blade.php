@@ -205,6 +205,8 @@
         });
     </script>
 
+    @include('admin.partials.seo-fields', ['model' => $product, 'altField' => true])
+
     <div style="display:flex;gap:12px">
         <button type="submit" class="btn-sm">{{ $product->exists ? 'Save changes' : 'Create product' }}</button>
         <a href="{{ route('admin.products.index') }}" class="btn-sm ghost">Cancel</a>

@@ -210,3 +210,33 @@ if (! function_exists('rates_every')) {
         return $minutes === 1 ? 'every minute' : "every {$minutes} minutes";
     }
 }
+
+if (! function_exists('accent_text')) {
+    /** Escapes text and turns *starred words* into <em>italics</em> (used for the home page headlines). */
+    function accent_text(string $text): \Illuminate\Support\HtmlString
+    {
+        return new \Illuminate\Support\HtmlString(preg_replace('/\*([^*]+)\*/', '<em>$1</em>', e($text)));
+    }
+}
+
+if (! function_exists('accent_words')) {
+    /** Like accent_text, but each word is wrapped in a <span> so the hero can animate it word by word. */
+    function accent_words(string $text): \Illuminate\Support\HtmlString
+    {
+        $words = preg_split('/\s+/', trim($text)) ?: [];
+        $out = [];
+        $open = false;
+        foreach ($words as $word) {
+            $safe = e($word);
+            $starts = str_starts_with($safe, '*');
+            $ends = str_ends_with($safe, '*') && strlen($safe) > 1;
+            $inner = trim($safe, '*');
+            if ($starts && ! $ends) { $open = true; }
+            $wrap = $starts || $open || $ends;
+            $out[] = '<span>'.($wrap ? '<em>'.$inner.'</em>' : $inner).'</span>';
+            if ($ends) { $open = false; }
+        }
+
+        return new \Illuminate\Support\HtmlString(implode(' ', $out));
+    }
+}

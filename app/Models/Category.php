@@ -16,9 +16,11 @@ class Category extends Model
 
     protected $fillable = [
         'parent_id', 'name', 'slug', 'description', 'image', 'is_active', 'sort_order',
+        'meta_title', 'meta_description', 'canonical_url', 'noindex', 'image_alt',
     ];
 
     protected $casts = [
+        'noindex' => 'boolean',
         'is_active' => 'boolean',
     ];
 

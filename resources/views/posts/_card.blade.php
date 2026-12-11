@@ -2,7 +2,7 @@
 <article class="pc @if (! empty($feature)) pc-feature @endif reveal">
     <a class="pc-media" href="{{ $post->url }}" tabindex="-1" aria-hidden="true">
         @if ($post->image_url)
-            <img src="{{ $post->image_url }}" alt="" loading="lazy" width="800" height="500">
+            <img src="{{ $post->image_url }}" alt="{{ $post->image_alt }}" loading="lazy" width="800" height="500">
         @else
             <span class="pc-blank"><img src="{{ asset('media/lax-monogram.png') }}" alt="" width="400" height="336" loading="lazy"></span>
         @endif

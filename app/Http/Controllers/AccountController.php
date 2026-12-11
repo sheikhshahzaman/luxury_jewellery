@@ -38,9 +38,18 @@ class AccountController extends Controller
     public function showOrder(Order $order): View
     {
         $this->authorizeOrder($order);
-        $order->load(['items.product', 'bankAccount']);
+        $order->load(['items.product', 'bankAccount', 'history']);
 
         return view('account.order-show', compact('order'));
+    }
+
+    /** The customer's own printable invoice. */
+    public function invoice(Order $order): View
+    {
+        $this->authorizeOrder($order);
+        $order->load(['items.product', 'user']);
+
+        return view('orders.invoice', ['order' => $order, 'admin' => false]);
     }
 
     public function resubmitPayment(Request $request, Order $order): RedirectResponse

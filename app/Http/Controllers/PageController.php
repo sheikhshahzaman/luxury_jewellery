@@ -14,6 +14,14 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
+    /** An editable page (policies and the like), managed under Admin → Pages. */
+    public function show(string $slug): View
+    {
+        $page = \App\Models\Page::published()->where('slug', $slug)->firstOrFail();
+
+        return view('pages.show', compact('page'));
+    }
+
     /** Our Story: the page copy is fixed in the view; the jewellery photos are the store's own catalogue images. */
     public function about(): View
     {

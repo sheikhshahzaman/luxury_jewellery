@@ -36,7 +36,7 @@
         @php $model3d = jewellery_model($product->category); @endphp
         <div class="pd-gallery reveal in">
             <div class="pd-main">
-                <img src="{{ $product->gallery[0] }}" alt="{{ $product->name }}{{ $product->purity && $product->metal ? ' — '.$product->purity.' '.Str::lower($product->metal) : '' }}">
+                <img src="{{ $product->gallery[0] }}" alt="{{ $product->image_alt ?: $product->name.($product->purity && $product->metal ? ' — '.$product->purity.' '.Str::lower($product->metal) : '') }}">
                 @if ($model3d)
                     {{-- Illustrative 3D model (resources/js/three/product-viewer.js); follows the metal picker. --}}
                     <div class="pd-3d" data-product-viewer data-model="{{ $model3d }}" data-tone="{{ metal_tone($product->metals()[0]['name'] ?? 'gold') }}" data-lenis-prevent

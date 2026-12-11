@@ -13,7 +13,8 @@
                     <h1 class="display" style="font-size:clamp(24px,3vw,32px)">Order {{ $order->order_number }}</h1>
                     <p>Placed {{ $order->created_at->format('F j, Y \a\t H:i') }}</p>
                 </div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                    <a href="{{ route('account.orders.invoice', $order) }}" class="btn-link" target="_blank" rel="noopener" style="font-size:13px;border-bottom:1px solid var(--line)">Invoice</a>
                     <span class="badge b-{{ $order->status }}">{{ $order->status_label }}</span>
                     <span class="badge b-{{ $order->payment_status }}">{{ $order->payment_status_label }}</span>
                 </div>
@@ -21,7 +22,7 @@
 
             @if ($order->status !== 'cancelled')
                 @php
-                    $steps = ['pending' => 'Placed', 'processing' => 'Processing', 'shipped' => 'Shipped', 'delivered' => 'Delivered'];
+                    $steps = ['pending' => 'Placed', 'confirmed' => 'Confirmed', 'processing' => 'Processing', 'shipped' => 'Shipped', 'delivered' => 'Delivered'];
                     $reached = array_search($order->status, array_keys($steps), true);
                 @endphp
                 <div class="timeline">
@@ -125,6 +126,30 @@
                 </div>
 
                 <div>
+                    @if ($order->courier_name || $order->tracking_number || $order->estimated_delivery)
+                        <div class="panel">
+                            <h3>Delivery</h3>
+                            <dl class="pd-meta" style="margin-top:0">
+                                @if ($order->courier_name)<div><dt>Courier</dt><dd>{{ $order->courier_name }}</dd></div>@endif
+                                @if ($order->tracking_number)<div><dt>Tracking number</dt><dd>{{ $order->tracking_number }}</dd></div>@endif
+                                @if ($order->estimated_delivery)<div><dt>Expected</dt><dd>{{ $order->estimated_delivery->format('M j, Y') }}</dd></div>@endif
+                            </dl>
+                            @if ($order->tracking_url)
+                                <a href="{{ $order->tracking_url }}" class="btn btn-ghost" target="_blank" rel="noopener noreferrer" style="margin-top:12px">Track your parcel</a>
+                            @endif
+                        </div>
+                    @endif
+                    <div class="panel">
+                        <h3>Order updates</h3>
+                        <ul class="order-log" style="list-style:none;padding:0;margin:0;font-size:13.5px">
+                            @foreach ($order->history->whereIn('type', ['status', 'payment', 'shipping']) as $entry)
+                                <li style="padding:8px 0;border-bottom:1px solid var(--line)">
+                                    <span style="color:var(--moss);font-size:12px">{{ $entry->created_at->format('M j, Y H:i') }}</span><br>
+                                    {{ $entry->summary }}@if ($entry->type === 'status' && $entry->note && $entry->note !== 'Order placed') <span style="color:var(--moss)">— {{ $entry->note }}</span>@endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                     <div class="panel">
                         <h3>Payment</h3>
                         <dl class="pd-meta" style="margin-top:0">

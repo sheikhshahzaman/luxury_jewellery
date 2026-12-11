@@ -28,7 +28,7 @@
 <div class="adm-table-wrap">
     <table class="adm-table">
         <thead>
-            <tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Flags</th><th style="text-align:right">Actions</th></tr>
+            <tr><th></th><th>Product</th><th>Category</th><th>Price</th><th colspan="2">Stock &amp; visibility</th><th style="text-align:right">Actions</th></tr>
         </thead>
         <tbody>
             @forelse ($products as $product)
@@ -48,11 +48,16 @@
                             <div class="muted" style="font-size:12px">Live rate</div>
                         @endif
                     </td>
-                    <td>
-                        <span class="badge {{ $product->stock === 0 ? 'b-rejected' : ($product->stock <= 5 ? 'b-pending' : 'b-verified') }}">{{ $product->stock }}</span>
-                    </td>
-                    <td class="muted">
-                        {{ $product->is_active ? 'Active' : 'Hidden' }}@if($product->is_featured) · Featured @endif @if($product->tag) · {{ $product->tag }} @endif
+                    <td colspan="2">
+                        <form method="POST" action="{{ route('admin.products.quick', $product) }}" class="quick-edit" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                            @csrf
+                            <input type="number" name="stock" min="0" max="100000" value="{{ $product->stock }}" aria-label="Stock for {{ $product->name }}" style="width:76px;padding:6px 8px">
+                            <label class="switch-row" style="padding:0;font-size:12.5px"><input type="checkbox" name="is_active" value="1" @checked($product->is_active)> Visible</label>
+                            <label class="switch-row" style="padding:0;font-size:12.5px"><input type="checkbox" name="is_featured" value="1" @checked($product->is_featured)> Featured</label>
+                            <button type="submit" class="btn-sm ghost">Save</button>
+                            <span class="badge {{ $product->stock === 0 ? 'b-rejected' : ($product->stock <= 5 ? 'b-pending' : 'b-verified') }}">{{ $product->stock === 0 ? 'Out of stock' : ($product->stock <= 5 ? 'Low stock' : 'In stock') }}</span>
+                            @if($product->tag)<span class="muted" style="font-size:12px">{{ $product->tag }}</span>@endif
+                        </form>
                     </td>
                     <td>
                         <div class="actions">

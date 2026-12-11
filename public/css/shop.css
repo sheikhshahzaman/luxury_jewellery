@@ -624,3 +624,5 @@ table.shop-table{width:100%;border-collapse:collapse;font-size:14px;min-width:56
 /* Mobile menu: collection names are links that look like the other top-level items; the +/- opens the submenu */
 .mobile-menu .mobile-split .ms-row a{padding:11px 0;font-size:14px;letter-spacing:.18em;text-transform:uppercase}
 .mobile-menu .mobile-split .ms-row{border-bottom:0}
+
+.b-confirmed{background:#E1EFE9;color:#2F6B57}

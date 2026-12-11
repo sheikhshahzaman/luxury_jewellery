@@ -18,12 +18,12 @@
             <div class="container hx-center">
                 <img class="hx-mono" src="{{ asset('media/lax-monogram.png') }}" alt="" width="400" height="336" decoding="async">
                 <div class="hx-rule" aria-hidden="true"></div>
-                <div class="hx-eyebrow">F-7 Markaz, Islamabad • Certified Purity</div>
-                <h1 class="hx-title"><span>Jewellery</span> <span>That</span> <span>Makes</span> <span>Every</span> <span><em>Moment</em></span> <span>Last</span></h1>
-                <p class="hx-text">Shop certified gold, gold-plated and 925 sterling silver jewellery, diamonds, and bullion bars at Lax Jewellers—with zero making charges.</p>
+                <div class="hx-eyebrow">{{ \App\Support\HomeCopy::get('hero1_eyebrow') }}</div>
+                <h1 class="hx-title">{!! accent_words(\App\Support\HomeCopy::get('hero1_title')) !!}</h1>
+                <p class="hx-text">{{ \App\Support\HomeCopy::get('hero1_text') }}</p>
                 <div class="hx-ctas">
-                    <a class="btn btn-gold" href="#collections">Explore Collections {!! $arrow !!}</a>
-                    <a class="btn btn-light" href="{{ route('rates.index') }}">Check Live Rates</a>
+                    <a class="btn btn-gold" href="#collections">{{ \App\Support\HomeCopy::get('hero1_button1') }} {!! $arrow !!}</a>
+                    <a class="btn btn-light" href="{{ route('rates.index') }}">{{ \App\Support\HomeCopy::get('hero1_button2') }}</a>
                 </div>
             </div>
         </article>
@@ -32,9 +32,9 @@
         <article class="hx-slide hx-platform" data-hero-slide aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
             <div class="container hx-split">
                 <div class="hx-copy">
-                    <div class="hx-eyebrow">One platform</div>
-                    <h2 class="hx-title">Gold, silver and gold-plated jewellery, <em>one place.</em></h2>
-                    <p class="hx-text">Gold, silver and gold-plated jewellery, gold and silver bars, and diamond pieces, together in one Islamabad store.</p>
+                    <div class="hx-eyebrow">{{ \App\Support\HomeCopy::get('hero2_eyebrow') }}</div>
+                    <h2 class="hx-title">{!! accent_text(\App\Support\HomeCopy::get('hero2_title')) !!}</h2>
+                    <p class="hx-text">{{ \App\Support\HomeCopy::get('hero2_text') }}</p>
                     <ul class="hx-tabs">
                         @foreach (['rings' => 'Rings', 'pendants' => 'Pendants', 'bangles' => 'Bangles'] as $slug => $label)
                             @if ($goldKids->has($slug))<li><a href="{{ $goldKids[$slug]->url }}">{{ $label }}</a></li>@endif
@@ -42,8 +42,8 @@
                         @if ($gpGroup = $categories->firstWhere('slug', 'gold-plated-jewellery'))<li><a href="{{ $gpGroup->url }}">Gold-plated</a></li>@endif
                     </ul>
                     <div class="hx-ctas">
-                        <a class="btn btn-gold btn-big" href="#collections">Shop the collection {!! $arrow !!}</a>
-                        <a class="btn btn-light btn-big" href="{{ route('rates.index') }}">Live rates</a>
+                        <a class="btn btn-gold btn-big" href="#collections">{{ \App\Support\HomeCopy::get('hero2_button1') }} {!! $arrow !!}</a>
+                        <a class="btn btn-light btn-big" href="{{ route('rates.index') }}">{{ \App\Support\HomeCopy::get('hero2_button2') }}</a>
                     </div>
                 </div>
                 <div class="hx-arches" aria-hidden="true">
@@ -61,11 +61,11 @@
             <div class="hx-grid" aria-hidden="true"></div>
             <div class="container hx-split">
                 <div class="hx-copy">
-                    <div class="hx-eyebrow"><span class="hx-live" aria-hidden="true"></span> Live now</div>
-                    <h2 class="hx-title">Live gold &amp; silver rates, <em>to the paisa.</em></h2>
-                    <p class="hx-text">Accurate, international rates on LAX Jewellers, updated continuously, with 100% accuracy.</p>
+                    <div class="hx-eyebrow"><span class="hx-live" aria-hidden="true"></span> {{ \App\Support\HomeCopy::get('hero3_eyebrow') }}</div>
+                    <h2 class="hx-title">{!! accent_text(\App\Support\HomeCopy::get('hero3_title')) !!}</h2>
+                    <p class="hx-text">{{ \App\Support\HomeCopy::get('hero3_text') }}</p>
                     <div class="hx-ctas">
-                        <a class="btn btn-gold" href="{{ route('rates.index') }}">See all rates {!! $arrow !!}</a>
+                        <a class="btn btn-gold" href="{{ route('rates.index') }}">{{ \App\Support\HomeCopy::get('hero3_button1') }} {!! $arrow !!}</a>
                     </div>
                 </div>
                 <div class="hx-board">

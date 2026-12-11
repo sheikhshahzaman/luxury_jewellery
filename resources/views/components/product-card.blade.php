@@ -3,7 +3,7 @@
 <article class="prod-card reveal">
     <div class="prod-media">
         <a href="{{ route('product.show', $product) }}">
-            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
+            <img src="{{ $product->image_url }}" alt="{{ $product->image_alt ?: $product->name }}" loading="lazy">
         </a>
         @if ($product->tag)
             <span class="prod-tag">{{ $product->tag }}</span>

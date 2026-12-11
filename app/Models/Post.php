@@ -19,9 +19,12 @@ class Post extends Model
     protected $fillable = [
         'type', 'title', 'slug', 'excerpt', 'body', 'image', 'category', 'author_name', 'author_role',
         'is_published', 'published_at', 'meta_title', 'meta_description',
+        'canonical_url', 'noindex', 'image_alt', 'is_featured',
     ];
 
     protected $casts = [
+        'noindex' => 'boolean',
+        'is_featured' => 'boolean',
         'is_published' => 'boolean',
         'published_at' => 'datetime',
     ];
