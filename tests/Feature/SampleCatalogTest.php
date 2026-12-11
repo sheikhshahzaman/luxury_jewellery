@@ -17,14 +17,15 @@ class SampleCatalogTest extends TestCase
     {
         parent::setUp();
         Setting::flushCache();
+        Product::where('slug', 'like', 'ary-gold-bar-%')->delete(); // the real ARY bars are tested in AryGoldBarsTest
         $this->seed(SampleCatalogSeeder::class);
     }
 
     public function test_every_category_has_four_or_five_products_with_full_details(): void
     {
         // The sample catalogue covers the original four menu groups; Gold-Plated Jewellery is filled in by the admin.
-        $subCategories = Category::whereNotNull('parent_id')->whereHas('parent', fn ($q) => $q->where('slug', '!=', 'gold-plated-jewellery'))->withCount('products')->get();
-        $this->assertCount(34, $subCategories); // 10 + 10 jewellery types (incl. nose pins, anklets), 7 + 7 bar sizes
+        $subCategories = Category::whereNotNull('parent_id')->whereHas('parent', fn ($q) => $q->where('slug', '!=', 'gold-plated-jewellery'))->whereNotIn('slug', ['50-grams', '1-ounce', 'half-tola', '2-tola', '5-tola'])->withCount('products')->get();
+        $this->assertCount(34, $subCategories); // 10 + 10 jewellery types (incl. nose pins, anklets), 7 + 7 bar sizes (the five ARY-only gold sizes are filled by the real ARY bars)
 
         foreach ($subCategories as $category) {
             $this->assertGreaterThanOrEqual(4, $category->products_count, $category->full_name);
@@ -55,7 +56,7 @@ class SampleCatalogTest extends TestCase
 
     public function test_every_category_page_lists_its_products(): void
     {
-        foreach (Category::whereNotNull('parent_id')->whereHas('parent', fn ($q) => $q->where('slug', '!=', 'gold-plated-jewellery'))->with('parent')->get() as $category) {
+        foreach (Category::whereNotNull('parent_id')->whereHas('parent', fn ($q) => $q->where('slug', '!=', 'gold-plated-jewellery'))->whereNotIn('slug', ['50-grams', '1-ounce', 'half-tola', '2-tola', '5-tola'])->with('parent')->get() as $category) {
             $first = $category->products()->orderBy('id')->firstOrFail();
             $this->get($category->url)->assertOk()->assertSee($first->name);
         }
@@ -68,7 +69,7 @@ class SampleCatalogTest extends TestCase
     public function test_ary_bars_exist_for_every_size_and_are_labelled_as_samples(): void
     {
         foreach (['gold-bars' => 'Gold', 'silver-bars' => 'Silver'] as $group => $metal) {
-            foreach (Category::where('slug', $group)->firstOrFail()->children as $size) {
+            foreach (Category::where('slug', $group)->firstOrFail()->children->whereNotIn('slug', ['50-grams', '1-ounce', 'half-tola', '2-tola', '5-tola']) as $size) {
                 $ary = $size->products()->where('name', "ARY {$metal} Bar {$size->name}")->firstOrFail();
                 $this->assertSame('Sample', $ary->tag);
                 $this->assertMatchesRegularExpression('/(placeholder|not official)/i', $ary->description.$ary->details);

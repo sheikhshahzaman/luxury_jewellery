@@ -377,8 +377,11 @@ class Product extends Model
             return 'https://placehold.co/800x800?text='.urlencode($label);
         }
 
-        return Str::startsWith($path, ['http://', 'https://'])
-            ? $path
-            : asset('storage/'.$path);
+        // Images shipped with the site live under public/media; uploads from the admin are in storage.
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
+        }
+
+        return Str::startsWith($path, 'media/') ? asset($path) : asset('storage/'.$path);
     }
 }

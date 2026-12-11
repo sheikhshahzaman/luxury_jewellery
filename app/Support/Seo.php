@@ -255,6 +255,20 @@ class Seo
                 'body' => [],
                 'faqs' => [],
             ];
+
+            // A bar size without written copy (such as 50 grams or 1 ounce) still gets a proper bar title and description.
+            if (! $category->isGroup() && in_array($group?->slug, ['gold-bars', 'silver-bars'], true)) {
+                $bar = $metal === 'Gold' ? 'gold' : 'silver';
+                $size = $category->name;
+                $copy = [
+                    'h1' => "{$size} ".ucfirst($bar).' Bars',
+                    'title' => "{$size} ".ucfirst($bar).' Bar Price in Pakistan | '.self::brand(),
+                    'description' => "Buy {$size} {$bar} bars at ".self::brand().', '.self::CITY.". See the weight, purity and today’s {$bar} rate on every product page before you order online.",
+                    'intro' => "Browse {$size} {$bar} bars at ".self::brand().' in '.self::CITY.'. Weight, purity and the day’s '.$bar.' rate are shown on every bar.',
+                    'body' => [],
+                    'faqs' => [],
+                ];
+            }
         }
         $copy = SeoCopy::resolve($copy);
 

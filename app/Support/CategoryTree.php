@@ -43,6 +43,22 @@ class CategoryTree
             '1-kg' => '1 KG',
         ];
 
+        // Gold bars also come in the ARY sizes (50 g, 1 oz, half tola, 2 tola, 5 tola) that silver bars do not have.
+        $goldBars = [
+            '1-gram' => '1 Gram',
+            '2-5-grams' => '2.5 Grams',
+            '5-grams' => '5 Grams',
+            '10-grams' => '10 Grams',
+            '50-grams' => '50 Grams',
+            '1-ounce' => '1 Ounce',
+            'half-tola' => 'Half Tola',
+            '1-tola' => '1 Tola',
+            '2-tola' => '2 Tola',
+            '5-tola' => '5 Tola',
+            '10-tola' => '10 Tola',
+            '1-kg' => '1 KG',
+        ];
+
         return [
             'gold-jewellery' => [
                 'name' => 'Gold Jewellery',
@@ -67,7 +83,7 @@ class CategoryTree
                 'name' => 'Gold Bars',
                 'image' => 'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=700&q=80',
                 'description' => 'Gold bars from 1 gram to 1 kg.',
-                'children' => $bars,
+                'children' => $goldBars,
             ],
             'silver-bars' => [
                 'name' => 'Silver Bars',

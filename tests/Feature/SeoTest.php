@@ -192,8 +192,8 @@ class SeoTest extends TestCase
             $faqs += count($page['faq_questions']);
         }
 
-        $this->assertSame(3 + 5 + 44, $withContent); // home, rates, offers, 5 groups, 44 sub-categories
-        $this->assertSame(253, $faqs); // 23 on home, 4 on rates, 4 on offers, 5 on each of the 5 groups' pages and the 44 sub-categories' pages (5 each for gold-plated)
+        $this->assertSame(3 + 5 + 49, $withContent); // home, rates, offers, 5 groups, 49 sub-categories
+        $this->assertSame(278, $faqs); // 23 on home, 4 on rates, 4 on offers, 5 on each of the 5 groups' pages and the 44 sub-categories' pages (5 each for gold-plated)
     }
 
     public function test_copy_is_not_repeated_between_pages(): void
@@ -217,7 +217,7 @@ class SeoTest extends TestCase
             $intros[$copy['intro']] = $path;
         }
 
-        $this->assertCount(49, SeoCopy::categories()); // 5 groups + 44 sub-categories
+        $this->assertCount(54, SeoCopy::categories()); // 5 groups + 49 sub-categories (gold bars have five more sizes)
     }
 
     public function test_copy_makes_no_unsupported_claims_and_stays_current(): void
@@ -396,7 +396,7 @@ class SeoTest extends TestCase
 
     public function test_placeholder_listings_are_noindex_and_out_of_the_sitemap(): void
     {
-        $ary = Product::where('name', 'ARY Gold Bar 1 Tola')->firstOrFail();
+        $ary = Product::where('name', 'ARY Gold Bar 10 Tola')->where('tag', 'Sample')->firstOrFail(); // the 10 tola and 1 kg ARY listings stay placeholders
         $page = $this->get(route('product.show', $ary))->assertOk()->getContent();
 
         $this->assertStringContainsString('<meta name="robots" content="noindex, follow">', $page);

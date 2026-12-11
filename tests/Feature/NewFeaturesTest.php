@@ -120,7 +120,7 @@ class NewFeaturesTest extends TestCase
 
         // Auth: heart is a toggle form.
         $user = User::create(['name' => 'C', 'email' => 'c@t.com', 'password' => 'password']);
-        $this->actingAs($user)->get('/gold-jewellery/rings')->assertOk()->assertSee(route('wishlist.toggle', Product::first()));
+        $this->actingAs($user)->get('/gold-jewellery/rings')->assertOk()->assertSee(route('wishlist.toggle', Product::where('name', 'Aurelia Band')->first()));
     }
 
     // ---------- Admin editability ----------
