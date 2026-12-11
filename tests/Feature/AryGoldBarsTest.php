@@ -126,20 +126,20 @@ class AryGoldBarsTest extends TestCase
         }
         $price = fn (string $slug) => (float) Product::where('slug', $slug)->first()->price;
 
-        $perGram = 400000 / 11.6638;
+        $perGram = 400000 / 11.6638 * 1.00336175; // gold value plus the common ARY premium
         $this->assertEqualsWithDelta($perGram * 1, $price('ary-gold-bar-1-gram'), 2);
         $this->assertEqualsWithDelta($perGram * 50, $price('ary-gold-bar-50-grams'), 2);
-        $this->assertEqualsWithDelta(400000, $price('ary-gold-bar-1-tola'), 2);
-        $this->assertEqualsWithDelta(200000, $price('ary-gold-bar-half-tola'), 2);
-        $this->assertEqualsWithDelta(800000, $price('ary-gold-bar-2-tola'), 2);
-        $this->assertEqualsWithDelta(2000000, $price('ary-gold-bar-5-tola'), 2);
+        $this->assertEqualsWithDelta(400000 * 1.00336175, $price('ary-gold-bar-1-tola'), 2);
+        $this->assertEqualsWithDelta(200000 * 1.00336175, $price('ary-gold-bar-half-tola'), 2);
+        $this->assertEqualsWithDelta(800000 * 1.00336175, $price('ary-gold-bar-2-tola'), 2);
+        $this->assertEqualsWithDelta(2000000 * 1.00336175, $price('ary-gold-bar-5-tola'), 2);
         $this->assertEqualsWithDelta($perGram * 31.1035, $price('ary-gold-bar-1-ounce'), 2); // a troy ounce
 
         // A new rate re-prices them; nothing is stored as a fixed figure.
         MetalRate::where('key', 'gold_1_tola')->update(['buy' => 500000]);
         LiveRates::forget();
         Product::where('slug', 'ary-gold-bar-1-tola')->first()->save();
-        $this->assertEqualsWithDelta(500000, $price('ary-gold-bar-1-tola'), 2);
+        $this->assertEqualsWithDelta(500000 * 1.00336175, $price('ary-gold-bar-1-tola'), 2);
     }
 
     public function test_every_ary_bar_can_be_managed_in_the_admin(): void

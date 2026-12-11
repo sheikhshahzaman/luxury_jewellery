@@ -95,6 +95,16 @@
                 <input id="premium_percent" type="number" step="0.01" min="0" max="1000" name="premium_percent" value="{{ old('premium_percent', (float) $product->premium_percent) }}">
             </div>
             <div class="field">
+                <label for="premium_override">Premium override % (common-premium bars only; empty = use the common premium)</label>
+                <input id="premium_override" type="number" step="0.000001" min="0" max="100" name="premium_override" value="{{ old('premium_override', $product->premium_override) }}">
+                @error('premium_override')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+            <div class="field">
+                <label for="packaging_fee">Packaging charge per piece (bars; empty = store default, 0 = none)</label>
+                <input id="packaging_fee" type="number" step="0.01" min="0" max="1000000" name="packaging_fee" value="{{ old('packaging_fee', $product->packaging_fee) }}">
+                @error('packaging_fee')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+            <div class="field">
                 <label for="price">{{ $method === 'live' ? 'Calculated price (set automatically)' : 'Price' }}</label>
                 <input id="price" type="number" step="0.01" min="0" name="price" value="{{ old('price', $product->price) }}" @if($method === 'live') readonly @endif>
             </div>
@@ -123,6 +133,10 @@
         @elseif ($method === 'live' && $product->exists)
             <div class="muted" style="font-size:13.5px;margin:6px 0 14px">The live price can't be worked out right now: check the metal, purity and weight, and that the rates board has a {{ $product->metal ?: 'metal' }} price.</div>
         @endif
+        <label class="switch-row">
+            <input type="checkbox" name="uses_common_premium" value="1" @checked(old('uses_common_premium', $product->uses_common_premium))>
+            Follow the common ARY gold bar premium ({{ rtrim(rtrim(number_format((float) setting('ary_bar_premium_percent', 0), 6), '0'), '.') }}%, set in Admin → Settings → ARY gold bars) instead of the premium % above
+        </label>
         <label class="switch-row">
             <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))>
             Featured — show in the "Best sellers" section on the home page

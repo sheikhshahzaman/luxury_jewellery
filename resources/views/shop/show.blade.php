@@ -77,6 +77,9 @@
                     <span class="pd-save">Save {{ $product->discount_percent }}%</span>
                 @endif
             </div>
+            @if (($packaging = $product->packagingCharge()) > 0)
+                <p class="pd-packaging" style="margin:-6px 0 14px;font-size:13.5px;color:var(--moss)">+ {{ price_format($packaging) }} packaging charge per piece, added at checkout and shown on its own line.</p>
+            @endif
 
             @if ($product->stock <= 0)
                 <span class="stock-badge out">Out of stock</span>
