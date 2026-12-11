@@ -20,6 +20,7 @@
                 <select id="type" name="type">
                     <option value="percent" @selected(old('type', $coupon->type) === 'percent')>Percentage off</option>
                     <option value="fixed" @selected(old('type', $coupon->type) === 'fixed')>Fixed amount off</option>
+                    <option value="packaging_percent" @selected(old('type', $coupon->type) === 'packaging_percent')>Percentage off the packaging charge (gold/silver bars)</option>
                 </select>
             </div>
             <div class="field">
@@ -27,8 +28,16 @@
                 <input id="value" type="number" step="0.01" min="0.01" name="value" value="{{ old('value', $coupon->value) }}" required>
             </div>
             <div class="field">
-                <label for="min_order">Minimum order (optional)</label>
+                <label for="min_order">Minimum order (optional; counts only the items the coupon applies to)</label>
                 <input id="min_order" type="number" step="0.01" min="0" name="min_order" value="{{ old('min_order', $coupon->min_order) }}">
+            </div>
+            <div class="field">
+                <label for="min_qty">Minimum number of eligible items (optional)</label>
+                <input id="min_qty" type="number" min="1" name="min_qty" value="{{ old('min_qty', $coupon->min_qty) }}" placeholder="e.g. 5 bars">
+            </div>
+            <div class="field">
+                <label for="min_item_tola">Only items weighing at least … tola (optional)</label>
+                <input id="min_item_tola" type="number" step="0.001" min="0.01" name="min_item_tola" value="{{ old('min_item_tola', $coupon->min_item_tola) }}" placeholder="e.g. 5 for 5 Tola gold jewellery">
             </div>
             <div class="field">
                 <label for="max_discount">Maximum discount (optional, for % coupons)</label>

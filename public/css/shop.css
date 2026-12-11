@@ -626,3 +626,23 @@ table.shop-table{width:100%;border-collapse:collapse;font-size:14px;min-width:56
 .mobile-menu .mobile-split .ms-row{border-bottom:0}
 
 .b-confirmed{background:#E1EFE9;color:#2F6B57}
+
+/* Cart: offers the cart qualifies for */
+.cart-offers{border:1px solid var(--champagne,#d8c18a);background:linear-gradient(180deg,#fffaf0,#fbf3e1);border-radius:16px;padding:22px 22px 18px;margin-bottom:26px;box-shadow:0 10px 30px -18px rgba(60,40,10,.35)}
+.cart-offers-title{font-family:var(--serif,Georgia,serif);font-size:20px;margin:0 0 14px;color:var(--forest,#3a2a1a)}
+.cart-offer{background:#fff;border:1px solid rgba(180,140,60,.35);border-left:4px solid var(--champagne,#c9a24a);border-radius:12px;padding:14px 16px;margin-bottom:12px;position:relative}
+.cart-offer.is-locked{opacity:.92;border-left-color:#c9c1ae;background:#fdfaf3}
+.cart-offer.is-best{border-color:#b8872f;box-shadow:0 0 0 2px rgba(184,135,47,.25)}
+.cart-offer-tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;background:#3a2a1a;color:#f1d9a0;border-radius:999px;padding:4px 10px;margin-bottom:8px}
+.cart-offer-tag.soft{background:#efe4c8;color:#5b4416}
+.cart-offer-text{margin:0 0 6px;line-height:1.5}
+.cart-offer-short{margin:0 0 8px;color:#8a5a12;font-size:14px;font-weight:600}
+.cart-offer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cart-offer-actions code{background:#f4ead2;border:1px dashed #b8872f;border-radius:8px;padding:6px 12px;font-weight:700;letter-spacing:.08em}
+.cart-offer-actions form{margin:0}
+.cart-offer-apply{background:#3a2a1a;color:#f1d9a0;border:0;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer}
+.cart-offer-apply:hover{background:#523b22}
+.cart-offer-applied{color:#2f6b3a;font-weight:700}
+.cart-offers-link{display:inline-block;margin-top:4px;font-weight:700;color:#8a5a12;text-decoration:underline}
+.cart-offers-note{margin:10px 0 0;font-size:13px;color:#6b5a3a}
+@media (max-width:640px){.cart-offers{padding:16px 14px}.cart-offer-actions{gap:8px}}

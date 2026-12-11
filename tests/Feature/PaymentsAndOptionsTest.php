@@ -173,7 +173,7 @@ class PaymentsAndOptionsTest extends TestCase
         $this->post('/coupon/apply', ['code' => 'ONCE']);
         $this->post('/checkout', $this->shipping() + $this->proof() + ['payment_method' => 'bank', 'bank_account_id' => $this->bank->id]);
         $order = Order::firstOrFail();
-        $this->assertSame(1, Coupon::first()->used_count);
+        $this->assertSame(1, Coupon::where('code', 'ONCE')->first()->used_count);
         $this->assertSame(8, $this->plain->fresh()->stock);
 
         $this->actingAs($this->admin);
@@ -181,12 +181,12 @@ class PaymentsAndOptionsTest extends TestCase
         $this->post('/admin/orders/'.$order->id.'/status', ['status' => 'cancelled']); // double submit
 
         $this->assertSame(10, $this->plain->fresh()->stock);
-        $this->assertSame(0, Coupon::first()->used_count);
+        $this->assertSame(0, Coupon::where('code', 'ONCE')->first()->used_count);
 
         // Reactivating takes stock and the coupon use again.
         $this->post('/admin/orders/'.$order->id.'/status', ['status' => 'pending'])->assertSessionHas('success');
         $this->assertSame(8, $this->plain->fresh()->stock);
-        $this->assertSame(1, Coupon::first()->used_count);
+        $this->assertSame(1, Coupon::where('code', 'ONCE')->first()->used_count);
     }
 
     public function test_cancelled_order_payment_cannot_be_verified(): void

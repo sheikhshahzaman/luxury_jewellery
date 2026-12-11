@@ -21,6 +21,7 @@
     @else
         <div class="cart-grid">
             <div class="cart-lines">
+                @include('partials.cart-offers')
                 @foreach ($items as $line)
                     @php $product = $line['product']; @endphp
                     <div class="cart-line">

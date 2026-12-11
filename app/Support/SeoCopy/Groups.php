@@ -137,7 +137,7 @@ class Groups
                     ['Are making charges included in jewellery prices?', 'The price on a product page is the price for that piece, with its making charge included where one applies. For gold bars and silver bars, the packaging charge is shown on a separate line, so you can see exactly what you pay for.'],
                     // Online shopping
                     ['Can I order jewellery online from LAX Jewellers?', 'Yes. Add pieces to your cart, then choose a payment option at checkout. You can also visit the store in F-7 Markaz if you would rather see the jewellery in person.'],
-                    ['How can I view offers and coupons?', 'The Offers page lists our current offers and coupons. Shopping discounts apply automatically in your cart once it reaches the required amount, and coupon codes are entered in the cart.'],
+                    ['How can I view offers and coupons?', 'The Offers page lists our current offers and coupons. Every offer works with a coupon code, which you enter in your cart, and your cart lists the offers that match what you have added.'],
                     ['How can I contact LAX Jewellers?', 'Email Shop@laxjewellers.com, call +92 326 1167111, use the contact form on our Contact page, or visit Shop LG-18, Pakland Trade Center, Jinnah Super Market, F-7 Markaz, Islamabad, Pakistan.'],
                     // About the brand
                     ['Is LAX Jewellers a leading Pakistani jewellery brand?', 'LAX Jewellers is a new jewellery brand based in Islamabad, and we do not claim a market ranking. We focus on clear listings, openly shown rates and a store you can visit in F-7 Markaz, so customers can decide for themselves.'],
@@ -253,17 +253,17 @@ class Groups
             ],
             'offers' => [
                 'title' => 'Jewellery Offers & Coupons | LAX Jewellers',
-                'description' => 'See current offers on gold and silver jewellery at LAX Jewellers, Islamabad: shopping discounts, 5 tola gold offers and gold bar packaging savings.',
+                'description' => 'Coupon codes for silver jewellery, 5 tola gold jewellery and gold bar packaging at LAX Jewellers, Islamabad: SILVER5000, SILVER6, SILVER10, GOLD3 and GOLDPACK40.',
                 'body_title' => 'How our offers work',
                 'body' => [
-                    'Our shopping offers apply on their own in your cart, with no code needed: a fixed amount off from one spending level, and a percentage off from a higher level. If your cart qualifies for both, you get the larger one, not both.',
-                    'There are two product offers as well. Gold jewellery of {tola_min} tola or more gets {tola_pct}% off that piece, and buying {pkg_qty} or more gold bars takes {pkg_pct}% off the packaging charge. The bar price itself is never discounted. Coupon codes are separate, and when you have a code and a shopping discount, the larger one applies.',
+                    'Every offer on this page works with a coupon code. Copy the code, then enter it in your cart. Three offers are for silver jewellery only: Rs. 5,000 off orders of Rs. 65,000 or more (SILVER5000), 6% off orders of Rs. 100,000 or more (SILVER6) and 10% off orders of Rs. 1,000,000 or more (SILVER10). The minimum counts silver jewellery only, so gold jewellery, gold bars and silver bars in the same cart do not count towards it.',
+                    'GOLD3 takes 3% off qualifying gold jewellery of 5 tola or more, and GOLDPACK40 takes 40% off the packaging charge when you buy 5 or more gold bars. It never discounts the gold bars themselves. Only one discount applies to an order, so if more than one code qualifies you get the largest.',
                 ],
                 'faqs' => [
-                    ['Do I need a code for the shopping discounts?', 'No. They apply automatically when your cart reaches the amount, and the discount appears in your cart and at checkout.'],
-                    ['Can I combine a coupon with a shopping discount?', 'No. You get whichever is larger. Your cart tells you if a coupon was not used for that reason.'],
-                    ['Does the 5 tola gold jewellery offer apply to silver?', 'No. It applies to gold jewellery of {tola_min} tola or more only, not to silver jewellery or to bars.'],
-                    ['What does the gold bar offer take money off?', 'It reduces the packaging charge when you buy {pkg_qty} or more gold bars. The price of the bars is unchanged.'],
+                    ['Do I need a code for these offers?', 'Yes. Every offer needs its coupon code, entered in your cart. Nothing is taken off automatically. Your cart also lists the offers that match what you have added, with a Copy button and an Apply button.'],
+                    ['Can I combine more than one coupon?', 'No. Only one discount applies to an order. If more than one code qualifies, your cart shows which one saves the most.'],
+                    ['Does the 5 tola gold jewellery offer apply to silver?', 'No. GOLD3 applies to gold jewellery of 5 tola or more only, not to silver jewellery, gold bars or silver bars.'],
+                    ['What does the gold bar offer take money off?', 'GOLDPACK40 reduces the packaging charge when you buy 5 or more gold bars. The price of the bars is unchanged, and bars with no packaging charge have nothing to discount.'],
                 ],
             ],
             'about' => [

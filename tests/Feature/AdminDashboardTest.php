@@ -145,7 +145,7 @@ class AdminDashboardTest extends TestCase
         $this->assertSame('HALF', $order->coupon_code);
         $this->assertEquals(100.0, (float) $order->discount); // 50% of 1000 would be 500
         $this->assertEquals(900.0, (float) $order->subtotal - (float) $order->discount);
-        $this->assertStringContainsString('up to', Coupon::first()->summary);
+        $this->assertStringContainsString('up to', Coupon::where('code', 'HALF')->first()->summary);
     }
 
     public function test_a_coupon_limited_to_products_or_categories_only_discounts_those_lines(): void

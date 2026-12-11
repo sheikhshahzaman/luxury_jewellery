@@ -25,6 +25,14 @@ class OffersAndPackagingTest extends TestCase
     {
         parent::setUp();
         Setting::flushCache();
+
+        // These tests cover the automatic-offer engine (still available in Admin → Settings). The live site now runs every offer as a
+        // coupon code, so the automatic ones ship switched off; switch the original values on here.
+        foreach (['offer_spend_flat_amount' => '5000', 'offer_spend_percent' => '6', 'offer_tola_percent' => '4', 'offer_gold_bars_packaging_percent' => '30'] as $key => $value) {
+            Setting::set($key, $value);
+        }
+        // The five offer coupons come with the migrations; these tests build their own.
+        Coupon::query()->delete();
     }
 
     // ------------------------------------------------------------------
@@ -462,7 +470,7 @@ class OffersAndPackagingTest extends TestCase
             ->assertSee('30% OFF Packaging')->assertSee('When buying 5 Gold Bars')
             ->assertSee('No code needed')
             ->assertSee('Rs. 3,500 per bar')
-            ->assertSee('WELCOME10')->assertSee('10% off'); // existing coupon cards still work
+            ->assertSee('WELCOME10')->assertSee('10% OFF')->assertSee('On any order'); // plain coupon cards still work
     }
 
     // ------------------------------------------------------------------

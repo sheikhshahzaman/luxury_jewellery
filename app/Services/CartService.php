@@ -278,7 +278,7 @@ class CartService
         $coupon = $this->coupon();
         $fingerprint = md5(serialize([
             $items->map(fn ($i) => [$i['key'], $i['qty'], $i['line_total']])->all(),
-            $coupon?->id, $coupon?->value, $coupon?->min_order, $coupon?->max_discount, $coupon?->product_ids, $coupon?->category_ids, Offers::settings(),
+            $coupon?->id, $coupon?->type, $coupon?->value, $coupon?->min_order, $coupon?->min_qty, $coupon?->min_item_tola, $coupon?->max_discount, $coupon?->product_ids, $coupon?->category_ids, Offers::settings(),
         ]));
 
         if ($this->pricingCache !== null && $this->pricingCacheFor === $fingerprint) {
@@ -288,6 +288,72 @@ class CartService
         $this->pricingCacheFor = $fingerprint;
 
         return $this->pricingCache = app(Offers::class)->evaluate($items, $coupon);
+    }
+
+    /**
+     * The public coupon offers that are relevant to what is in the cart right now, for the cart page. An offer is only listed
+     * when at least one item in the cart is covered by it. Each entry says whether the cart qualifies, what is still missing
+     * if not, what it would save, and which qualifying offer saves the most (only one discount is ever applied).
+     *
+     * @return array<int, array{coupon: Coupon, sentence: string, qualifies: bool, applied: bool, benefit: float, shortfall: ?string, best: bool}>
+     */
+    public function couponOffers(): array
+    {
+        $items = $this->items();
+        if ($items->isEmpty()) {
+            return [];
+        }
+
+        $subtotal = $this->subtotal();
+        $applied = session(self::COUPON_KEY);
+        $rows = [];
+
+        foreach (Coupon::publiclyListable()->orderBy('id')->get() as $coupon) {
+            $eligible = $coupon->eligibleLines($items);
+            if ($eligible->isEmpty()) {
+                continue; // nothing in the cart is covered by this offer
+            }
+
+            $error = $coupon->validationError($subtotal, $items, auth()->user());
+            $counted = $coupon->eligibleSubtotal($subtotal, $items);
+            $shortfall = null;
+            if ($coupon->min_order !== null && $counted < (float) $coupon->min_order) {
+                $shortfall = 'Add '.price_format((float) $coupon->min_order - $counted).' more of '.$coupon->scopeLabel().' to unlock this offer.';
+            } elseif ($coupon->min_qty !== null && (int) $eligible->sum('qty') < $coupon->min_qty) {
+                $need = $coupon->min_qty - (int) $eligible->sum('qty');
+                $shortfall = 'Add '.$need.' more eligible '.$coupon->scopeLabel().' to unlock this offer.';
+            }
+            if ($error !== null && $shortfall === null) {
+                continue; // not usable for another reason (expired, used up, per-customer limit): do not advertise it
+            }
+
+            $benefit = 0.0;
+            if ($error === null) {
+                $benefit = $coupon->isPackagingCoupon()
+                    ? (float) app(Offers::class)->packaging($items, $coupon)['coupon_discount']
+                    : $coupon->discountFor($counted);
+            }
+
+            $rows[] = [
+                'coupon' => $coupon,
+                'sentence' => $coupon->promoSentence(),
+                'qualifies' => $error === null && $benefit > 0,
+                'applied' => $applied === $coupon->code && $this->coupon()?->id === $coupon->id,
+                'benefit' => round($benefit, 2),
+                'shortfall' => $shortfall,
+                'best' => false,
+            ];
+        }
+
+        $qualifying = array_keys(array_filter($rows, fn ($r) => $r['qualifies']));
+        if (count($qualifying) > 1) {
+            $top = max(array_map(fn ($i) => $rows[$i]['benefit'], $qualifying));
+            foreach ($qualifying as $i) {
+                $rows[$i]['best'] = $rows[$i]['benefit'] === $top;
+            }
+        }
+
+        return $rows;
     }
 
     /** Coupon discount actually taken off (0 when a larger shopping discount is used instead). */
@@ -370,6 +436,7 @@ class CartService
             'offers' => $pricing['offers'],
             'offer_discount' => $pricing['offer_discount'],
             'shopping_skipped' => $pricing['shopping_skipped'],
+            'coupon_offers' => $this->couponOffers(),
             'packaging' => $pricing['packaging'],
             'packaging_fee' => $pricing['packaging']['fee'],
             'packaging_discount' => $pricing['packaging']['discount'],
