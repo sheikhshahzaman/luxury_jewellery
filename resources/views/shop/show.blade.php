@@ -126,6 +126,7 @@
             @endif
             {{-- Add to cart / stock answers appear right here, under the button. --}}
             @include('partials.notice', ['zone' => 'buy'])
+            @include('shop.partials.whatsapp-help')
             <form id="wishForm" method="POST" action="{{ route('wishlist.toggle', $product) }}">@csrf</form>
 
             @if (! empty($metalRate))

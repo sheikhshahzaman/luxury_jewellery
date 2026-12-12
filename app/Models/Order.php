@@ -34,7 +34,7 @@ class Order extends Model
         'order_number', 'user_id', 'status', 'payment_status', 'payment_method', 'bank_account_id',
         'payment_screenshot', 'payment_reference', 'payer_name', 'payment_note', 'payment_verified_at',
         'subtotal', 'discount', 'coupon_code', 'offer_discount', 'offers', 'packaging_fee', 'packaging_discount',
-        'shipping_fee', 'tax', 'payment_fee', 'total',
+        'shipping_fee', 'tax', 'payment_fee', 'total', 'delivery_method',
         'ship_name', 'ship_phone', 'ship_address', 'ship_city', 'ship_state',
         'ship_postal', 'ship_country', 'order_note', 'tracking_number', 'admin_note',
         'shipped_at', 'delivered_at', 'cancelled_at', 'courier_name', 'tracking_url', 'estimated_delivery',
@@ -120,6 +120,12 @@ class Order extends Model
         return $this->payment_method === 'cod';
     }
 
+    /** The customer collects the order from the shop instead of having it delivered. */
+    public function isPickup(): bool
+    {
+        return $this->delivery_method === 'pickup';
+    }
+
     /** Payment can be verified (or COD marked collected) while the order is live. */
     public function canVerifyPayment(): bool
     {
@@ -174,13 +180,17 @@ class Order extends Model
             'submitted' => 'Awaiting verification',
             'verified' => $this->isCod() ? 'Cash collected' : 'Payment verified',
             'rejected' => 'Payment rejected',
-            'unpaid' => 'Pay on delivery',
+            'unpaid' => $this->isPickup() ? 'Pay at the shop' : 'Pay on delivery',
             default => ucfirst((string) $this->payment_status),
         };
     }
 
     public function getPaymentMethodLabelAttribute(): string
     {
+        if ($this->isPickup() && $this->isCod()) {
+            return 'Pay at the shop (cash)';
+        }
+
         return self::PAYMENT_METHODS[$this->payment_method] ?? ucfirst((string) $this->payment_method);
     }
 }

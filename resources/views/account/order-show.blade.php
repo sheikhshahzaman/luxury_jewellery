@@ -178,13 +178,17 @@
                     </div>
 
                     <div class="panel">
-                        <h3>Shipping</h3>
+                        <h3>{{ $order->isPickup() ? 'Pickup from shop' : 'Shipping' }}</h3>
                         <dl class="pd-meta" style="margin-top:0">
                             <div><dt>Name</dt><dd>{{ $order->ship_name }}</dd></div>
                             <div><dt>Phone</dt><dd>{{ $order->ship_phone }}</dd></div>
-                            <div><dt>Address</dt><dd>{{ $order->ship_address }}</dd></div>
-                            <div><dt>City</dt><dd>{{ collect([$order->ship_city, $order->ship_state, $order->ship_postal])->filter()->implode(', ') }}</dd></div>
-                            <div><dt>Country</dt><dd>{{ $order->ship_country }}</dd></div>
+                            @if ($order->isPickup())
+                                <div><dt>Collect from</dt><dd>{{ $order->ship_address }}</dd></div>
+                            @else
+                                <div><dt>Address</dt><dd>{{ $order->ship_address }}</dd></div>
+                                <div><dt>City</dt><dd>{{ collect([$order->ship_city, $order->ship_state, $order->ship_postal])->filter()->implode(', ') }}</dd></div>
+                                <div><dt>Country</dt><dd>{{ $order->ship_country }}</dd></div>
+                            @endif
                             @if ($order->tracking_number)
                                 <div><dt>Tracking</dt><dd>{{ $order->tracking_number }}</dd></div>
                             @endif

@@ -91,9 +91,11 @@ if (checkoutForm) {
   const applyMethod = () => {
     const method = checkoutForm.querySelector('input[name=payment_method]:checked')?.value;
     const isCod = method === 'cod';
+    const pickup = checkoutForm.classList.contains('is-pickup');
     // COD sends no receipt fields at all.
     proofInputs.forEach(i => { i.disabled = isCod; });
-    if (totalEl) totalEl.textContent = isCod ? totalEl.dataset.totalCod : totalEl.dataset.total;
+    // Pickup has no shipping charge and no cash-on-delivery fee.
+    if (totalEl) totalEl.textContent = pickup ? (totalEl.dataset.totalPickup || totalEl.dataset.total) : (isCod ? totalEl.dataset.totalCod : totalEl.dataset.total);
     // Pick the first account of the chosen method unless one is already picked there.
     const panel = checkoutForm.querySelector('.pay-panel[data-method="' + method + '"]');
     const radios = panel ? panel.querySelectorAll('input[name=bank_account_id]') : [];
@@ -111,7 +113,15 @@ if (checkoutForm) {
   checkoutForm.querySelectorAll('input[name=payment_method]').forEach(r => r.addEventListener('change', () => { applyMethod(); showMethodDetails(); }));
   // Tapping the method that is already selected should take them there too.
   checkoutForm.querySelectorAll('.pay-method').forEach(l => l.addEventListener('click', () => setTimeout(showMethodDetails, 30)));
-  applyMethod();
+  // Delivery or pickup from the shop: pickup hides the address fields (and stops them being sent or checked).
+  const applyDelivery = () => {
+    const pickup = checkoutForm.querySelector('input[name=delivery_method]:checked')?.value === 'pickup';
+    checkoutForm.classList.toggle('is-pickup', pickup);
+    checkoutForm.querySelectorAll('.delivery-only input, .delivery-only textarea').forEach(i => { i.disabled = pickup; });
+    applyMethod();
+  };
+  checkoutForm.querySelectorAll('input[name=delivery_method]').forEach(r => r.addEventListener('change', applyDelivery));
+  applyDelivery();
 
   // ---- Checkout validation: highlight what is missing, say why under the field, jump to the first one ----
   // (The server checks everything again; this only saves the customer a round trip.)

@@ -235,9 +235,13 @@
                 @endif
                 <div><dt>Ship to</dt><dd>{{ $order->ship_name }}</dd></div>
                 <div><dt>Phone</dt><dd>{{ $order->ship_phone }}</dd></div>
-                <div><dt>Address</dt><dd>{{ $order->ship_address }}</dd></div>
-                <div><dt>City</dt><dd>{{ collect([$order->ship_city, $order->ship_state, $order->ship_postal])->filter()->implode(', ') }}</dd></div>
-                <div><dt>Country</dt><dd>{{ $order->ship_country }}</dd></div>
+                @if ($order->isPickup())
+                    <div><dt>Collection</dt><dd><b style="font-weight:500">Pickup from the shop</b> (no delivery)<br>{{ $order->ship_address }}</dd></div>
+                @else
+                    <div><dt>Address</dt><dd>{{ $order->ship_address }}</dd></div>
+                    <div><dt>City</dt><dd>{{ collect([$order->ship_city, $order->ship_state, $order->ship_postal])->filter()->implode(', ') }}</dd></div>
+                    <div><dt>Country</dt><dd>{{ $order->ship_country }}</dd></div>
+                @endif
                 <div><dt>Placed</dt><dd>{{ $order->created_at->format('M j, Y H:i') }}</dd></div>
                 @if ($order->shipped_at)
                     <div><dt>Shipped</dt><dd>{{ $order->shipped_at->format('M j, Y H:i') }}</dd></div>

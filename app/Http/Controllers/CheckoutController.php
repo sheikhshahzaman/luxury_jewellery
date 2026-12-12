@@ -40,6 +40,8 @@ class CheckoutController extends Controller
             'methods' => $this->availableMethods(),
             'codFee' => CartService::codFee(),
             'defaultAddress' => $defaultAddress,
+            'pickup' => $this->pickupInfo(),
+            'totalPickup' => round($summary['total'] - $summary['shipping'], 2),
         ]);
     }
 
@@ -56,7 +58,13 @@ class CheckoutController extends Controller
             return back()->withInput()->with('flash_zone', 'checkout')->with('error', 'Checkout is temporarily unavailable — no payment method is configured.');
         }
 
+        // Pickup: the customer collects from the shop, so no delivery address is asked for and nothing is shipped.
+        $pickupInfo = $this->pickupInfo();
+        $pickup = $pickupInfo !== null && $request->input('delivery_method') === 'pickup';
+        $address = $pickup ? ['nullable', 'string', 'max:500'] : ['required', 'string', 'max:500'];
+
         $data = $request->validate([
+            'delivery_method' => ['nullable', Rule::in($pickupInfo !== null ? ['delivery', 'pickup'] : ['delivery'])],
             'ship_name' => ['required', 'string', 'max:255'],
             'ship_phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
                 // Digits with an optional leading +, spaces, dashes, dots and brackets; at least 7 digits.
@@ -64,11 +72,11 @@ class CheckoutController extends Controller
                     $fail('Please enter a valid phone number, for example 0300 1234567.');
                 }
             }],
-            'ship_address' => ['required', 'string', 'max:500'],
-            'ship_city' => ['required', 'string', 'max:120'],
+            'ship_address' => $address,
+            'ship_city' => $pickup ? ['nullable', 'string', 'max:120'] : ['required', 'string', 'max:120'],
             'ship_state' => ['nullable', 'string', 'max:120'],
             'ship_postal' => ['nullable', 'string', 'max:30'],
-            'ship_country' => ['required', 'string', 'max:120'],
+            'ship_country' => $pickup ? ['nullable', 'string', 'max:120'] : ['required', 'string', 'max:120'],
             'order_note' => ['nullable', 'string', 'max:2000'],
             'payment_method' => ['required', Rule::in(array_keys($methods))],
             'bank_account_id' => ['exclude_if:payment_method,cod', 'required', 'integer'],
@@ -87,6 +95,7 @@ class CheckoutController extends Controller
             'payment_screenshot.max' => 'The receipt picture must be 5 MB or smaller.',
             'payment_method.required' => 'Please choose how you would like to pay.',
             'payment_method.in' => 'That payment method is not available.',
+            'delivery_method.in' => 'Pickup from the shop is not available right now.',
             'payment_screenshot.required' => 'Please upload a screenshot of your payment receipt to finalise the order.',
             'bank_account_id.required' => 'Please select the account you sent the payment to.',
             'payment_reference.required' => 'Please enter the transaction ID from your receipt.',
@@ -103,11 +112,14 @@ class CheckoutController extends Controller
             }
         }
 
-        $paymentFee = $isCod ? CartService::codFee() : 0.0;
+        // Paying cash at the shop is not a delivery, so it carries no cash-on-delivery fee and no shipping charge.
+        $paymentFee = $isCod && ! $pickup ? CartService::codFee() : 0.0;
+        $shipping = $pickup ? 0.0 : $summary['shipping'];
+        $total = round($summary['total'] - $summary['shipping'] + $shipping + $paymentFee, 2);
         $screenshotPath = $isCod ? null : $request->file('payment_screenshot')->store('payments');
 
         try {
-            $order = DB::transaction(function () use ($data, $summary, $account, $isCod, $paymentFee, $screenshotPath) {
+            $order = DB::transaction(function () use ($data, $summary, $account, $isCod, $paymentFee, $screenshotPath, $pickup, $pickupInfo, $shipping, $total) {
                 // Re-check stock inside the transaction (all option lines of a product share its stock).
                 foreach ($summary['items']->groupBy(fn ($line) => $line['product']->id) as $productId => $lines) {
                     $fresh = Product::lockForUpdate()->find($productId);
@@ -142,17 +154,19 @@ class CheckoutController extends Controller
                     'offers' => $summary['offers'] ?: null,
                     'packaging_fee' => $summary['packaging_fee'],
                     'packaging_discount' => $summary['packaging_discount'],
-                    'shipping_fee' => $summary['shipping'],
+                    'delivery_method' => $pickup ? 'pickup' : 'delivery',
+                    'shipping_fee' => $shipping,
                     'tax' => $summary['tax'],
                     'payment_fee' => $paymentFee,
-                    'total' => round($summary['total'] + $paymentFee, 2),
+                    'total' => $total,
                     'ship_name' => $data['ship_name'],
                     'ship_phone' => $data['ship_phone'],
-                    'ship_address' => $data['ship_address'],
-                    'ship_city' => $data['ship_city'],
-                    'ship_state' => $data['ship_state'] ?? null,
-                    'ship_postal' => $data['ship_postal'] ?? null,
-                    'ship_country' => $data['ship_country'],
+                    // A pickup order keeps the shop's address as it was when the order was placed.
+                    'ship_address' => $pickup ? $pickupInfo['address'] : $data['ship_address'],
+                    'ship_city' => $pickup ? '' : $data['ship_city'],
+                    'ship_state' => $pickup ? null : ($data['ship_state'] ?? null),
+                    'ship_postal' => $pickup ? null : ($data['ship_postal'] ?? null),
+                    'ship_country' => $pickup ? '' : $data['ship_country'],
                     'order_note' => $data['order_note'] ?? null,
                 ]);
 
@@ -179,7 +193,7 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', $e->getMessage())->with('flash_zone', 'cartpage');
         }
 
-        if ($request->boolean('save_address')) {
+        if (! $pickup && $request->boolean('save_address')) {
             auth()->user()->addresses()->firstOrCreate([
                 'address' => $data['ship_address'],
                 'city' => $data['ship_city'],
@@ -205,6 +219,27 @@ class CheckoutController extends Controller
         $order->load(['items', 'bankAccount']);
 
         return view('checkout.success', compact('order'));
+    }
+
+    /**
+     * Pickup from the shop, when it is switched on (Admin → Settings → Pickup) and the shop has an address to show.
+     *
+     * @return array{address: string, hours: ?string, map: ?string, note: ?string}|null
+     */
+    protected function pickupInfo(): ?array
+    {
+        $address = trim((string) setting('contact_address'));
+
+        if ((string) setting('pickup_enabled', '1') !== '1' || $address === '') {
+            return null;
+        }
+
+        return [
+            'address' => $address,
+            'hours' => trim((string) setting('opening_hours')) ?: null,
+            'map' => trim((string) setting('map_link_url')) ?: null,
+            'note' => trim((string) setting('pickup_note', 'Please bring your order number when you come to collect it.')) ?: null,
+        ];
     }
 
     /**
