@@ -64,14 +64,26 @@ class SeoController extends Controller
             $entries[] = [$page->url, $page->updated_at, 'monthly', '0.4'];
         }
 
-        foreach (\App\Models\Post::published()->where('noindex', false)->orderBy('id')->get() as $post) {
-            $entries[] = [$post->url, $post->updated_at, 'monthly', $post->type === 'blog' ? '0.7' : '0.5'];
+        // Articles. A Gold Information article with a published Roman Urdu version is listed in both languages, each pointing at the other.
+        foreach (\App\Models\Post::published()->where('noindex', false)->with('translations')->orderBy('id')->get() as $post) {
+            $urdu = $post->localizedTo('ur');
+            $alternates = $urdu ? ['en' => $post->url, 'ur-Latn' => $urdu->url, 'x-default' => $post->url] : [];
+            $entries[] = [$post->url, $post->updated_at, 'monthly', $post->type === 'blog' ? '0.7' : '0.5', $alternates];
+            if ($urdu) {
+                $entries[] = [$urdu->url, $post->translation('ur')->updated_at ?? $post->updated_at, 'monthly', '0.7', $alternates];
+            }
         }
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-        foreach ($entries as [$loc, $updated, $frequency, $priority]) {
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
+        foreach ($entries as $entry) {
+            [$loc, $updated, $frequency, $priority] = $entry;
+            $alternates = $entry[4] ?? [];
+            $links = '';
+            foreach ($alternates as $lang => $href) {
+                $links .= '<xhtml:link rel="alternate" hreflang="'.e($lang).'" href="'.e($href).'"/>';
+            }
             $xml .= '  <url><loc>'.e($loc).'</loc>'.($updated ? '<lastmod>'.$updated->toAtomString().'</lastmod>' : '')
-                ."<changefreq>{$frequency}</changefreq><priority>{$priority}</priority></url>\n";
+                ."<changefreq>{$frequency}</changefreq><priority>{$priority}</priority>{$links}</url>\n";
         }
         $xml .= "</urlset>\n";
 

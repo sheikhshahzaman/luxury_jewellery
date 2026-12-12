@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if ($sw = service_worker_url()) data-sw="{{ $sw }}" @endif>
+<html lang="{{ trim($__env->yieldContent('html_lang')) ?: str_replace('_', '-', app()->getLocale()) }}" @if ($sw = service_worker_url()) data-sw="{{ $sw }}" @endif>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

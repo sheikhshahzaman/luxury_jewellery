@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use App\Support\Seo;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -57,6 +58,12 @@ class PostController extends Controller
         return $this->show(Post::BLOG, $slug);
     }
 
+    /** /ur/blogs/{slug}: the Roman Urdu version. With no published translation it sends the visitor to the English version of the SAME article. */
+    public function blogShowUr(string $slug): View|RedirectResponse
+    {
+        return $this->show(Post::BLOG, $slug, 'ur');
+    }
+
     protected function index(Request $request, string $type): View
     {
         $section = self::section($type);
@@ -83,20 +90,36 @@ class PostController extends Controller
         ]);
     }
 
-    protected function show(string $type, string $slug): View
+    protected function show(string $type, string $slug, string $locale = 'en'): View|RedirectResponse
     {
-        $post = Post::published()->ofType($type)->where('slug', $slug)->firstOrFail();
+        $post = Post::published()->ofType($type)->where('slug', $slug)->with('translations')->firstOrFail();
+        $urdu = $post->localizedTo('ur');
 
-        // Related: same category first, then the newest of the rest.
-        $related = Post::published()->ofType($type)->where('id', '!=', $post->id)
+        if ($locale === 'ur' && ! $urdu) {
+            return redirect()->to($post->url); // same article, in the language that exists
+        }
+        $shown = $locale === 'ur' ? $urdu : $post;
+
+        // Related: same category first, then the newest of the rest. On the Roman Urdu page a related article is shown in Roman Urdu when it has one.
+        $related = Post::published()->ofType($type)->where('id', '!=', $post->id)->with('translations')
             ->orderByRaw('case when category = ? then 0 else 1 end', [$post->category])
-            ->orderByDesc('published_at')->take(3)->get();
+            ->orderByDesc('published_at')->take(3)->get()
+            ->map(fn (Post $p) => $locale === 'ur' ? ($p->localizedTo('ur') ?? $p) : $p);
+
+        $alternates = array_filter([
+            'en' => $post->url,
+            'ur-Latn' => $urdu ? route('blog.show.ur', $post->slug) : null,
+            'x-default' => $post->url,
+        ]);
 
         return view('posts.show', [
             'section' => self::section($type),
-            'post' => $post,
+            'post' => $shown,
             'related' => $related,
-            'seo' => Seo::post($post, self::section($type)),
+            'locale' => $locale,
+            'languages' => $type === Post::BLOG ? ['en' => $post->url, 'ur' => $urdu ? route('blog.show.ur', $post->slug) : null] : null,
+            'alternates' => $type === Post::BLOG ? $alternates : [],
+            'seo' => Seo::post($shown, self::section($type), $locale),
         ]);
     }
 }

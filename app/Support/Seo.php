@@ -198,7 +198,7 @@ class Seo
     }
 
     /** Article page: Article / NewsArticle structured data, breadcrumbs and social tags. */
-    public static function post(\App\Models\Post $post, array $section): array
+    public static function post(\App\Models\Post $post, array $section, string $locale = 'en'): array
     {
         $url = $post->url;
         $description = $post->meta_description ?: Str::limit(trim(preg_replace('/\s+/', ' ', (string) ($post->excerpt ?: strip_tags($post->html)))), self::DESCRIPTION_MAX, '');
@@ -216,7 +216,7 @@ class Seo
             'author' => ['@type' => 'Organization', 'name' => $post->author_name ?: self::brand()],
             'publisher' => ['@type' => 'Organization', 'name' => self::brand(), 'logo' => ['@type' => 'ImageObject', 'url' => asset('media/lax-monogram.png')]],
             'articleSection' => $post->category,
-            'inLanguage' => 'en',
+            'inLanguage' => $locale === 'ur' ? 'ur-Latn' : 'en',
         ]);
 
         return [
@@ -227,7 +227,7 @@ class Seo
             'published' => $post->published_at?->toIso8601String(),
             'modified' => ($post->updated_at ?? $post->published_at)?->toIso8601String(),
             'schema' => [
-                self::breadcrumbList([['Home', url('/')], [$section['label'], route($section['index'])], [$post->title, $url]]),
+                self::breadcrumbList([['Home', url('/')], [$locale === 'ur' ? 'Gold ki Maloomat' : $section['label'], route($section['index'])], [$post->title, $url]]),
                 $article,
             ],
         ];

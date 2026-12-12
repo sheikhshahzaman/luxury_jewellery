@@ -19,7 +19,7 @@
 <div class="adm-table-wrap">
     <table class="adm-table">
         <thead>
-            <tr><th style="min-width:260px">Title</th><th>Section</th><th>Category</th><th>Published</th><th>Status</th><th style="text-align:right">Actions</th></tr>
+            <tr><th style="min-width:260px">Title</th><th>Section</th><th>Category</th><th>Published</th><th>Status</th><th>Roman Urdu</th><th style="text-align:right">Actions</th></tr>
         </thead>
         <tbody>
             @forelse ($posts as $post)
@@ -30,6 +30,18 @@
                     <td class="muted">{{ $post->category ?: '—' }}</td>
                     <td class="muted">{{ $post->published_at?->format('j M Y, H:i') ?? '—' }}</td>
                     <td><span class="badge {{ $live ? 'b-verified' : 'b-cancelled' }}">{{ $live ? 'Live' : ($post->is_published ? 'Scheduled' : 'Draft') }}</span></td>
+                    <td>
+                        @if ($post->type === 'blog')
+                            @php $ur = $post->translations->firstWhere('locale', 'ur'); @endphp
+                            @if ($ur)
+                                <span class="badge {{ $ur->is_published ? 'b-verified' : 'b-cancelled' }}">{{ $ur->is_published ? 'Live' : 'Hidden' }}</span>
+                            @else
+                                <span class="muted">None</span>
+                            @endif
+                        @else
+                            <span class="muted">—</span>
+                        @endif
+                    </td>
                     <td>
                         <div class="actions">
                             @if ($live)<a href="{{ $post->url }}" target="_blank" class="btn-sm ghost">View</a>@endif
@@ -42,7 +54,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6"><div class="adm-empty"><span class="gem">✦</span>No articles yet.</div></td></tr>
+                <tr><td colspan="7"><div class="adm-empty"><span class="gem">✦</span>No articles yet.</div></td></tr>
             @endforelse
         </tbody>
     </table>

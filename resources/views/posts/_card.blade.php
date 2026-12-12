@@ -14,6 +14,6 @@
         </div>
         <h3><a href="{{ $post->url }}">{{ $post->title }}</a></h3>
         @if ($post->excerpt)<p>{{ $post->excerpt }}</p>@endif
-        <a class="pc-more" href="{{ $post->url }}" aria-label="Read {{ $post->title }}">Read {{ $section['type'] === 'news' ? 'story' : 'guide' }} <span aria-hidden="true">→</span></a>
+        <a class="pc-more" href="{{ $post->url }}" aria-label="{{ ($locale ?? 'en') === 'ur' ? $post->title.' parhein' : 'Read '.$post->title }}">{{ ($locale ?? 'en') === 'ur' ? 'Guide parhein' : 'Read '.($section['type'] === 'news' ? 'story' : 'guide') }} <span aria-hidden="true">→</span></a>
     </div>
 </article>
