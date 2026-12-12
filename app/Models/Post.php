@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -15,6 +16,12 @@ class Post extends Model
     public const NEWS = 'news';
 
     public const BLOG = 'blog';
+
+    protected static function booted(): void
+    {
+        // A translation never outlives its article.
+        static::deleting(fn (self $post) => $post->translations()->delete());
+    }
 
     protected $fillable = [
         'type', 'title', 'slug', 'excerpt', 'body', 'image', 'category', 'author_name', 'author_role',
@@ -29,6 +36,47 @@ class Post extends Model
         'published_at' => 'datetime',
     ];
 
+    /** Set on a localized copy (see localizedTo): the URL and the English category the copy belongs to. */
+    public ?string $localeUrl = null;
+
+    public ?string $englishCategory = null;
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(PostTranslation::class);
+    }
+
+    /** The Roman Urdu row, whether or not it is published. */
+    public function translation(string $locale = PostTranslation::UR): ?PostTranslation
+    {
+        return $this->translations->firstWhere('locale', $locale);
+    }
+
+    /**
+     * A copy of this blog article with its text in another language, or null when there is no published translation. The copy is for
+     * showing only (it is never saved): title, text, SEO fields and URL come from the translation, the rest from the article.
+     */
+    public function localizedTo(string $locale): ?static
+    {
+        if ($this->type !== self::BLOG) {
+            return null;
+        }
+        $t = $this->translation($locale);
+        if (! $t || ! $t->is_published) {
+            return null;
+        }
+
+        $copy = clone $this;
+        $copy->setRawAttributes(array_merge($this->getAttributes(), array_filter([
+            'title' => $t->title, 'excerpt' => $t->excerpt, 'body' => $t->body, 'category' => $t->category,
+            'meta_title' => $t->meta_title, 'meta_description' => $t->meta_description, 'image_alt' => $t->image_alt,
+        ], fn ($v) => $v !== null && $v !== '')));
+        $copy->englishCategory = $this->category;
+        $copy->localeUrl = route('blog.show.ur', $this->slug);
+
+        return $copy;
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true)->where('published_at', '<=', now());
@@ -42,12 +90,18 @@ class Post extends Model
 
     public function getUrlAttribute(): string
     {
+        if ($this->localeUrl) {
+            return $this->localeUrl;
+        }
+
         return route($this->type === self::NEWS ? 'news.show' : 'blog.show', $this->slug);
     }
 
     public function getCategorySlugAttribute(): ?string
     {
-        return $this->category ? Str::slug($this->category) : null;
+        $category = $this->englishCategory ?? $this->category; // the filter always uses the English category
+
+        return $category ? Str::slug($category) : null;
     }
 
     /** Featured image: an uploaded file, a full URL, or null (cards then show the brand mark). */

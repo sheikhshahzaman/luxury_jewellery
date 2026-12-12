@@ -44,6 +44,8 @@ Route::get('/news', [PostController::class, 'newsIndex'])->name('news.index');
 Route::get('/news/{slug}', [PostController::class, 'newsShow'])->name('news.show');
 Route::get('/blogs', [PostController::class, 'blogIndex'])->name('blog.index');
 Route::get('/blogs/{slug}', [PostController::class, 'blogShow'])->name('blog.show');
+// The only Roman Urdu route on the site: the Roman Urdu version of a Gold Information article. Nothing else lives under /ur.
+Route::get('/ur/blogs/{slug}', [PostController::class, 'blogShowUr'])->where('slug', '[a-z0-9\-]+')->name('blog.show.ur');
 Route::get('/gold-rate', [RatePagesController::class, 'gold'])->name('rate.gold');
 Route::get('/silver-rate', [RatePagesController::class, 'silver'])->name('rate.silver');
 Route::get('/diamond-rate', [RatePagesController::class, 'diamond'])->name('rate.diamond');
