@@ -13,14 +13,54 @@
 <div class="container checkout-wrap">
     @include('partials.notice', ['zone' => 'checkout'])
 
-    <form method="POST" action="{{ route('checkout.place') }}" enctype="multipart/form-data" id="checkoutForm" novalidate>
+    @php $selectedDelivery = ($pickup ?? null) && old('delivery_method') === 'pickup' ? 'pickup' : 'delivery'; @endphp
+    <form method="POST" action="{{ route('checkout.place') }}" enctype="multipart/form-data" id="checkoutForm" novalidate @if ($selectedDelivery === 'pickup') class="is-pickup" @endif>
         @csrf
         <div class="checkout-grid">
             <div>
                 {{-- 1 · Shipping --}}
                 <section class="co-section">
-                    <h2><span class="co-num">1</span> Shipping details</h2>
-                    <p class="co-sub">Where should we deliver your pieces?</p>
+                    <h2><span class="co-num">1</span> {{ $pickup ? 'Delivery or pickup' : 'Shipping details' }}</h2>
+                    <p class="co-sub">
+                        @if ($pickup)
+                            <span class="delivery-only">Choose delivery to your address, or collect your order from our shop.</span>
+                            <span class="pickup-only">Tell us who is collecting the order, so we can reach you.</span>
+                        @else
+                            Where should we deliver your pieces?
+                        @endif
+                    </p>
+
+                    @if ($pickup)
+                        <div class="delivery-choice @error('delivery_method') has-error @enderror" role="radiogroup" aria-label="Delivery method" id="deliveryMethods">
+                            <label class="delivery-method">
+                                <input type="radio" name="delivery_method" value="delivery" @checked($selectedDelivery === 'delivery')>
+                                <span class="pm-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span>
+                                <span class="pm-text"><b>Delivery</b><small>We deliver to your address</small></span>
+                                <span class="bc-radio"></span>
+                            </label>
+                            <label class="delivery-method">
+                                <input type="radio" name="delivery_method" value="pickup" @checked($selectedDelivery === 'pickup')>
+                                <span class="pm-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5h16M9.5 20v-5h5v5"/></svg></span>
+                                <span class="pm-text"><b>Pickup from shop</b><small>Collect it yourself, no shipping charge</small></span>
+                                <span class="bc-radio"></span>
+                            </label>
+                        </div>
+                        @error('delivery_method')<span class="field-error">{{ $message }}</span>@enderror
+
+                        <div class="pickup-card pickup-only" id="pickupCard">
+                            <h3>Collect from our shop</h3>
+                            <address>{{ $pickup['address'] }}</address>
+                            @if ($pickup['hours'])
+                                <p><span>Opening hours</span> {{ $pickup['hours'] }}</p>
+                            @endif
+                            @if ($pickup['map'])
+                                <a href="{{ $pickup['map'] }}" target="_blank" rel="noopener" class="pickup-map">Open in Google Maps &rarr;</a>
+                            @endif
+                            @if ($pickup['note'])
+                                <p class="pickup-note">{{ $pickup['note'] }}</p>
+                            @endif
+                        </div>
+                    @endif
                     <div class="form-grid">
                         <div class="field @error('ship_name') has-error @enderror">
                             <label for="ship_name">Full name</label>
@@ -32,25 +72,25 @@
                             <input id="ship_phone" type="text" name="ship_phone" value="{{ old('ship_phone', $defaultAddress?->phone ?? auth()->user()->phone) }}" required>
                             @error('ship_phone')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
-                        <div class="field full @error('ship_address') has-error @enderror">
+                        <div class="field full delivery-only @error('ship_address') has-error @enderror">
                             <label for="ship_address">Street address</label>
                             <input id="ship_address" type="text" name="ship_address" value="{{ old('ship_address', $defaultAddress?->address) }}" required>
                             @error('ship_address')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
-                        <div class="field @error('ship_city') has-error @enderror">
+                        <div class="field delivery-only @error('ship_city') has-error @enderror">
                             <label for="ship_city">City</label>
                             <input id="ship_city" type="text" name="ship_city" value="{{ old('ship_city', $defaultAddress?->city) }}" required>
                             @error('ship_city')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
-                        <div class="field">
+                        <div class="field delivery-only">
                             <label for="ship_state">State / region</label>
                             <input id="ship_state" type="text" name="ship_state" value="{{ old('ship_state', $defaultAddress?->state) }}">
                         </div>
-                        <div class="field">
+                        <div class="field delivery-only">
                             <label for="ship_postal">Postal code</label>
                             <input id="ship_postal" type="text" name="ship_postal" value="{{ old('ship_postal', $defaultAddress?->postal_code) }}">
                         </div>
-                        <div class="field @error('ship_country') has-error @enderror">
+                        <div class="field delivery-only @error('ship_country') has-error @enderror">
                             <label for="ship_country">Country</label>
                             <input id="ship_country" type="text" name="ship_country" value="{{ old('ship_country', $defaultAddress?->country) }}" required>
                             @error('ship_country')<span class="field-error">{{ $message }}</span>@enderror
@@ -60,7 +100,7 @@
                             <textarea id="order_note" name="order_note" style="min-height:70px" placeholder="Gift wrap, delivery instructions…">{{ old('order_note') }}</textarea>
                         </div>
                     </div>
-                    <label class="checkbox-row">
+                    <label class="checkbox-row delivery-only">
                         <input type="checkbox" name="save_address" value="1" @checked(old('save_address'))>
                         Save this address for next time
                     </label>
@@ -94,7 +134,11 @@
                                             @default<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
                                         @endswitch
                                     </span>
-                                    <span class="pm-text"><b>{{ $label }}</b><small>{{ $methodHints[$method] ?? '' }}</small></span>
+                                    @if ($method === 'cod' && $pickup)
+                                        <span class="pm-text"><b><span class="delivery-only">{{ $label }}</span><span class="pickup-only">Pay at the shop</span></b><small><span class="delivery-only">{{ $methodHints[$method] }}</span><span class="pickup-only">Pay in cash when you collect it</span></small></span>
+                                    @else
+                                        <span class="pm-text"><b>{{ $label }}</b><small>{{ $methodHints[$method] ?? '' }}</small></span>
+                                    @endif
                                     <span class="bc-radio"></span>
                                 </label>
                             @endforeach
@@ -104,7 +148,7 @@
                         @foreach ($accountsByMethod as $method => $accounts)
                             @continue(! isset($methods[$method]))
                             <div class="pay-panel" data-method="{{ $method }}">
-                                <p class="pp-title">Send {{ price_format($total) }} to {{ $accounts->count() > 1 ? 'one of these accounts' : 'this account' }}</p>
+                                <p class="pp-title">Send <span class="delivery-only">{{ price_format($total) }}</span><span class="pickup-only">{{ price_format($totalPickup) }}</span> to {{ $accounts->count() > 1 ? 'one of these accounts' : 'this account' }}</p>
                                 <div class="bank-list">
                                     @foreach ($accounts as $account)
                                         @php $isSelected = (string) old('bank_account_id', $accounts->first()->id) === (string) $account->id; @endphp
@@ -139,11 +183,12 @@
 
                         @isset($methods['cod'])
                             <div class="pay-panel" data-method="cod">
-                                <div class="pay-note">
+                                <div class="pay-note delivery-only">
                                     ✦ Pay <b>{{ price_format($total + $codFee) }}</b> in cash to the courier when your order arrives.
                                     @if ($codFee > 0) This includes a {{ price_format($codFee) }} cash-handling fee. @endif
                                     No receipt is needed — we will call to confirm before dispatch.
                                 </div>
+                                @if ($pickup)<div class="pay-note pickup-only">Pay <b>{{ price_format($totalPickup) }}</b> in cash at the shop when you collect your order. No receipt is needed, we will call to confirm when it is ready.</div>@endif
                             </div>
                         @endisset
                     @endif
@@ -199,14 +244,15 @@
                 <div class="sum-row"><span>Subtotal</span><b>{{ price_format($subtotal) }}</b></div>
                 @include('partials.coupon-box', ['formId' => 'coCoupon'])
                 @include('partials.price-adjustments')
-                <div class="sum-row"><span>Shipping</span>@if ($shipping == 0)<span class="free">Free</span>@else<b>{{ price_format($shipping) }}</b>@endif</div>
+                <div class="sum-row delivery-only"><span>Shipping</span>@if ($shipping == 0)<span class="free">Free</span>@else<b>{{ price_format($shipping) }}</b>@endif</div>
+                @if ($pickup)<div class="sum-row pickup-only"><span>Pickup from shop</span><span class="free">Free</span></div>@endif
                 @if ($tax > 0)
                     <div class="sum-row"><span>Tax</span><b>{{ price_format($tax) }}</b></div>
                 @endif
                 @if ($codFee > 0 && isset($methods['cod']))
                     <div class="sum-row cod-only"><span>Cash on delivery fee</span><b>{{ price_format($codFee) }}</b></div>
                 @endif
-                <div class="sum-row total"><span>Total</span><span id="coTotal" data-total="{{ price_format($total) }}" data-total-cod="{{ price_format($total + $codFee) }}">{{ price_format($selectedMethod === 'cod' ? $total + $codFee : $total) }}</span></div>
+                <div class="sum-row total"><span>Total</span><span id="coTotal" data-total="{{ price_format($total) }}" data-total-cod="{{ price_format($total + $codFee) }}" data-total-pickup="{{ price_format($totalPickup) }}">{{ price_format($selectedDelivery === 'pickup' ? $totalPickup : ($selectedMethod === 'cod' ? $total + $codFee : $total)) }}</span></div>
 
                 <div class="co-form-notice" id="coFormNotice" role="alert" @if (! $errors->any()) hidden @endif>Please complete the highlighted fields to place your order.</div>
 

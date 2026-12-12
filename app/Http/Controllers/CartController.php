@@ -40,6 +40,12 @@ class CartController extends Controller
         $request->validate(['qty' => ['nullable', 'integer', 'min:1', 'max:99']]);
         $options = $product->resolveOptions($request->only(['metal', 'size', 'engraving']));
 
+        // "Buy now" is the same add-to-cart with a flag: the piece goes into the cart (other lines are kept) and the
+        // customer lands on checkout instead of going back to the page.
+        if ($request->boolean('buy_now')) {
+            return $this->buyNow($request, $product, $options, $zone);
+        }
+
         $added = $this->cart->add($product, (int) $request->input('qty', 1), $options);
 
         if ($added === 0) {
@@ -49,6 +55,29 @@ class CartController extends Controller
         return back()->with('success', $product->name.' added to your cart.')->with('flash_zone', $zone)->with('flash_link', route('cart.index'));
     }
 
+    /**
+     * Add the piece and go straight to checkout. A repeat of the very same request within a few seconds (a double click)
+     * is not added a second time; it just continues to checkout.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    protected function buyNow(Request $request, Product $product, array $options, string $zone): RedirectResponse
+    {
+        $qty = (int) $request->input('qty', 1);
+        $signature = sha1($product->id.'|'.$qty.'|'.json_encode($options));
+        $last = (array) session('buy_now_last', []);
+
+        if (($last['signature'] ?? null) === $signature && now()->timestamp - (int) ($last['at'] ?? 0) < 8 && $this->cart->items()->isNotEmpty()) {
+            return redirect()->route('checkout.show');
+        }
+
+        // Nothing more could be added because the cart already holds every piece in stock: it is already in the cart, so go and pay for it.
+        $this->cart->add($product, $qty, $options);
+
+        session(['buy_now_last' => ['signature' => $signature, 'at' => now()->timestamp]]);
+
+        return redirect()->route('checkout.show');
+    }
     public function update(Request $request, string $line): RedirectResponse
     {
         $wanted = (int) $request->input('qty', 1);

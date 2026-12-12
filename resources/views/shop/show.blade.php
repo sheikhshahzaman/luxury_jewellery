@@ -108,6 +108,9 @@
                     <button type="submit" class="btn btn-solid">Add to cart
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
                     </button>
+                    <button type="submit" name="buy_now" value="1" class="btn btn-buynow">Buy now
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                    </button>
                     <button type="submit" form="wishForm" class="wish-btn @if(auth()->check() && auth()->user()->hasInWishlist($product)) on @endif" aria-label="Toggle wishlist">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.5-9-9c-1.2-2.8.6-6 3.7-6C8.8 5 10.5 6.4 12 8c1.5-1.6 3.2-3 5.3-3 3.1 0 4.9 3.2 3.7 6-2 4.5-9 9-9 9Z"/></svg>
                     </button>
@@ -123,6 +126,7 @@
             @endif
             {{-- Add to cart / stock answers appear right here, under the button. --}}
             @include('partials.notice', ['zone' => 'buy'])
+            @include('shop.partials.whatsapp-help')
             <form id="wishForm" method="POST" action="{{ route('wishlist.toggle', $product) }}">@csrf</form>
 
             @if (! empty($metalRate))

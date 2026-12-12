@@ -51,11 +51,15 @@
 
         <div class="meta">
             <div>
-                <h3>Bill / ship to</h3>
+                <h3>{{ $order->isPickup() ? 'Customer / pickup from shop' : 'Bill / ship to' }}</h3>
                 {{ $order->ship_name }}<br>
-                {{ $order->ship_address }}<br>
-                {{ collect([$order->ship_city, $order->ship_state, $order->ship_postal])->filter()->implode(', ') }}<br>
-                {{ $order->ship_country }}<br>
+                @if ($order->isPickup())
+                    Collect from: {{ $order->ship_address }}<br>
+                @else
+                    {{ $order->ship_address }}<br>
+                    {{ collect([$order->ship_city, $order->ship_state, $order->ship_postal])->filter()->implode(', ') }}<br>
+                    {{ $order->ship_country }}<br>
+                @endif
                 {{ $order->ship_phone }}
                 @if ($order->user)<br>{{ $order->user->email }}@endif
             </div>

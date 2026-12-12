@@ -53,6 +53,10 @@ class SettingController extends Controller
         'Search engines' => [
             'hide_from_search' => ['label' => 'Hide the store from Google and other search engines (noindex, nofollow) — untick when you launch', 'type' => 'toggle', 'default' => '1'],
         ],
+        'Pickup from the shop' => [
+            'pickup_enabled' => ['label' => 'Let customers choose pickup from the shop at checkout (the shop address is Contact & map → Address)', 'type' => 'toggle', 'default' => '1'],
+            'pickup_note' => ['label' => 'Pickup note shown to the customer (optional, e.g. what to bring)', 'type' => 'text', 'default' => 'Please bring your order number when you come to collect it.'],
+        ],
         'Payments' => [
             'cod_enabled' => ['label' => 'Offer cash on delivery at checkout', 'type' => 'toggle', 'default' => '1'],
             'cod_fee' => ['label' => 'Cash on delivery fee (0 for none)', 'type' => 'number'],
