@@ -201,6 +201,11 @@ footer li a{font-size:14px;transition:color .25s}
 footer li a:hover{color:var(--ivory)}
 .footer-bottom{border-top:1px solid var(--line-dark);padding:26px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;letter-spacing:.1em;flex-wrap:wrap}
 
+/* Footer social accounts: round icon buttons (accounts come from Admin → Settings → Social media) */
+.footer-social{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;margin-bottom:0}
+footer li.footer-social a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line-dark);border-radius:50%;color:var(--champagne);transition:background .25s,color .25s,border-color .25s,transform .25s}
+footer li.footer-social a:hover,footer li.footer-social a:focus-visible{background:var(--champagne);border-color:var(--champagne);color:var(--forest);transform:translateY(-2px)}
+footer li.footer-social .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Responsive */
 @media (max-width:1024px){
   .hero-grid,.edit-grid{grid-template-columns:1fr;gap:56px}
