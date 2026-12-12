@@ -693,3 +693,13 @@ document.querySelectorAll('[data-mobile-split]').forEach(box => {
   toggle.addEventListener('click', () => set(sub.hidden));
   if (box.hasAttribute('data-open')) set(true);
 });
+
+// Buy now: a double click must not add the piece twice. The second submit within 4 seconds is ignored.
+document.addEventListener('submit', e => {
+  const form = e.target;
+  const isBuyNow = form.hasAttribute('data-buy-now') || (e.submitter && e.submitter.name === 'buy_now');
+  if (!isBuyNow) return;
+  if (form.dataset.buySent) { e.preventDefault(); return; }
+  form.dataset.buySent = '1';
+  setTimeout(() => { delete form.dataset.buySent; }, 4000);
+});

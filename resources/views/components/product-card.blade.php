@@ -30,10 +30,17 @@
         @if ($product->in_stock && $product->requiresChoice())
             <a href="{{ route('product.show', $product) }}" class="quick-add">Choose options</a>
         @elseif ($product->in_stock)
-            <form method="POST" action="{{ route('cart.add', $product) }}">
-                @csrf
-                <button type="submit" class="quick-add">Add to cart</button>
-            </form>
+            <div class="quick-actions">
+                <form method="POST" action="{{ route('cart.add', $product) }}">
+                    @csrf
+                    <button type="submit" class="quick-add">Add to cart</button>
+                </form>
+                <form method="POST" action="{{ route('cart.add', $product) }}" data-buy-now>
+                    @csrf
+                    <input type="hidden" name="buy_now" value="1">
+                    <button type="submit" class="quick-add quick-buy">Buy now</button>
+                </form>
+            </div>
         @else
             <button type="button" class="quick-add" disabled style="opacity:.75">Out of stock</button>
         @endif

@@ -488,6 +488,20 @@ table.shop-table{width:100%;border-collapse:collapse;font-size:14px;min-width:56
 @keyframes engraveShine{to{background-position:-200% 0}}
 .quick-add{display:block;text-align:center}
 
+/* Buy now: next to Add to cart on product pages and on product cards */
+.btn-buynow{background:var(--champagne);border-color:var(--champagne);color:var(--forest)}
+.btn-buynow:hover{background:var(--forest);border-color:var(--forest);color:var(--ivory)}
+.pd-buy .pd-form{gap:12px}
+.pd-buy .pd-form .qty-box{order:1;flex:1 1 calc(100% - 65px);justify-content:space-between}
+.pd-buy .pd-form .wish-btn{order:2}
+.pd-buy .pd-form .btn{order:3;flex:1 1 calc(50% - 6px);justify-content:center;gap:8px;padding:16px 14px;letter-spacing:.16em;white-space:nowrap}
+.quick-actions{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;display:flex;gap:8px;opacity:0;transform:translateY(10px);transition:all .35s ease}
+.prod-card:hover .quick-actions,.quick-actions:focus-within{opacity:1;transform:none}
+.quick-actions form{flex:1 1 0;min-width:0}
+.quick-actions .quick-add{position:static;opacity:1;transform:none;width:100%;padding:13px 6px;font-size:11px;letter-spacing:.14em;white-space:nowrap}
+.quick-actions .quick-buy{background:var(--champagne);color:var(--forest)}
+.quick-actions .quick-buy:hover{background:var(--ivory);color:var(--forest)}
+@media (max-width:480px){.pd-buy .pd-form .btn{letter-spacing:.12em;font-size:12px;padding:15px 10px}}
 /* ---------- Responsive safety: grid columns may shrink below their content ----------
    Grid items default to min-width:auto, so a wide table or long word inside one
    column pushes the whole page wider than a phone. Wide content scrolls inside
