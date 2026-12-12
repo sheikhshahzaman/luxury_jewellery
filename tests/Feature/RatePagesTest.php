@@ -199,9 +199,19 @@ class RatePagesTest extends TestCase
         preg_match('/id="mobileRates"[^>]*>(.*?)<\/div>/s', $home, $mobile);
         $this->assertSame([route('rate.gold'), route('rate.silver'), route('rate.diamond')], $this->hrefs($mobile[1]));
 
-        // Footer: the main rates link now reads "Live Rate" and still points at the Live Rates page.
-        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(route('rates.index'), '/').'">Live Rate<\/a>/', $home);
-        $this->assertDoesNotMatchRegularExpression('/>Gold &amp; silver rates<\/a>/', substr($home, strpos($home, '<footer')));
+        // Footer: the rate and offers links live in the navbar only, and "Our story" lives in the footer only.
+        $footer = substr($home, strpos($home, '<footer'));
+        $header = substr($home, 0, strpos($home, '<main'));   // announcement bar, navbar and mobile menu
+        foreach ([route('rates.index'), route('rate.gold'), route('rate.silver'), route('rate.diamond'), route('page.offers')] as $url) {
+            $this->assertStringNotContainsString('href="'.$url.'"', $footer, "footer must not link to $url");
+            $this->assertStringContainsString('href="'.$url.'"', $header, "navbar still links to $url");
+        }
+        foreach (['Live Rate<', 'Gold rate today', 'Silver rate today', 'Diamond rate guide', 'Offers &amp; coupons'] as $text) {
+            $this->assertStringNotContainsString($text, $footer);
+        }
+        $this->assertStringContainsString('href="'.route('page.about').'">Our story</a>', $footer);
+        $this->assertStringNotContainsString('href="'.route('page.about').'"', $header, 'Our story is not in the navbar or the mobile menu');
+        $this->assertStringContainsString('href="'.route('page.contact').'"', $footer);
 
         // Live Rates page: one button under each board.
         $rates = $this->get('/rates')->assertOk()->getContent();
