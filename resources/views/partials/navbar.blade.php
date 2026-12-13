@@ -39,7 +39,6 @@
                     </div>
                 </li>
                 <li><a href="{{ route('page.offers') }}" @class(['active' => request()->routeIs('page.offers')])>Offers</a></li>
-                <li><a href="{{ route('page.about') }}" @class(['active' => request()->routeIs('page.about')])>Our Story</a></li>
                 <li><a href="{{ route('page.contact') }}" @class(['active' => request()->routeIs('page.contact')])>Contact</a></li>
             </ul>
 
@@ -109,7 +108,6 @@
         <a href="{{ route('page.offers') }}">Offers</a>
         <a href="{{ route('blog.index') }}">Gold Information</a>
         <a href="{{ route('news.index') }}">News</a>
-        <a href="{{ route('page.about') }}">Our Story</a>
         <a href="{{ route('page.contact') }}">Contact</a>
         @auth
             <a href="{{ route('account.dashboard') }}">My Account</a>
