@@ -261,6 +261,7 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </button>
                 <div class="free-ship-note pay-online-only">By placing this order you confirm the payment has been sent.</div>
+                @include('partials.policy-agree', ['action' => 'By placing an order'])
             </aside>
         </div>
     </form>

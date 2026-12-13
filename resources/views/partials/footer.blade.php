@@ -23,9 +23,6 @@
                     <li><a href="{{ route('page.contact') }}">Contact us</a></li>
                     <li><a href="{{ route('account.dashboard') }}">My account</a></li>
                     <li><a href="{{ route('account.orders') }}">Track my order</a></li>
-                    @foreach (\App\Models\Page::inFooter()->get() as $footerPage)
-                        <li><a href="{{ $footerPage->url }}">{{ $footerPage->title }}</a></li>
-                    @endforeach
                 </ul>
             </div>
             <div>
@@ -74,6 +71,14 @@
                     @endif                </ul>
             </div>
         </div>
+        @php $footerPages = \App\Models\Page::inFooter()->get(); @endphp
+        @if ($footerPages->isNotEmpty())
+            <nav class="footer-policies" aria-label="Store policies">
+                @foreach ($footerPages as $footerPage)
+                    <a href="{{ $footerPage->url }}">{{ $footerPage->title }}</a>
+                @endforeach
+            </nav>
+        @endif
         <div class="footer-bottom">
             <span>© {{ now()->year }} {{ setting('store_name', 'Lax Jewellers') }}. All rights reserved.</span>
             <span>Secure payment · {{ payment_methods_summary() }}</span>
