@@ -10,6 +10,9 @@
 @section('title', $seo['title'])
 @section('meta_description', $seo['description'])
 @section('canonical', $seo['canonical'])
+@push('styles')
+<link rel="stylesheet" href="{{ asset_v('css/posts.css') }}">
+@endpush
 @push('jsonld'){!! \App\Support\Seo::jsonLd([\App\Support\Seo::breadcrumbList([['Home', url('/')], [$page->title, $page->url]]), ['@type' => 'WebPage', 'name' => $page->title, 'url' => $page->url, 'dateModified' => $page->updated_at?->toIso8601String()]]) !!}@endpush
 
 @section('content')

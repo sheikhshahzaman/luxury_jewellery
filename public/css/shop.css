@@ -538,6 +538,9 @@ table.shop-table{width:100%;border-collapse:collapse;font-size:14px;min-width:56
 .pd-help-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:11px 20px;border-radius:999px;background:#25D366;color:#fff;font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:background .25s,transform .25s}
 .pd-help-btn:hover{background:#1DA851;transform:translateY(-1px)}
 @media (max-width:480px){.pd-help{flex-wrap:wrap}.pd-help-text{flex:1 1 calc(100% - 60px)}.pd-help-btn{flex:1 1 100%}}
+/* "By placing an order you agree to our ..." under the action buttons */
+.policy-agree{font-size:12.5px;color:var(--moss);line-height:1.6;margin:14px 0 0;text-align:center}
+.policy-agree a{color:var(--forest);border-bottom:1px solid var(--champagne)}
 /* ---------- Responsive safety: grid columns may shrink below their content ----------
    Grid items default to min-width:auto, so a wide table or long word inside one
    column pushes the whole page wider than a phone. Wide content scrolls inside

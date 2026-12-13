@@ -36,6 +36,7 @@
                 <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password">
             </div>
             <button type="submit" class="btn btn-solid">Create account</button>
+            @include('partials.policy-agree', ['action' => 'By creating an account'])
         </form>
 
         <p class="auth-alt">Already have an account? <a href="{{ route('login') }}">Sign in</a></p>
