@@ -80,7 +80,8 @@
             </nav>
         @endif
         <div class="footer-bottom">
-            <span>© {{ now()->year }} {{ setting('store_name', 'Lax Jewellers') }}. All rights reserved.</span>
+            {{-- Shows 2027 from the start, and follows the calendar from 1 January 2028. --}}
+        <span>© {{ max(now()->year, 2027) }} {{ setting('store_name', 'Lax Jewellers') }}. All rights reserved.</span>
             <span>Secure payment · {{ payment_methods_summary() }}</span>
         </div>
     </div>
