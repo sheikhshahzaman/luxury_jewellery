@@ -82,10 +82,15 @@ class OurStoryPageTest extends TestCase
         $this->assertStringContainsString('<footer>', $html);
     }
 
-    public function test_footer_year_is_the_current_year_so_it_rolls_over_on_1_january_2027(): void
+    public function test_footer_year_is_2027_from_the_start_and_then_follows_the_calendar(): void
     {
-        $this->travelTo(now()->setDate(2027, 1, 1));
+        $this->travelTo(now()->setDate(2026, 12, 14));
+        $this->get('/')->assertOk()->assertSee('© 2027 Lax Jewellers. All rights reserved.', false)->assertDontSee('© 2026', false);
+
+        $this->travelTo(now()->setDate(2027, 6, 1));
         $this->get('/')->assertOk()->assertSee('© 2027 Lax Jewellers. All rights reserved.', false);
+
+        $this->travelTo(now()->setDate(2028, 1, 1));
+        $this->get('/')->assertOk()->assertSee('© 2028 Lax Jewellers. All rights reserved.', false);
         $this->travelBack();
-    }
-}
+    }}
