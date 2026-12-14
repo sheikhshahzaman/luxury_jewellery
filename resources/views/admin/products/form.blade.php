@@ -30,7 +30,7 @@
                 <input id="sku" type="text" name="sku" value="{{ old('sku', $product->sku) }}" placeholder="ELX-R-001">
             </div>
             <div class="field">
-                <label for="brand">Brand (bars: PSL, RGL or KBE for silver; its premium comes from Settings → Silver bar brands)</label>
+                <label for="brand">Brand (optional, e.g. PSL, RGL or KBE for silver bars, ARY for gold bars)</label>
                 <input id="brand" type="text" name="brand" list="brand-list" maxlength="40" value="{{ old('brand', $product->brand) }}" placeholder="PSL">
                 <datalist id="brand-list"><option value="PSL"><option value="RGL"><option value="KBE"><option value="ARY"></datalist>
                 @error('brand')<span class="field-error">{{ $message }}</span>@enderror
@@ -74,9 +74,8 @@
     <div class="adm-panel">
         <h2>Pricing & stock</h2>
         <p class="muted" style="font-size:13px;margin:-6px 0 16px">
-            <b>Fixed price</b> uses the price you type. <b>Live rate</b> works the price out from the Live Rates board:
-            rate per gram × weight × purity, plus the making, wastage and premium %. Set a % to 0 to leave it out.
-            It needs the metal, purity and weight above, and is recalculated whenever the rates are saved.
+            <b>Fixed price</b> uses the price you type and never changes with the rate. <b>Live rate</b> works the price out from the Live Rates board: the metal value (rate per gram x weight x purity) plus the premium. Gold bars, silver bars, gold jewellery and silver jewellery take their premium from Admin - Metal pricing unless the product has its own below.
+            It needs the metal, purity and weight above, and is recalculated whenever the rates or the premiums are saved.
         </p>
         @php $method = old('pricing_method', $product->pricing_method ?: 'fixed'); @endphp
         <div class="form-grid">
@@ -89,21 +88,26 @@
                 </select>
             </div>
             <div class="field">
-                <label for="making_percent">Making charge % (live rate)</label>
+                <label for="making_percent">Making charge % (live rate; gold jewellery outside the 24K rule and other products only)</label>
                 <input id="making_percent" type="number" step="0.01" min="0" max="1000" name="making_percent" value="{{ old('making_percent', (float) $product->making_percent) }}">
             </div>
             <div class="field">
-                <label for="wastage_percent">Wastage % (live rate)</label>
+                <label for="wastage_percent">Wastage % (live rate; same products)</label>
                 <input id="wastage_percent" type="number" step="0.01" min="0" max="1000" name="wastage_percent" value="{{ old('wastage_percent', (float) $product->wastage_percent) }}">
             </div>
             <div class="field">
-                <label for="premium_percent">Premium % (optional, live rate)</label>
-                <input id="premium_percent" type="number" step="0.01" min="0" max="1000" name="premium_percent" value="{{ old('premium_percent', (float) $product->premium_percent) }}">
+                <label for="premium_mode">Premium (live rate)</label>
+                @php $pm = old('premium_mode', $product->premium_mode ?: 'global'); @endphp
+                <select id="premium_mode" name="premium_mode">
+                    @foreach (\App\Services\MetalPricing::MODES as $value => $label)
+                        <option value="{{ $value }}" @selected($pm === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </div>
-            <div class="field">
-                <label for="premium_override">Premium override % (common-premium bars only; empty = use the common premium)</label>
-                <input id="premium_override" type="number" step="0.000001" min="0" max="100" name="premium_override" value="{{ old('premium_override', $product->premium_override) }}">
-                @error('premium_override')<span class="field-error">{{ $message }}</span>@enderror
+            <div class="field" id="customPremium" @if($pm !== 'custom') style="display:none" @endif>
+                <label>Custom premium for this product</label>
+                @include('admin.pricing._premium', ['prefix' => 'premium', 'names' => ['type' => 'premium_type', 'value' => 'premium_value', 'unit' => 'premium_unit'], 'value' => ['type' => old('premium_type', $product->premium_type ?: 'percent'), 'value' => old('premium_value', $product->premium_value ?: 0), 'unit' => old('premium_unit', $product->premium_unit ?: 'piece')]])
+                @error('premium_value')<span class="field-error">{{ $message }}</span>@enderror
             </div>
             <div class="field">
                 <label for="packaging_fee">Packaging charge per piece (bars; empty = store default, 0 = none)</label>
@@ -131,22 +135,21 @@
             @php $fmt = fn ($n) => price_format(round($n)); @endphp
             <div class="muted" style="font-size:13.5px;margin:6px 0 14px;line-height:1.7">
                 <b>How the live price is worked out</b> (at the current {{ $breakdown['metal'] }} rate of {{ $fmt($breakdown['rate_price']) }} per {{ $breakdown['rate_label'] }})<br>
-                Metal value: {{ number_format($breakdown['grams'], 3) }} g × {{ $fmt($breakdown['rate_per_gram']) }}/g × purity {{ rtrim(rtrim(number_format($breakdown['purity_factor'], 4), '0'), '.') }} = {{ $fmt($breakdown['base']) }}<br>
-                + Making {{ $fmt($breakdown['making']) }} + Wastage {{ $fmt($breakdown['wastage']) }} + Premium {{ $fmt($breakdown['premium']) }}
-                ({{ rtrim(rtrim(number_format($breakdown['percent'], 2), '0'), '.') }}% in total)<br>
+                Base metal value: {{ number_format($breakdown['grams'], 3) }} g x {{ $fmt($breakdown['rate_per_gram']) }}/g
+                @if ($breakdown['purity_factor'] != 1) x purity {{ rtrim(rtrim(number_format($breakdown['purity_factor'], 4), '0'), '.') }} @endif
+                = {{ $fmt($breakdown['base']) }}
+                @if (! empty($breakdown['rule_24k'])) <i>(24K rule: the 24K rate for the full weight, no making, polish or wastage)</i> @endif<br>
+                @if ($breakdown['making'] > 0 || $breakdown['wastage'] > 0)
+                    + Making {{ $fmt($breakdown['making']) }} + Wastage {{ $fmt($breakdown['wastage']) }}<br>
+                @endif
+                + Premium {{ $fmt($breakdown['premium']) }} ({{ $breakdown['premium_text'] }},
+                {{ ['default' => 'section premium', 'weight' => 'premium for this weight', 'product' => "this product's own premium", 'none' => 'no premium'][$breakdown['premium_source']] ?? '' }})<br>
                 <b>Final price: {{ $fmt($breakdown['final']) }}</b>
             </div>
         @elseif ($method === 'live' && $product->exists)
             <div class="muted" style="font-size:13.5px;margin:6px 0 14px">The live price can't be worked out right now: check the metal, purity and weight, and that the rates board has a {{ $product->metal ?: 'metal' }} price.</div>
         @endif
-        <label class="switch-row">
-            <input type="checkbox" name="uses_common_premium" value="1" @checked(old('uses_common_premium', $product->uses_common_premium))>
-            Follow the common bar premium instead of the premium % above:
-            @php $commonKey = $product->commonPremiumSetting(); @endphp
-            {{ rtrim(rtrim(number_format((float) setting($commonKey, 0), 6), '0'), '.') ?: '0' }}%
-            (set in Admin → Settings → {{ $commonKey === 'ary_bar_premium_percent' ? 'ARY gold bars' : 'Silver bar brands' }})
-        </label>
-        <label class="switch-row">
+                <label class="switch-row">
             <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))>
             Featured — show in the "Best sellers" section on the home page
         </label>
@@ -220,7 +223,9 @@
 
     <script>
         // Live-rate products get a calculated price and no sale price.
-        document.getElementById('pricing_method').addEventListener('change', function () {
+            document.getElementById('premium_mode').addEventListener('change', function () { document.getElementById('customPremium').style.display = this.value === 'custom' ? '' : 'none'; });
+    document.getElementById('customPremium').querySelectorAll('[data-prem]').forEach(function (box) { var t = box.querySelector('[data-prem-type]'), u = box.querySelector('[data-prem-unit]'); var s = function () { u.hidden = t.value !== 'fixed'; }; t.addEventListener('change', s); s(); });
+    document.getElementById('pricing_method').addEventListener('change', function () {
             const live = this.value === 'live';
             document.getElementById('price').readOnly = live;
             document.getElementById('sale_price').disabled = live;

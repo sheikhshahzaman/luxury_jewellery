@@ -163,7 +163,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('diamond-rates', [Admin\DiamondRateController::class, 'edit'])->name('diamond-rates');
     Route::post('diamond-rates', [Admin\DiamondRateController::class, 'update'])->name('diamond-rates.update');
-    Route::get('rates', [Admin\RateController::class, 'index'])->name('rates.index');
+    Route::get('pricing', [Admin\PricingController::class, 'index'])->name('pricing.index');
+Route::post('pricing/preview', [Admin\PricingController::class, 'preview'])->name('pricing.preview');
+Route::post('pricing/{tab}', [Admin\PricingController::class, 'update'])->name('pricing.update');
+Route::get('rates', [Admin\RateController::class, 'index'])->name('rates.index');
     Route::post('rates', [Admin\RateController::class, 'update'])->name('rates.update');
     Route::post('rates/spot', [Admin\RateController::class, 'spot'])->name('rates.spot');
     Route::post('rates/fetch', [Admin\RateController::class, 'fetch'])->middleware('throttle:6,1')->name('rates.fetch');

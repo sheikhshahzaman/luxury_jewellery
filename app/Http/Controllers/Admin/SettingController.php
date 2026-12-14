@@ -30,14 +30,6 @@ class SettingController extends Controller
             'free_shipping_min' => ['label' => 'Free shipping above (0 to disable)', 'type' => 'number'],
             'tax_rate' => ['label' => 'Tax rate % (0 to disable)', 'type' => 'number'],
         ],
-        'ARY gold bars' => [
-            'ary_bar_premium_percent' => ['label' => 'Common premium % on every ARY gold bar, added to the live gold value (works out to the same % for every weight; a bar can override it on its own product page)', 'type' => 'number', 'step' => '0.000001', 'default' => '0.336175'],
-        ],
-        'Silver bar brands' => [
-            'silver_bar_premium_psl' => ['label' => 'PSL silver bars: premium % added to the live silver value (a bar can override it on its own product page)', 'type' => 'number', 'step' => '0.000001', 'default' => '0'],
-            'silver_bar_premium_rgl' => ['label' => 'RGL silver bars: premium % added to the live silver value', 'type' => 'number', 'step' => '0.000001', 'default' => '0'],
-            'silver_bar_premium_kbe' => ['label' => 'KBE silver bars: premium % added to the live silver value', 'type' => 'number', 'step' => '0.000001', 'default' => '0'],
-        ],
         'Offers & packaging' => [
             'offer_spend_flat_amount' => ['label' => 'Shopping discount: amount off (0 to turn off)', 'type' => 'number', 'default' => '0'],
             'offer_spend_flat_min' => ['label' => 'Shopping discount: on shopping of at least', 'type' => 'number', 'default' => '65000'],
@@ -190,10 +182,6 @@ class SettingController extends Controller
             $rules[$social] = ['nullable', 'url', 'max:500'];
         }
         $rules['whatsapp_number'] = ['nullable', 'string', 'max:30', 'regex:/^[+0-9 ()-]*$/'];
-        $rules['ary_bar_premium_percent'] = ['nullable', 'numeric', 'min:0', 'max:100'];
-        foreach (['psl', 'rgl', 'kbe'] as $brand) {
-            $rules['silver_bar_premium_'.$brand] = ['nullable', 'numeric', 'min:0', 'max:100'];
-        }
         $rules['tax_rate'][] = 'max:100';
         foreach (['offer_spend_percent', 'offer_tola_percent', 'offer_gold_bars_packaging_percent'] as $percent) {
             $rules[$percent][] = 'max:100';
@@ -225,7 +213,7 @@ class SettingController extends Controller
             }
         }
 
-        // The ARY bar premium (or any other pricing setting) changes what live-rate products cost: re-price them now.
+        // Pricing settings such as the packaging charge or shipping can change what live-rate products show: re-price them now.
         app(\App\Services\ProductPricing::class)->repriceAll();
 
         return back()->with('success', 'Settings saved.');

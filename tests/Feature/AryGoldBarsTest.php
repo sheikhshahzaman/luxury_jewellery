@@ -171,7 +171,7 @@ class AryGoldBarsTest extends TestCase
         ];
 
         // Premium and stock drive what customers can buy and pay.
-        $this->put('/admin/products/'.$slug, ['premium_percent' => 2, 'stock' => 7, 'name' => 'ARY Gold Bar 5 Grams (updated)'] + $base)->assertRedirect();
+        $this->put('/admin/products/'.$slug, ['premium_mode' => 'custom', 'premium_type' => 'percent', 'premium_value' => 2, 'stock' => 7, 'name' => 'ARY Gold Bar 5 Grams (updated)'] + $base)->assertRedirect();
         $product->refresh();
         $this->assertSame(7, $product->stock);
         $this->assertSame('ARY Gold Bar 5 Grams (updated)', $product->name);

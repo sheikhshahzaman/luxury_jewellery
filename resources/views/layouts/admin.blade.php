@@ -44,6 +44,10 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>
                 Live rates
             </a>
+            <a href="{{ route('admin.pricing.index') }}" @class(['on' => request()->routeIs('admin.pricing.*')])>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="15" r="3"/><path d="M18 13.5v3M16.8 15h2.4"/></svg>
+                Metal pricing
+            </a>
             <a href="{{ route('admin.diamond-rates') }}" @class(['on' => request()->routeIs('admin.diamond-rates*')])>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4h12l4 6-10 11L2 10l4-6Z"/><path d="M2 10h20M9 4l3 6 3-6M12 10v11"/></svg>
                 Diamond rates

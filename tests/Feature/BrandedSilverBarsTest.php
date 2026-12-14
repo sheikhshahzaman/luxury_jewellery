@@ -176,48 +176,54 @@ class BrandedSilverBarsTest extends TestCase
     // Pricing
     // ------------------------------------------------------------------
 
-    public function test_prices_follow_the_live_silver_rate_with_a_premium_for_each_brand(): void
+    public function test_prices_follow_the_live_silver_rate_with_a_premium_for_each_weight(): void
     {
-        Setting::set('silver_bar_premium_psl', '2');
-        Setting::set('silver_bar_premium_rgl', '3.5');
-        Setting::set('silver_bar_premium_kbe', '5');
+        // 2% for every silver bar, 3.5% for 1 tola bars and 5% for 10 tola bars.
+        \App\Services\MetalPricing::save('silver_bars', ['default' => ['type' => 'percent', 'value' => 2], 'weights' => [
+            \App\Services\MetalPricing::weightKey(ProductPricing::gramsPerUnit('tola')) => ['type' => 'percent', 'value' => 3.5],
+            \App\Services\MetalPricing::weightKey(ProductPricing::gramsPerUnit('tola') * 10) => ['type' => 'percent', 'value' => 5],
+        ]]);
         app(ProductPricing::class)->repriceAll();
 
         $gramsPerTola = ProductPricing::gramsPerUnit('tola');
         foreach (self::BARS as $slug => [$brand, $label, $category, $weight, $unit]) {
             $bar = Product::where('slug', $slug)->firstOrFail();
             $grams = $weight * ($unit === 'kg' ? 1000 : $gramsPerTola);
-            $premium = ['PSL' => 2, 'RGL' => 3.5, 'KBE' => 5][$brand];
-            $expected = round((8000 / $gramsPerTola) * $grams * (1 + $premium / 100));
-            $this->assertEquals($expected, (float) $bar->price, $slug);
+            $premium = match (true) { $unit === 'tola' && $weight == 1 => 3.5, $unit === 'tola' && $weight == 10 => 5, default => 2 };
+            $this->assertEquals(round((8000 / $gramsPerTola) * $grams * (1 + $premium / 100)), (float) $bar->price, $slug);
         }
 
-        // The rate moves: every bar moves with it, at its own brand's premium.
+        // The rate moves: every bar moves with it, at its weight's premium.
         $this->board(9000);
         app(ProductPricing::class)->repriceAll();
-        $this->assertEquals(round(9000 * 1.02), (float) Product::where('slug', 'psl-1-tola-silver-bar')->value('price'));
+        $this->assertEquals(round(9000 * 1.035), (float) Product::where('slug', 'psl-1-tola-silver-bar')->value('price'));
         $this->assertEquals(round(9000 * 10 * 1.05), (float) Product::where('slug', 'kbe-10-tola-silver-bar')->value('price'));
     }
 
-    public function test_the_admin_sets_each_brands_premium_and_a_product_can_override_it(): void
+    public function test_the_admin_sets_the_silver_bar_premiums_and_a_product_can_override_it(): void
     {
         $this->actingAs($this->admin());
-        $this->get('/admin/settings')->assertOk()->assertSee('Silver bar brands')->assertSee('silver_bar_premium_psl', false);
+        $this->get('/admin/pricing?tab=silver-bars')->assertOk()->assertSee('Silver Bars')->assertSee('Premium for each weight');
 
-        $fields = collect(app(\App\Http\Controllers\Admin\SettingController::class)::GROUPS)->flatMap(fn ($g) => $g)->keys()->mapWithKeys(fn ($k) => [$k => (string) setting($k, '')])->all();
-        $this->post('/admin/settings', ['silver_bar_premium_psl' => '4', 'silver_bar_premium_rgl' => '1', 'silver_bar_premium_kbe' => '0'] + $fields)->assertSessionHasNoErrors();
+        $this->post('/admin/pricing/silver-bars', [
+            'default' => ['type' => 'percent', 'value' => '4'],
+            'weights' => [['key' => \App\Services\MetalPricing::weightKey(ProductPricing::gramsPerUnit('tola')), 'mode' => 'custom', 'type' => 'fixed', 'value' => '250', 'unit' => 'piece']],
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
 
-        $this->assertEquals(round(8000 * 1.04), (float) Product::where('slug', 'psl-1-tola-silver-bar')->value('price'));
-        $this->assertEquals(round(8000 * 1.01), (float) Product::where('slug', 'rgl-1-tola-silver-bar')->value('price'));
-        $this->assertEquals(8000.0, (float) Product::where('slug', 'kbe-1-tola-silver-bar')->value('price'));
+        $this->assertEquals(8250.0, (float) Product::where('slug', 'psl-1-tola-silver-bar')->value('price'));   // 8,000 + a fixed Rs. 250, once
+        $this->assertEquals(8250.0, (float) Product::where('slug', 'kbe-1-tola-silver-bar')->value('price'));
+        $this->assertEquals(round(8000 * 5 * 1.04), (float) Product::where('slug', 'rgl-5-tola-silver-bar')->value('price'));
 
         // One product can have its own premium.
         $bar = Product::where('slug', 'psl-1-tola-silver-bar')->firstOrFail();
-        $bar->update(['premium_override' => 10]);
+        $bar->update(['premium_mode' => 'custom', 'premium_type' => 'percent', 'premium_value' => 10]);
         $this->assertEquals(8800.0, (float) $bar->fresh()->price);
-        $this->assertEquals(round(8000 * 1.01), (float) Product::where('slug', 'rgl-1-tola-silver-bar')->value('price')); // the others are unaffected
-    }
+        $this->assertEquals(8250.0, (float) Product::where('slug', 'rgl-1-tola-silver-bar')->value('price')); // the others are unaffected
 
+        // ...or none at all.
+        $bar->update(['premium_mode' => 'none']);
+        $this->assertEquals(8000.0, (float) $bar->fresh()->price);
+    }
     public function test_packaging_follows_the_existing_bar_rule_and_gold_bars_are_untouched(): void
     {
         Product::where('slug', 'psl-1-tola-silver-bar')->update(['stock' => 5]);
@@ -237,18 +243,17 @@ class BrandedSilverBarsTest extends TestCase
         $this->actingAs($this->admin());
         $bar = Product::where('slug', 'rgl-5-tola-silver-bar')->firstOrFail();
 
-        $this->get('/admin/products/'.$bar->slug.'/edit')->assertOk()->assertSee('name="brand"', false)->assertSee('Silver bar brands');
+        $this->get('/admin/products/'.$bar->slug.'/edit')->assertOk()->assertSee('name="brand"', false)->assertSee('name="premium_mode"', false);
 
         $this->put('/admin/products/'.$bar->slug, [
             'name' => $bar->name, 'category_id' => $bar->category_id, 'brand' => 'PSL', 'metal' => 'Silver', 'purity' => '999.0',
             'weight' => 5, 'weight_unit' => 'tola', 'pricing_method' => 'live', 'stock' => 7, 'is_active' => '1',
-            'uses_common_premium' => '1', 'description' => 'x', 'price' => 0,
+            'premium_mode' => 'global', 'description' => 'x', 'price' => 0,
         ])->assertSessionHasNoErrors();
 
         $bar = $bar->fresh();
         $this->assertSame('PSL', $bar->brand);
         $this->assertSame(7, $bar->stock);
-        $this->assertSame('silver_bar_premium_psl', $bar->commonPremiumSetting());
     }
 
     public function test_stock_zero_bars_cannot_be_bought_until_stock_is_set(): void
