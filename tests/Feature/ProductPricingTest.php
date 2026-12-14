@@ -89,8 +89,8 @@ class ProductPricingTest extends TestCase
 
         $this->assertEquals(432000, $this->live(['making_percent' => 8])->price);
         $this->assertEquals(416000, $this->live(['wastage_percent' => 4])->price);
-        $this->assertEquals(408000, $this->live(['premium_percent' => 2])->price);
-        $this->assertEquals(456000, $this->live(['making_percent' => 8, 'wastage_percent' => 4, 'premium_percent' => 2])->price); // 14% in total
+        $this->assertEquals(408000, $this->live(['premium_mode' => 'custom', 'premium_value' => 2])->price);
+        $this->assertEquals(456000, $this->live(['making_percent' => 8, 'wastage_percent' => 4, 'premium_mode' => 'custom', 'premium_value' => 2])->price); // 14% in total
     }
 
     public function test_silver_live_rate(): void
@@ -161,7 +161,7 @@ class ProductPricingTest extends TestCase
         $this->assertEquals(round($perGram * 10), $plain->price);
 
         // the same bar with a 2% premium
-        $premium = $this->live(['purity' => '24K (999.9)', 'weight' => 10, 'weight_unit' => 'gram', 'premium_percent' => 2]);
+        $premium = $this->live(['purity' => '24K (999.9)', 'weight' => 10, 'weight_unit' => 'gram', 'premium_mode' => 'custom', 'premium_value' => 2]);
         $this->assertEquals(round($perGram * 10 * 1.02), $premium->price);
 
         // 1 kg silver bar
@@ -293,7 +293,7 @@ class ProductPricingTest extends TestCase
         // an ARY 1 tola gold bar: 24K, 1 tola, 6% + 0 premium... checked against the formula
         $ary = Product::where('name', 'ARY Gold Bar 1 Tola')->firstOrFail();
         $this->assertEquals(round(400000 * 1.02), (float) $ary->price); // tola bars carry the 2% premium
-        $this->assertEquals(6.0, (float) Product::where('name', 'ARY Gold Bar 1 Gram')->value('premium_percent'));
+        $this->assertEquals(6.0, (float) Product::where('name', 'ARY Gold Bar 1 Gram')->value('premium_value'));
     }
 
     // ------------------------------------------------------------------
@@ -372,7 +372,7 @@ class ProductPricingTest extends TestCase
             ->assertSee('name="metal"', false)->assertSee('name="purity"', false)
             ->assertSee('name="weight"', false)->assertSee('name="weight_unit"', false)
             ->assertSee('name="pricing_method"', false)->assertSee('name="making_percent"', false)
-            ->assertSee('name="wastage_percent"', false)->assertSee('name="premium_percent"', false)
+            ->assertSee('name="wastage_percent"', false)->assertSee('name="premium_mode"', false)->assertSee('name="premium_value"', false)
             ->assertSee('Fixed price')->assertSee('Live rate')->assertSee('Troy oz');
     }
 
@@ -385,14 +385,14 @@ class ProductPricingTest extends TestCase
         $this->post('/admin/products', [
             'name' => 'Live Gold Bar', 'category_id' => $category->id, 'stock' => 3, 'is_active' => 1,
             'metal' => 'Gold', 'purity' => '24K (999.9)', 'weight' => '1', 'weight_unit' => 'tola',
-            'pricing_method' => 'live', 'making_percent' => '0', 'wastage_percent' => '0', 'premium_percent' => '2',
+            'pricing_method' => 'live', 'making_percent' => '0', 'wastage_percent' => '0', 'premium_mode' => 'custom', 'premium_type' => 'percent', 'premium_value' => '2',
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         $product = Product::where('name', 'Live Gold Bar')->firstOrFail();
         $this->assertSame('live', $product->pricing_method);
         $this->assertSame('tola', $product->weight_unit);
         $this->assertEquals(408000, $product->price);
-        $this->assertEquals(2, $product->premium_percent);
+        $this->assertEquals(2, $product->premium_value);
 
         // The edit page shows how the price is worked out; the store shows the calculated price.
         $this->get("/admin/products/{$product->slug}/edit")->assertOk()

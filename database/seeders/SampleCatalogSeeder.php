@@ -268,9 +268,11 @@ class SampleCatalogSeeder extends Seeder
             'description' => "{$blurb} Made in {$purity} {$metalName}, approximately {$weightText}.",
             'details' => "Specifications\n· Metal: {$metalName}\n· Purity: {$purity}\n· Weight: approx. {$weightText}\n\nCare\n· Store in the provided pouch, away from moisture\n· Wipe with a soft, dry cloth",
             'pricing_method' => $fixed ? 'fixed' : 'live',
-            'making_percent' => $fixed ? 0 : $making,
-            'wastage_percent' => $fixed ? 0 : $wastage,
+            // Silver jewellery has no separate making or wastage: its mark-up is its premium (Admin - Metal pricing).
+            'making_percent' => ($fixed || $metal === 'silver') ? 0 : $making,
+            'wastage_percent' => ($fixed || $metal === 'silver') ? 0 : $wastage,
             'premium_percent' => 0,
+            ...(! $fixed && $metal === 'silver' ? ['premium_mode' => 'custom', 'premium_type' => 'percent', 'premium_value' => $making + $wastage] : []),
             'price' => $price, // fixed price; for live pieces a starting value until the rates board sets it
             'sale_price' => $fixed ? round($price * 0.92, $metal === 'gold' ? -2 : -1) : null,
             'tag' => self::TAGS[$key] ?? null,
@@ -337,7 +339,8 @@ class SampleCatalogSeeder extends Seeder
                 'pricing_method' => 'live',
                 'making_percent' => 0,
                 'wastage_percent' => 0,
-                'premium_percent' => $premium,
+                'premium_percent' => 0,
+                'premium_mode' => 'custom', 'premium_type' => 'percent', 'premium_value' => $premium,
                 'price' => $price,
                 'sale_price' => null,
                 'tag' => $tag,

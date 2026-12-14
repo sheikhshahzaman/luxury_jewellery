@@ -147,7 +147,10 @@ class ProductController extends Controller
             'pricing_method' => ['nullable', Rule::in(array_keys(Product::PRICING_METHODS))],
             'making_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
             'wastage_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
-            'premium_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'premium_mode' => ['nullable', Rule::in(array_keys(\App\Services\MetalPricing::MODES))],
+            'premium_type' => ['nullable', Rule::in(array_keys(\App\Services\MetalPricing::TYPES))],
+            'premium_value' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
+            'premium_unit' => ['nullable', Rule::in(array_keys(\App\Services\MetalPricing::UNITS))],
             'description' => ['nullable', 'string', 'max:5000'],
             'details' => ['nullable', 'string', 'max:8000'],
             'price' => [Rule::requiredIf(! $live), 'nullable', 'numeric', 'min:0'],
@@ -166,11 +169,10 @@ class ProductController extends Controller
             'engraving_enabled' => ['nullable', 'boolean'],
             'engraving_fee' => ['nullable', 'numeric', 'min:0'],
             'brand' => ['nullable', 'string', 'max:40'],
-            'premium_override' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'packaging_fee' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
         ] + \App\Support\SeoFields::rules(), [
             'sku.unique' => 'Another product already uses this SKU.',
-            'sale_price.prohibited' => 'Live-rate products have no sale price: change the making, wastage or premium % instead.',
+            'sale_price.prohibited' => 'Live-rate products have no sale price: change the premium (or the making and wastage %) instead.',
             'metal.required' => 'Choose the metal: live-rate pricing needs it.',
             'purity.required' => 'Enter the purity: live-rate pricing needs it.',
             'weight.required' => 'Enter the weight: live-rate pricing needs it.',
@@ -179,8 +181,22 @@ class ProductController extends Controller
         $data = \App\Support\SeoFields::clean($request, $data);
         $data['pricing_method'] = $live ? 'live' : 'fixed';
         $data['weight_unit'] = $data['weight_unit'] ?? 'gram';
-        foreach (['making_percent', 'wastage_percent', 'premium_percent'] as $field) {
+        foreach (['making_percent', 'wastage_percent'] as $field) {
             $data[$field] = (float) ($data[$field] ?? 0);
+        }
+
+        // The premium: follow the section's, have its own (percentage or fixed), or none. A request that sends none of the
+        // premium fields (anything other than the product form) leaves an existing product's premium as it is.
+        if ($product && ! $request->hasAny(['premium_mode', 'premium_type', 'premium_value', 'premium_unit'])) {
+            unset($data['premium_mode'], $data['premium_type'], $data['premium_value'], $data['premium_unit']);
+        } else {
+            $data['premium_mode'] = $data['premium_mode'] ?? 'global';
+            $data['premium_type'] = $data['premium_type'] ?? 'percent';
+            $data['premium_value'] = (float) ($data['premium_value'] ?? 0);
+            $data['premium_unit'] = $data['premium_type'] === 'fixed' ? ($data['premium_unit'] ?? 'piece') : 'piece';
+            if ($data['premium_type'] === 'percent' && $data['premium_value'] > 1000) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['premium_value' => 'A percentage premium cannot be more than 1000%.']);
+            }
         }
 
         if ($live) {
@@ -188,7 +204,6 @@ class ProductController extends Controller
             unset($data['price'], $data['sale_price']); // calculated when the product is saved
         }
 
-        $data['uses_common_premium'] = $request->boolean('uses_common_premium');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
         $data['sale_price'] = $data['sale_price'] ?? null;

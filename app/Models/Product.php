@@ -30,6 +30,7 @@ class Product extends Model
         'metal_options', 'size_options', 'size_label', 'engraving_enabled', 'engraving_fee',
         'meta_title', 'meta_description', 'canonical_url', 'noindex', 'image_alt',
         'uses_common_premium', 'premium_override', 'packaging_fee', 'brand',
+        'premium_mode', 'premium_type', 'premium_value', 'premium_unit',
     ];
 
     protected $casts = [
@@ -38,6 +39,7 @@ class Product extends Model
         'noindex' => 'boolean',
         'uses_common_premium' => 'boolean',
         'premium_override' => 'float',
+        'premium_value' => 'float',
         'packaging_fee' => 'float',
         'rating_avg' => 'decimal:2',
         'engraving_fee' => 'decimal:2',
@@ -75,29 +77,8 @@ class Product extends Model
         });
     }
 
-    /**
-     * The premium % used when pricing this product on the live rate. The ARY gold bars follow the one common premium
-     * (Admin → Settings → ARY gold bars) unless the product has its own override; every other product uses its own premium.
-     */
-    public function getPremiumRateAttribute(): float
-    {
-        if ($this->uses_common_premium) {
-            return $this->premium_override !== null ? (float) $this->premium_override : (float) setting($this->commonPremiumSetting(), 0);
-        }
-
-        return (float) $this->premium_percent;
-    }
-
     /** The brands of silver bar we sell (Admin → Settings → Silver bar brands holds one premium % per brand). */
     public const SILVER_BAR_BRANDS = ['PSL', 'RGL', 'KBE'];
-
-    /** The setting that holds this product's common premium: the brand's own for a branded silver bar, else the ARY gold bar one. */
-    public function commonPremiumSetting(): string
-    {
-        return in_array(strtoupper((string) $this->brand), self::SILVER_BAR_BRANDS, true)
-            ? 'silver_bar_premium_'.strtolower($this->brand)
-            : 'ary_bar_premium_percent';
-    }
 
     /** The packaging charge per piece for a gold or silver bar (its own, else the store default); null for other products. */
     public function packagingCharge(): ?float
@@ -109,12 +90,20 @@ class Product extends Model
         return $this->packaging_fee !== null ? (float) $this->packaging_fee : max(0.0, (float) setting('bar_packaging_fee', 3500));
     }
 
-    /** True when the premium comes from the common ARY setting rather than from the product itself. */
-    public function usesCommonPremiumNow(): bool
+    /**
+     * Which pricing section the product belongs to: gold_bar, silver_bar, gold_jewellery, silver_jewellery, or other
+     * (gold-plated and anything else, which keep the simple making / wastage / own-premium pricing).
+     */
+    public function pricingGroup(): string
     {
-        return (bool) $this->uses_common_premium && $this->premium_override === null;
+        return match ($this->menuGroupSlug()) {
+            'gold-bars' => 'gold_bar',
+            'silver-bars' => 'silver_bar',
+            'gold-jewellery' => 'gold_jewellery',
+            'silver-jewellery' => 'silver_jewellery',
+            default => 'other',
+        };
     }
-
     public function getRouteKeyName(): string
     {
         return 'slug';

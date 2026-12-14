@@ -63,12 +63,12 @@ class AryBarPricingTest extends TestCase
         foreach (self::BARS as $slug => $spec) {
             $bar = Product::where('slug', $slug)->firstOrFail();
             $this->assertSame(10, $bar->stock, $slug);
-            $this->assertTrue($bar->uses_common_premium, $slug);
+            $this->assertSame('global', $bar->premium_mode, $slug);
             $this->assertStringNotContainsString('Out of stock', $this->get('/product/'.$slug)->assertOk()->getContent(), $slug);
         }
-        $this->assertSame(12, Product::where('uses_common_premium', true)->whereNull('brand')->count());
-        $this->assertSame(0, Product::where('uses_common_premium', true)->whereNull('brand')->where('stock', '!=', 10)->count());
-        $this->assertSame('0.336175', setting('ary_bar_premium_percent'));
+        $this->assertSame(12, Product::where('premium_mode', 'global')->whereHas('category.parent', fn ($q) => $q->where('slug', 'gold-bars'))->where('pricing_method', 'live')->count());
+        $this->assertSame(0.336175, \App\Services\MetalPricing::get('gold_bars')['default']['value']);
+        $this->assertSame([], \App\Services\MetalPricing::get('gold_bars')['weights']);
     }
 
     public function test_the_1_tola_bar_is_408000_at_the_reference_rate_and_every_weight_has_the_same_premium(): void
@@ -144,44 +144,46 @@ class AryBarPricingTest extends TestCase
         $this->assertEqualsWithDelta(380000 * 1.00336175 * 5, $this->price('ary-gold-bar-5-tola'), 3);
     }
 
-    public function test_the_common_premium_is_one_setting_and_a_product_can_override_it(): void
+    protected function gold(array $over = []): array
+    {
+        return ['default' => $over + ['type' => 'percent', 'value' => '0.336175', 'unit' => 'piece']];
+    }
+
+    public function test_the_gold_bar_premium_is_one_default_and_a_product_can_override_it(): void
     {
         $admin = User::create(['name' => 'Admin', 'email' => 'a@t.com', 'password' => 'password', 'role' => 'admin']);
         $this->actingAs($admin);
-        $this->get('/admin/settings')->assertOk()->assertSee('Common premium % on every ARY gold bar');
+        $this->get('/admin/pricing?tab=gold-bars')->assertOk()->assertSee('Metal Pricing')->assertSee('Default premium');
+        $this->get('/admin/settings')->assertOk()->assertDontSee('Common premium % on every ARY gold bar');
 
-        // One change moves every ARY bar by the same percentage.
-        $this->post('/admin/settings', ['ary_bar_premium_percent' => '2.5'])->assertSessionHas('success');
+        // One change moves every bar by the same percentage.
+        $this->post('/admin/pricing/gold-bars', $this->gold(['value' => '2.5']))->assertSessionHas('success');
         foreach (self::BARS as $slug => [$grams]) {
             $this->assertEqualsWithDelta(406633 / 11.6638 * $grams * 1.025, $this->price($slug), 2, $slug);
         }
-        $this->post('/admin/settings', ['ary_bar_premium_percent' => '101'])->assertSessionHasErrors('ary_bar_premium_percent');
-        $this->post('/admin/settings', ['ary_bar_premium_percent' => '-1'])->assertSessionHasErrors('ary_bar_premium_percent');
+        $this->post('/admin/pricing/gold-bars', $this->gold(['value' => '1001']))->assertSessionHasErrors();
+        $this->post('/admin/pricing/gold-bars', $this->gold(['value' => '-1']))->assertSessionHasErrors('default.value');
 
-        // A product override beats the common premium, for that product only.
+        // A product's own premium beats the default, for that product only.
         $bar = Product::where('slug', 'ary-gold-bar-2-tola')->first();
-        $this->put('/admin/products/'.$bar->slug, [
-            'name' => $bar->name, 'category_id' => $bar->category_id, 'metal' => 'Gold', 'purity' => '24K (999.0)', 'weight' => 2, 'weight_unit' => 'tola', 'pricing_method' => 'live',
-            'stock' => 10, 'is_active' => 1, 'uses_common_premium' => 1, 'premium_override' => '1.0', 'packaging_fee' => '3500',
-        ])->assertRedirect();
+        $base = ['name' => $bar->name, 'category_id' => $bar->category_id, 'metal' => 'Gold', 'purity' => '24K (999.0)', 'weight' => 2, 'weight_unit' => 'tola', 'pricing_method' => 'live', 'stock' => 10, 'is_active' => 1, 'packaging_fee' => '3500'];
+        $this->put('/admin/products/'.$bar->slug, $base + ['premium_mode' => 'custom', 'premium_type' => 'percent', 'premium_value' => '1.0'])->assertRedirect();
         $this->assertEqualsWithDelta(406633 * 2 * 1.01, $this->price('ary-gold-bar-2-tola'), 2);
         $this->assertEqualsWithDelta(406633 * 1.025, $this->price('ary-gold-bar-1-tola'), 2);
 
-        // Packaging, stock, weight, purity and availability are all editable.
-        $this->put('/admin/products/'.$bar->slug, [
-            'name' => $bar->name, 'category_id' => $bar->category_id, 'metal' => 'Gold', 'purity' => '24K (999.0)', 'weight' => 2, 'weight_unit' => 'tola', 'pricing_method' => 'live',
-            'stock' => 4, 'is_active' => 1, 'uses_common_premium' => 1, 'premium_override' => '', 'packaging_fee' => '5000',
-        ])->assertRedirect();
+        // Back to following the default; packaging, stock, weight, purity and availability stay editable.
+        $this->put('/admin/products/'.$bar->slug, ['stock' => 4, 'packaging_fee' => '5000', 'premium_mode' => 'global'] + $base)->assertRedirect();
         $bar->refresh();
         $this->assertSame(4, $bar->stock);
         $this->assertEquals(5000, $bar->packaging_fee);
-        $this->assertNull($bar->premium_override);
+        $this->assertSame('global', $bar->premium_mode);
+        $this->assertEqualsWithDelta(406633 * 2 * 1.025, $this->price('ary-gold-bar-2-tola'), 2);
         $this->assertEquals(5000, $this->packaging(['ary-gold-bar-2-tola' => 1])['fee']);
         $this->post('/admin/products/'.$bar->slug.'/quick', ['stock' => 7])->assertSessionHas('success'); // visibility box left off
         $this->assertFalse($bar->fresh()->is_active);
 
         // Validation.
-        foreach ([['packaging_fee' => '-5'], ['premium_override' => '150'], ['premium_override' => 'abc']] as $bad) {
+        foreach ([['packaging_fee' => '-5'], ['premium_value' => '-1'], ['premium_value' => 'abc'], ['premium_mode' => 'sometimes']] as $bad) {
             $this->put('/admin/products/'.$bar->slug, $bad + ['name' => $bar->name, 'category_id' => $bar->category_id, 'metal' => 'Gold', 'purity' => '24K', 'weight' => 2, 'weight_unit' => 'tola', 'pricing_method' => 'live', 'stock' => 4])->assertSessionHasErrors(array_key_first($bad));
         }
     }
@@ -189,33 +191,30 @@ class AryBarPricingTest extends TestCase
     public function test_other_categories_keep_their_own_premium_packaging_and_prices(): void
     {
         $group = fn (string $g, string $s) => Category::where('slug', $s)->whereHas('parent', fn ($q) => $q->where('slug', $g))->firstOrFail();
-        $ring = Product::create(['category_id' => $group('gold-jewellery', 'rings')->id, 'name' => 'Live Ring', 'slug' => 'live-ring', 'metal' => 'Gold', 'purity' => '22K', 'weight' => 5, 'weight_unit' => 'gram', 'pricing_method' => 'live', 'premium_percent' => 3, 'making_percent' => 10, 'stock' => 5, 'is_active' => true, 'price' => 1]);
+        $ring = Product::create(['category_id' => $group('gold-jewellery', 'rings')->id, 'name' => 'Live Ring', 'slug' => 'live-ring', 'metal' => 'Gold', 'purity' => '22K', 'weight' => 5, 'weight_unit' => 'gram', 'pricing_method' => 'live', 'premium_mode' => 'custom', 'premium_value' => 3, 'making_percent' => 10, 'stock' => 5, 'is_active' => true, 'price' => 1]);
         $silver = Product::create(['category_id' => $group('silver-bars', '1-gram')->id, 'name' => 'Silver Bar', 'slug' => 'silver-bar-x', 'metal' => 'Silver', 'purity' => '999', 'weight' => 1, 'weight_unit' => 'gram', 'pricing_method' => 'fixed', 'stock' => 5, 'is_active' => true, 'price' => 9000]);
-        $oldGoldBar = Product::create(['category_id' => $group('gold-bars', '1-gram')->id, 'name' => 'Some other gold bar', 'slug' => 'other-gold-bar', 'metal' => 'Gold', 'purity' => '24K', 'weight' => 1, 'weight_unit' => 'gram', 'pricing_method' => 'live', 'premium_percent' => 4, 'stock' => 5, 'is_active' => true, 'price' => 1]);
+        $oldGoldBar = Product::create(['category_id' => $group('gold-bars', '1-gram')->id, 'name' => 'Some other gold bar', 'slug' => 'other-gold-bar', 'metal' => 'Gold', 'purity' => '24K', 'weight' => 1, 'weight_unit' => 'gram', 'pricing_method' => 'live', 'premium_mode' => 'custom', 'premium_value' => 4, 'stock' => 5, 'is_active' => true, 'price' => 1]);
 
-        // Jewellery: priced from its own making and premium, no common premium.
-        $this->assertFalse($ring->fresh()->uses_common_premium);
+        // Jewellery (22K, outside the 24K rule): its own making and premium, never the bar premium.
         $this->assertEqualsWithDelta(406633 / 11.6638 * 5 * (22 / 24) * 1.13, (float) $ring->fresh()->price, 3);
         $this->assertNull($ring->packagingCharge());
         $this->assertEquals(9000, (float) $silver->price);
 
-        // A non-ARY bar keeps its own premium and the store-wide packaging charge (not the ARY rules).
-        $this->assertFalse($oldGoldBar->fresh()->uses_common_premium);
+        // A bar with its own premium keeps it, and the store-wide packaging charge.
         $this->assertEqualsWithDelta(406633 / 11.6638 * 1.04, (float) $oldGoldBar->fresh()->price, 1);
         $this->assertNull($oldGoldBar->packaging_fee);
         $this->assertEquals(3500, $oldGoldBar->packagingCharge());
         $this->assertEquals(3500, $this->packaging(['other-gold-bar' => 1])['fee']);
         $this->assertEquals(3500, $this->packaging(['silver-bar-x' => 1])['fee']);
 
-        // Changing the ARY premium leaves all of them alone.
+        // Changing the gold bar premium leaves the ring, the bar with its own premium and the silver bar alone.
         $admin = User::create(['name' => 'Admin', 'email' => 'a@t.com', 'password' => 'password', 'role' => 'admin']);
         $ringBefore = (float) $ring->fresh()->price; $barBefore = (float) $oldGoldBar->fresh()->price;
-        $this->actingAs($admin)->post('/admin/settings', ['ary_bar_premium_percent' => '3'])->assertSessionHas('success');
+        $this->actingAs($admin)->post('/admin/pricing/gold-bars', $this->gold(['value' => '3']))->assertSessionHas('success');
         $this->assertEquals($ringBefore, (float) $ring->fresh()->price);
         $this->assertEquals($barBefore, (float) $oldGoldBar->fresh()->price);
         $this->assertEquals(9000, (float) $silver->fresh()->price);
     }
-
     public function test_the_product_page_shows_stock_and_the_packaging_note_only_where_it_applies(): void
     {
         $this->get('/product/ary-gold-bar-1-tola')->assertOk()->assertDontSee('Out of stock')->assertSee('Rs. 408,000')->assertSee('3,500 packaging charge per piece');
