@@ -238,18 +238,44 @@ class RatePremiumTest extends TestCase
         $this->assertSame('rate' === (app(ProductPricing::class)->breakdown($bar)['premium_source'] ?? null), false);
     }
 
-    public function test_the_rawa_row_never_gets_a_premium_and_stays_out_of_the_page(): void
+    public function test_the_rawa_row_gets_its_premium_here_but_never_prices_products(): void
     {
         MetalRate::create(['key' => MetalRate::RAWA_KEY, 'metal' => 'gold', 'label' => '1 Tola', 'note' => 'Raw gold (Rawa)', 'unit' => 'tola', 'quantity' => 1, 'buy' => 402500, 'sell' => 399000, 'sort_order' => 9, 'is_active' => true]);
         LiveRates::forget();
 
         $page = $this->actingAs($this->admin())->get('/admin/rate-premium')->assertOk()->getContent();
-        $this->assertStringNotContainsString('data-live="402500"', $page);   // no premium line for the Rawa row
+        $this->assertStringContainsString('data-live="402500"', $page);   // a premium line for the Rawa rate
 
-        $this->premiums(['gold_1_tola' => ['percent', 2]]);
-        $this->assertEquals(402500.0, $this->buy(MetalRate::RAWA_KEY));
+        $this->premiums(['gold_1_tola' => ['percent', 2], MetalRate::RAWA_KEY => ['percent', -1]])->assertSessionHasNoErrors();
+        $this->assertEquals(398475.0, $this->buy(MetalRate::RAWA_KEY));  // 402,500 - 1%
+        $this->assertEquals(408000.0, $this->buy('gold_1_tola'));
+        $this->assertEquals(408000.0, (float) app(LiveRates::class)->headline('gold')['buy']);   // Rawa is never the gold rate products use
+
+        $gold = $this->get('/gold-rate')->assertOk()->getContent();
+        $this->assertStringContainsString('Raw gold (Rawa) 24K', $gold);
+        $this->assertStringContainsString('Rs 398,475', $gold);
+        $this->assertStringContainsString('Rs 398,475', $this->get('/rates')->getContent());
     }
 
+    public function test_the_rawa_migration_switches_it_on_following_the_live_24k_rate_and_leaves_an_edited_row_alone(): void
+    {
+        MetalRate::where('key', 'gold_1_tola')->update(['pricing' => 'auto', 'buy_margin' => 4.9, 'sell_margin' => 4.6]);
+        $rawa = MetalRate::create(['key' => MetalRate::RAWA_KEY, 'metal' => 'gold', 'label' => '1 Tola', 'note' => 'Raw gold (Rawa)', 'unit' => 'tola', 'quantity' => 1, 'buy' => 1, 'sell' => 1, 'sort_order' => 9, 'is_active' => false]);
+        $migration = require base_path('database/migrations/2026_12_28_000001_turn_on_rawa_rate.php');
+
+        $migration->up();
+        $rawa->refresh();
+        $this->assertTrue($rawa->is_active);
+        $this->assertSame('auto', $rawa->pricing);
+        $this->assertEquals(4.9, $rawa->buy_margin);
+        $this->assertEquals(400000, (float) $rawa->buy);
+
+        // Already switched on (and edited by the owner): left exactly as it is.
+        $rawa->update(['pricing' => 'manual', 'buy' => 402500]);
+        $migration->up();
+        $this->assertSame('manual', $rawa->fresh()->pricing);
+        $this->assertEquals(402500, (float) $rawa->fresh()->buy);
+    }
     public function test_orders_already_placed_keep_their_price_when_premiums_change(): void
     {
         $bar = $this->bar('1-tola', 1, 'tola');

@@ -36,7 +36,7 @@ class MetalRate extends Model
         'auto' => 'Auto',
     ];
 
-    /** The board row that holds the Rawa (raw 24K) gold price. It is shown beside the other gold rates but never prices products or feeds the ticker. */
+    /** The board row that holds the Rawa (raw 24K) gold price. It is shown beside the other gold rates and takes a premium like them, but never prices products or feeds the ticker. */
     public const RAWA_KEY = 'gold_rawa_1_tola';
 
     /** The spot instrument each metal is priced from. */

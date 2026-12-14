@@ -23,7 +23,7 @@ class RatePremiumController extends Controller
 {
     public function index(LiveRates $live): View
     {
-        $rows = $live->board()->reject(fn ($r) => $r['raw'])->groupBy('metal');
+        $rows = $live->board()->groupBy('metal');
         $stored = MetalRate::whereIn('key', $live->board()->pluck('key'))->get()->keyBy('key');
 
         return view('admin.rate-premium', [
@@ -51,7 +51,7 @@ class RatePremiumController extends Controller
 
         foreach ($data['premium'] ?? [] as $id => $p) {
             $rate = $rates->get($id);
-            if (! $rate || $rate->key === MetalRate::RAWA_KEY) {
+            if (! $rate) {
                 continue;
             }
             $type = $p['type'];
@@ -70,7 +70,7 @@ class RatePremiumController extends Controller
 
         foreach ($data['premium'] ?? [] as $id => $p) {
             $rate = $rates->get($id);
-            if ($rate && $rate->key !== MetalRate::RAWA_KEY) {
+            if ($rate) {
                 $rate->forceFill(['premium_type' => $p['type'], 'premium_value' => (float) $p['value']])->save();
             }
         }
