@@ -44,12 +44,13 @@ class MetalRate extends Model
 
     protected $attributes = ['pricing' => 'manual', 'buy_margin' => 0, 'sell_margin' => 0];
 
-    protected $fillable = ['key', 'metal', 'label', 'note', 'unit', 'quantity', 'pricing', 'buy_margin', 'sell_margin', 'buy', 'sell', 'sort_order', 'is_active', 'updated_by'];
+    protected $fillable = ['key', 'metal', 'label', 'note', 'unit', 'quantity', 'pricing', 'buy_margin', 'sell_margin', 'buy', 'sell', 'sort_order', 'is_active', 'updated_by', 'premium_type', 'premium_value'];
 
     protected $casts = [
         'buy' => 'decimal:2',
         'sell' => 'decimal:2',
         'quantity' => 'decimal:3',
+        'premium_value' => 'float',
         'buy_margin' => 'float',
         'sell_margin' => 'float',
         'is_active' => 'boolean',

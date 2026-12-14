@@ -87,9 +87,10 @@ class RateTables
 
         $table = $this->build('Silver', $rows, fn ($label, $purity) => ProductPricing::purityFactor('silver', $purity));
         if ($table && $table['rows']) {
-            // One price per size, from the pure-silver rate per gram (the same rate products and the cart use).
-            $perGram = $this->pricing->rateFor('Silver')['per_gram'] * $table['rows'][0]['factor'];
-            $table['sizes'] = array_map(fn ($s) => ['label' => $s[0], 'grams' => $s[1], 'price' => round($perGram * $s[1])], self::silverSizes());
+            // One price per size, from the board row of that size (the same rates products and the cart use).
+            $board = $this->pricing->rateRows('Silver');
+            $f = $table['rows'][0]['factor'];
+            $table['sizes'] = array_map(fn ($s) => ['label' => $s[0], 'grams' => $s[1], 'price' => round((ProductPricing::pickRate($board, $s[1])['per_gram'] ?? 0) * $f * $s[1])], self::silverSizes());
         }
 
         return $table;
@@ -107,21 +108,24 @@ class RateTables
         }
 
         $tola = ProductPricing::gramsPerUnit('tola');
+        // Each size is priced from the board row of that size (1 tola from the 1 tola row, 10 grams from the 10 gram row ...),
+        // so these pages show exactly the rates on the Live Rates page and on products.
+        $board = $this->pricing->rateRows($metal);
+        $perGramFor = fn (float $grams, float $f) => (ProductPricing::pickRate($board, $grams) ?? $rate)['per_gram'] * $f;
         $rows = [];
         foreach ($purities as [$key, $label, $purity]) {
             $f = $factor($label, $purity);
             if ($f === null) {
                 continue;
             }
-            $perGram = $rate['per_gram'] * $f;
             $rows[] = [
                 'key' => $key,
                 'label' => $label,
                 'factor' => $f,
-                'tola' => round($perGram * $tola),
-                'ten_gram' => round($perGram * 10),
-                'gram' => round($perGram),
-                'weights' => array_map(fn ($w) => ['label' => $w[0], 'grams' => $w[1], 'price' => round($perGram * $w[1])], self::weights()),
+                'tola' => round($perGramFor($tola, $f) * $tola),
+                'ten_gram' => round($perGramFor(10.0, $f) * 10),
+                'gram' => round($perGramFor(1.0, $f)),
+                'weights' => array_map(fn ($w) => ['label' => $w[0], 'grams' => $w[1], 'price' => round($perGramFor($w[1], $f) * $w[1])], self::weights()),
             ];
         }
 

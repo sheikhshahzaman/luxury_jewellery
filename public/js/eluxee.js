@@ -555,10 +555,13 @@ document.querySelectorAll('[data-rate-box]').forEach(box => {
     const row = rows.find(r => r.unit === 'tola' && Number(r.quantity) === 1) || rows[0];
     if (!row) { refreshNote(true); return; }
     const perGram = row.buy / (Number(row.quantity) * (gramsPer[row.unit] || 1));
+    // The per-gram figure comes from the board's 1 gram row when there is one, as on the Live Rates page.
+    const gramRow = rows.find(r => r.unit === 'gram' && Number(r.quantity) === 1);
+    const gramRate = gramRow ? gramRow.buy : perGram;
     const tola = box.querySelector('[data-rate-tola]');
     const gram = box.querySelector('[data-rate-gram]');
     if (tola) tola.textContent = money(perGram * tolaGrams);
-    if (gram) gram.textContent = money(perGram);
+    if (gram) gram.textContent = money(gramRate);
     if (row.updated_at) updated = new Date(row.updated_at);
     refreshNote(false);
   });
