@@ -551,7 +551,7 @@ document.querySelectorAll('[data-rate-box]').forEach(box => {
   };
 
   document.addEventListener('lux:rates-real', ({ detail }) => {
-    const rows = (detail.prices || []).filter(r => r.metal === metal);
+    const rows = (detail.prices || []).filter(r => r.metal === metal && !r.raw);
     const row = rows.find(r => r.unit === 'tola' && Number(r.quantity) === 1) || rows[0];
     if (!row) { refreshNote(true); return; }
     const perGram = row.buy / (Number(row.quantity) * (gramsPer[row.unit] || 1));

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\MetalRate;
 use Illuminate\Support\Carbon;
 
 /**
@@ -9,7 +10,7 @@ use Illuminate\Support\Carbon;
  *
  * They are worked out exactly like product prices are (see ProductPricing): the store's price board
  * (Admin → Live rates, "buy" column) gives a per-gram rate for the 24K / pure metal, and a lower
- * purity is that rate times its purity factor (22K = 22/24, 21K = 21/24, 18K = 18/24; silver 925 = 0.925).
+ * purity is that rate times its purity factor (22K = 22/24, 21K = 21/24, 18K = 18/24). Silver is shown as pure silver (999) by size.
  * Nothing is typed in: change the board and these pages, the product pages and the cart all follow.
  */
 class RateTables
@@ -17,8 +18,8 @@ class RateTables
     /** Gold purities shown, in order. */
     public const KARATS = ['24K', '22K', '21K', '18K'];
 
-    /** Silver purities shown: [label, purity text understood by ProductPricing::purityFactor]. */
-    public const SILVER = [['Pure silver (999)', '999'], ['Sterling silver (925)', '925']];
+    /** The silver rate is shown for pure silver (999) only: [label, purity text understood by ProductPricing::purityFactor]. */
+    public const SILVER = [['Pure silver (999)', '999']];
 
     /** Weights the Gold Rate Calculator prices: [label, grams]. Grams of a tola come from config('rates.grams_per_tola'). */
     public static function weights(): array
@@ -28,8 +29,42 @@ class RateTables
         return [['10 Tola', 10 * $tola], ['1 Tola', $tola], ['10 Grams', 10.0], ['7.5 Grams', 7.5], ['5 Grams', 5.0], ['2.5 Grams', 2.5], ['1 Gram', 1.0]];
     }
 
-    public function __construct(protected ProductPricing $pricing)
+    /** Sizes the silver rate page lists: [label, grams]. */
+    public static function silverSizes(): array
     {
+        $tola = ProductPricing::gramsPerUnit('tola');
+
+        return [['1 Gram', 1.0], ['5 Grams', 5.0], ['10 Grams', 10.0], ['1 Tola', $tola], ['10 Tola', 10 * $tola], ['1 KG', 1000.0]];
+    }
+
+    public function __construct(protected ProductPricing $pricing, protected LiveRates $rates)
+    {
+    }
+
+    /**
+     * The Rawa (raw 24K) gold rate from its own row on the price board (Admin -> Live rates), or null when
+     * that row is switched off or has no price. It is a quote of its own: it never prices products.
+     *
+     * @return array{tola: float, ten_gram: float, gram: float, updated_at: ?Carbon}|null
+     */
+    public function rawa(): ?array
+    {
+        $row = $this->rates->prices()->firstWhere('key', MetalRate::RAWA_KEY);
+        $price = (float) ($row[ProductPricing::RATE_COLUMN] ?? 0);
+        $grams = $row ? ProductPricing::weightInGrams((float) $row['quantity'], $row['unit']) : 0;
+        if ($price <= 0 || $grams <= 0) {
+            return null;
+        }
+
+        $perGram = $price / $grams;
+        $updated = $row['updated_at'] ?? null;
+
+        return [
+            'tola' => round($perGram * ProductPricing::gramsPerUnit('tola')),
+            'ten_gram' => round($perGram * 10),
+            'gram' => round($perGram),
+            'updated_at' => $updated ? Carbon::parse($updated)->timezone('Asia/Karachi') : null,
+        ];
     }
 
     /** @return array{updated_at: ?Carbon, stale: bool, source: string, rows: array<int, array>}|null  null when the board has no gold price */
@@ -37,7 +72,12 @@ class RateTables
     {
         $rows = array_map(fn ($k) => [$k, $k.' gold', $k], self::KARATS);
 
-        return $this->build('Gold', $rows, fn ($label, $purity) => ProductPricing::purityFactor('gold', $purity));
+        $table = $this->build('Gold', $rows, fn ($label, $purity) => ProductPricing::purityFactor('gold', $purity));
+        if ($table) {
+            $table['rawa'] = $this->rawa();
+        }
+
+        return $table;
     }
 
     /** @return array{updated_at: ?Carbon, stale: bool, source: string, rows: array<int, array>}|null */
@@ -45,7 +85,14 @@ class RateTables
     {
         $rows = array_map(fn ($s) => [$s[1], $s[0], $s[1]], self::SILVER);
 
-        return $this->build('Silver', $rows, fn ($label, $purity) => ProductPricing::purityFactor('silver', $purity));
+        $table = $this->build('Silver', $rows, fn ($label, $purity) => ProductPricing::purityFactor('silver', $purity));
+        if ($table && $table['rows']) {
+            // One price per size, from the pure-silver rate per gram (the same rate products and the cart use).
+            $perGram = $this->pricing->rateFor('Silver')['per_gram'] * $table['rows'][0]['factor'];
+            $table['sizes'] = array_map(fn ($s) => ['label' => $s[0], 'grams' => $s[1], 'price' => round($perGram * $s[1])], self::silverSizes());
+        }
+
+        return $table;
     }
 
     /**
