@@ -91,7 +91,7 @@ class RateBarsAndDiamondPkrTest extends TestCase
         foreach (['24K', '22K', '21K', '18K', 'Gold Rate Calculator'] as $needle) {
             $this->assertStringContainsString($needle, $html);
         }
-        $this->get('/silver-rate')->assertOk()->assertSee('Silver rate by purity');
+        $this->get('/silver-rate')->assertOk()->assertSee('Silver rate by size');
         $this->get('/rates/live')->assertOk();
     }
 
@@ -125,7 +125,7 @@ class RateBarsAndDiamondPkrTest extends TestCase
     public function test_seo_copy_is_original_structured_and_has_no_gold_plated_mention(): void
     {
         Setting::set('hide_from_search', '0');
-        foreach (['/gold-rate' => ['Gold rate today in Pakistan', 'per tola', '11.6638', '22K', 'international gold rate', 'USD'], '/silver-rate' => ['silver rate', 'chandi', '925', 'international silver rate', '1 kg'], '/diamond-rate' => ['diamond rate in Pakistan', 'PKR', 'per carat', 'lab-grown']] as $path => $needles) {
+        foreach (['/gold-rate' => ['Gold rate today in Pakistan', 'per tola', '11.6638', '22K', 'international gold rate', 'USD'], '/silver-rate' => ['silver rate', 'chandi', '999', 'international silver rate', '1 kg'], '/diamond-rate' => ['diamond rate in Pakistan', 'PKR', 'per carat', 'lab-grown']] as $path => $needles) {
             $html = $this->get($path)->assertOk()->getContent();
             $main = $this->mainOf($html);
             foreach ($needles as $needle) {

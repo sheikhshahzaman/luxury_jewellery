@@ -81,21 +81,72 @@ class RatePagesTest extends TestCase
         }
     }
 
-    public function test_silver_rate_shows_pure_and_sterling_per_tola_10_grams_and_gram(): void
+    public function test_silver_rate_lists_the_six_sizes_and_no_925_rate(): void
     {
         $this->board();
         $html = $this->get('/silver-rate')->assertOk()->getContent();
         $perGram = 7996 / 11.6638;
 
-        foreach ([1, 0.925] as $f) {
-            foreach ([round($perGram * $f * 11.6638), round($perGram * $f * 10), round($perGram * $f)] as $value) {
-                $this->assertStringContainsString('Rs '.number_format($value), $html);
-            }
+        // 1 gram, 5 grams, 10 grams, 1 tola, 10 tola and 1 kg, each from the pure-silver rate per gram.
+        foreach (['1 Gram' => 1, '5 Grams' => 5, '10 Grams' => 10, '1 Tola' => 11.6638, '10 Tola' => 116.638, '1 KG' => 1000] as $label => $grams) {
+            $this->assertStringContainsString('>'.$label.'<', $html, $label);
+            $this->assertStringContainsString('Rs '.number_format(round($perGram * $grams)), $html, $label);
         }
-        $this->assertStringContainsString('Sterling silver (925)', $html);
+        $this->assertStringContainsString('Silver rate by size', $html);
         $this->assertStringContainsString('Last updated', $html);
+
+        // The sterling (925) rate is gone from the table and from the copy that explained it (the 999-vs-925 purity FAQ stays: it has no price).
+        $this->assertStringNotContainsString('Sterling silver (925)</th>', $html);
+        $this->assertStringNotContainsString('of the base rate', $html);
+        $this->assertStringNotContainsString('925 sterling silver rate', $html);
+        $this->assertStringNotContainsString('Rs '.number_format(round($perGram * 0.925 * 11.6638)), $html);
     }
 
+    public function test_rawa_gold_row_is_hidden_until_it_is_switched_on_then_shows_on_both_pages(): void
+    {
+        $this->board();
+        $rawa = MetalRate::create([
+            'key' => MetalRate::RAWA_KEY, 'metal' => 'gold', 'label' => '1 Tola', 'note' => 'Raw gold (Rawa)', 'unit' => 'tola',
+            'quantity' => 1, 'buy' => 402500, 'sell' => 399000, 'is_active' => false, 'sort_order' => 9,
+        ]);
+        LiveRates::forget();
+
+        // Switched off: nothing new on either page.
+        $this->get('/gold-rate')->assertOk()->assertDontSee('Raw gold (Rawa)');
+        $this->get('/rates')->assertOk()->assertDontSee('Raw gold (Rawa)');
+
+        $rawa->update(['is_active' => true]);
+        LiveRates::forget();
+
+        $gold = $this->get('/gold-rate')->assertOk()->getContent();
+        $this->assertStringContainsString('Raw gold (Rawa) 24K', $gold);
+        foreach ([402500, round(402500 / 11.6638 * 10), round(402500 / 11.6638)] as $value) {
+            $this->assertStringContainsString('Rs '.number_format($value), $gold);
+        }
+
+        $live = $this->get('/rates')->assertOk()->getContent();
+        $this->assertStringContainsString('Raw gold (Rawa)', $live);
+        $this->assertStringContainsString('Rs 402,500', $live);
+        $this->assertStringContainsString('data-row="'.MetalRate::RAWA_KEY.'"', $live);
+    }
+
+    public function test_rawa_gold_never_becomes_the_gold_rate_that_prices_products(): void
+    {
+        $this->board();
+        // Listed first on the board, with the same 1-tola size: it must still not be taken as the gold rate.
+        MetalRate::create([
+            'key' => MetalRate::RAWA_KEY, 'metal' => 'gold', 'label' => '1 Tola', 'note' => 'Raw gold (Rawa)', 'unit' => 'tola',
+            'quantity' => 1, 'buy' => 402500, 'sell' => 399000, 'is_active' => true, 'sort_order' => -5,
+        ]);
+        LiveRates::forget();
+
+        $this->assertSame(438993.0, (float) app(LiveRates::class)->headline('gold')['buy']);
+        $this->assertEqualsWithDelta(438993 / 11.6638, app(ProductPricing::class)->rateFor('Gold')['per_gram'], 0.001);
+        $this->assertTrue(collect(app(LiveRates::class)->prices())->firstWhere('key', MetalRate::RAWA_KEY)['raw']);
+
+        // And the 24K row of the gold-rate table is unchanged.
+        $this->get('/gold-rate')->assertOk()->assertSee('Rs '.number_format(438993));
+    }
     public function test_diamond_page_gives_no_invented_rate_and_lists_only_real_diamond_pieces(): void
     {
         $rings = Category::where('slug', 'rings')->firstOrFail();

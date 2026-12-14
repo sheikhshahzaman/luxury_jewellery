@@ -39,6 +39,7 @@ class LiveRates
                 'key' => $r->key,
                 'label' => $r->displayLabel(),
                 'size' => $r->label,
+                'raw' => $r->key === MetalRate::RAWA_KEY,
                 'note' => $r->note,
                 'metal' => $r->metal,
                 'unit' => $r->unit,
@@ -114,7 +115,8 @@ class LiveRates
     /** The 1-tola price of a metal (else its first price), for the ticker and home page. */
     public function headline(string $metal): ?array
     {
-        $rows = $this->prices()->where('metal', $metal);
+        // The Rawa row is a separate quote, never the metal's headline rate.
+        $rows = $this->prices()->where('metal', $metal)->where('raw', false);
 
         return $rows->first(fn ($r) => $r['unit'] === 'tola' && $r['quantity'] == 1) ?? $rows->first();
     }

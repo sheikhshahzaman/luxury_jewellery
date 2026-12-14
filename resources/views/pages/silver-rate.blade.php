@@ -23,14 +23,14 @@
             <div class="crumbs"><a href="{{ route('home') }}">Home</a><span class="sep">✦</span>Silver rate today in Pakistan</div>
             <p class="rp-kicker">Silver · PKR</p>
             <h1 class="display" id="rp-title">Silver rate today in Pakistan</h1>
-            <p class="rp-lead">Today’s silver rate from LAX Jewellers, Islamabad, per tola, per 10 grams and per gram, for pure and sterling silver.</p>
+            <p class="rp-lead">Today’s silver rate from LAX Jewellers, Islamabad, for 1 gram, 5 grams, 10 grams, 1 tola, 10 tola and 1 kg.</p>
             @include('partials.rate-nav', ['active' => 'silver'])
         </div>
     </section>
     <section class="rp-section rp-board" aria-labelledby="rp-board-title">
         <div class="container rp-narrow">
-            <h2 class="display" id="rp-board-title">Silver rate by purity</h2>
-            @include('partials.rate-table', ['table' => $table, 'first' => 'Silver purity'])
+            <h2 class="display" id="rp-board-title">Silver rate by size</h2>
+            @include('partials.rate-table', ['table' => $table, 'first' => 'Pure silver (999)'])
         </div>
     </section>
     @include('partials.rate-bars', ['bars' => $bars, 'metal' => 'silver', 'heading' => 'Silver bars', 'lead' => 'Silver bars priced from today’s silver rate, in sizes from 1 gram to 1 kg. Each bar links to its own product page.'])
