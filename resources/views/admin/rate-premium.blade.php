@@ -75,7 +75,7 @@
         A percentage is added to that size's live rate. A fixed amount is added to the rate of that size (Rs 500 on the 1 tola line makes 1 tola Rs 500 dearer). Use a minus sign to lower a rate.
         The premium goes on the <b>buy</b> rate, the price customers pay; the sell rate is not changed. The preview updates as you type and nothing changes on the website until you save.
         A product takes its price from the line that matches its size (a 1 tola bar from the 1 tola line, a 10 gram bar from the 10 gram line, jewellery by the nearest smaller line).
-        The Raw gold (Rawa) price is its own line on the Live rates board and has no premium here.
+        The Raw gold (Rawa) line follows the live 24K gold rate and gets its premium here like the others; it never prices products.
     </p>
 
     <button class="btn-sm" type="submit">Save premiums</button>

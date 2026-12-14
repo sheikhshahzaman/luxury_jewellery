@@ -83,7 +83,7 @@ class LiveRates
             // The premium from Admin -> Rate premium goes on the customer's rate (buy) once, here, so every page and product agrees.
             $row['_live_buy'] = $row['buy'];
             $row['_premium'] = 0.0;
-            if ($premiums && ! $row['raw']) {
+            if ($premiums) {
                 $row['buy'] = RatePremium::apply($row['buy'], $row['_premium_type'], $row['_premium_value']);
                 $row['_premium'] = $row['buy'] - $row['_live_buy'];
             }
