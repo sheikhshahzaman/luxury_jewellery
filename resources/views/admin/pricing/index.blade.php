@@ -8,6 +8,8 @@
     $money = fn ($n) => price_format(round($n));
     $sourceLabels = ['default' => 'Section premium', 'weight' => 'Weight premium', 'product' => "Product's own", 'none' => 'No premium', 'fixed' => 'Fixed price', 'error' => 'Cannot be priced'];
     $default = old('default', $config['default']);
+    $ratesMode = \App\Services\RatePremium::active();
+    $sourceLabels['rate'] = 'In the live rate';
 @endphp
 
 @section('content')
@@ -37,6 +39,14 @@
     @endif
 </p>
 
+@if ($ratesMode)
+    <div class="adm-panel" style="padding:16px 22px;margin-bottom:16px;border-left:3px solid var(--champagne,#c3a572)">
+        <b style="font-weight:500">Premium is now set in one place: <a class="row-link" href="{{ route('admin.rate-premium.index') }}">Rate premium</a>.</b>
+        Each size on the Live rates board has its own premium there, and the rate it gives is what products below are priced from, so nothing is added here.
+        @if ($isBars) There is nothing left to set for bars on this page; the prices below are for checking. @endif
+    </div>
+@endif
+
 @if ($rate)
     <div class="adm-panel" style="padding:16px 22px;margin-bottom:16px">
         <b style="font-weight:500">Rate in use:</b>
@@ -57,7 +67,8 @@
     <input type="hidden" name="tab" value="{{ $tab }}">
 
     <div class="adm-panel">
-        <h2>{{ $section === 'gold_jewellery' ? 'The 24K rule and its premium' : ($isBars ? 'Premium' : 'Premium for live-rate pieces') }}</h2>
+        @unless ($ratesMode && $isBars)<h2>{{ $section === 'gold_jewellery' ? ($ratesMode ? 'The 24K rule' : 'The 24K rule and its premium') : ($isBars ? 'Premium' : ($ratesMode ? 'Silver jewellery options' : 'Premium for live-rate pieces')) }}</h2>@endunless
+        @if ($ratesMode && $isBars)<h2>Bar premium</h2><p class="muted" style="font-size:13.5px;margin:0">Bars take their rate, premium included, from the matching size on <a class="row-link" href="{{ route('admin.rate-premium.index') }}">Rate premium</a>. Nothing is set on this page.</p>@endif
 
         @if ($section === 'gold_jewellery')
             @php
@@ -82,6 +93,7 @@
             </label>
         @endif
 
+        @unless ($ratesMode)
         <div class="field" style="max-width:640px">
             <label>{{ $isBars ? 'Default premium (every bar without its own weight premium)' : 'Default premium' }}</label>
             @include('admin.pricing._premium', ['prefix' => 'default', 'value' => $default])
@@ -89,9 +101,10 @@
                 A percentage is added to the metal value. A fixed amount is added once per piece, or per gram / per tola of the piece's weight. Enter 0 for no premium.
             </span>
         </div>
+        @endunless
     </div>
 
-    @if ($isBars)
+    @if ($isBars && ! $ratesMode)
         <div class="adm-panel">
             <h2>Premium for each weight</h2>
             <p class="muted" style="font-size:13px;margin:-6px 0 14px">Leave a weight on "Use default", or give it its own premium. The sizes come from your bar products.</p>
@@ -182,8 +195,10 @@
         @if (count($rows) > 80)<p class="muted" style="font-size:12.5px;margin-top:10px">Showing the first 80 of {{ count($rows) }} products.</p>@endif
     </div>
 
+    @unless ($ratesMode && $isBars)
     <button type="submit" class="btn-sm">Save {{ strtolower($label) }} pricing</button>
     <span class="muted" style="font-size:12.5px;margin-left:12px">Saving updates every live-rate price on the website straight away. Orders already placed keep their prices.</span>
+    @endunless
 </form>
 
 <script>

@@ -95,6 +95,12 @@
                 <label for="wastage_percent">Wastage % (live rate; same products)</label>
                 <input id="wastage_percent" type="number" step="0.01" min="0" max="1000" name="wastage_percent" value="{{ old('wastage_percent', (float) $product->wastage_percent) }}">
             </div>
+            @if (\App\Services\RatePremium::active())
+            <div class="field">
+                <label>Premium</label>
+                <p class="muted" style="font-size:13px;margin:0">Premium is set in one place, <a class="row-link" href="{{ route('admin.rate-premium.index') }}">Rate premium</a>. This product is priced from the rate for its size, premium included.</p>
+            </div>
+            @else
             <div class="field">
                 <label for="premium_mode">Premium (live rate)</label>
                 @php $pm = old('premium_mode', $product->premium_mode ?: 'global'); @endphp
@@ -109,6 +115,7 @@
                 @include('admin.pricing._premium', ['prefix' => 'premium', 'names' => ['type' => 'premium_type', 'value' => 'premium_value', 'unit' => 'premium_unit'], 'value' => ['type' => old('premium_type', $product->premium_type ?: 'percent'), 'value' => old('premium_value', $product->premium_value ?: 0), 'unit' => old('premium_unit', $product->premium_unit ?: 'piece')]])
                 @error('premium_value')<span class="field-error">{{ $message }}</span>@enderror
             </div>
+            @endif
             <div class="field">
                 <label for="packaging_fee">Packaging charge per piece (bars; empty = store default, 0 = none)</label>
                 <input id="packaging_fee" type="number" step="0.01" min="0" max="1000000" name="packaging_fee" value="{{ old('packaging_fee', $product->packaging_fee) }}">
@@ -223,8 +230,10 @@
 
     <script>
         // Live-rate products get a calculated price and no sale price.
-            document.getElementById('premium_mode').addEventListener('change', function () { document.getElementById('customPremium').style.display = this.value === 'custom' ? '' : 'none'; });
+            if (document.getElementById('premium_mode')) {
+    document.getElementById('premium_mode').addEventListener('change', function () { document.getElementById('customPremium').style.display = this.value === 'custom' ? '' : 'none'; });
     document.getElementById('customPremium').querySelectorAll('[data-prem]').forEach(function (box) { var t = box.querySelector('[data-prem-type]'), u = box.querySelector('[data-prem-unit]'); var s = function () { u.hidden = t.value !== 'fixed'; }; t.addEventListener('change', s); s(); });
+            }
     document.getElementById('pricing_method').addEventListener('change', function () {
             const live = this.value === 'live';
             document.getElementById('price').readOnly = live;

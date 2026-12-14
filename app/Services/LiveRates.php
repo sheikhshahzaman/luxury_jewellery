@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\MetalRate;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -33,6 +34,16 @@ class LiveRates
      */
     public function prices(): Collection
     {
+        // The public view of the board: the rate customers see, premium included, without the figures behind it.
+        return $this->board()->map(fn (array $row) => Arr::except($row, ['_live_buy', '_premium']))->values();
+    }
+
+    /**
+     * The board with the working figures kept: _live_buy is the live rate before premium and _premium what the
+     * premium added (see RatePremium). uy is the rate customers see and products are priced from.
+     */
+    public function board(): Collection
+    {
         // Cached as a plain array: the cache store refuses to unserialize objects.
         $rows = Cache::remember(self::CACHE_KEY, 60, fn () => MetalRate::active()->ordered()->with('latestChange')->get()
             ->map(fn (MetalRate $r) => [
@@ -55,17 +66,28 @@ class LiveRates
                 '_auto' => $r->isAuto(),
                 '_grams' => $r->grams(),
                 '_margins' => [(float) $r->buy_margin, (float) $r->sell_margin],
+                '_premium_type' => $r->premium_type,
+                '_premium_value' => (float) $r->premium_value,
             ])->all());
 
         $spot = $this->spot->current();
+        $premiums = RatePremium::active();
 
-        return collect($rows)->map(function (array $row) use ($spot) {
+        return collect($rows)->map(function (array $row) use ($spot, $premiums) {
             $auto = $row['_auto'] ? $this->autoPrice($row['metal'], $row['_grams'], $row['_margins'][0], $row['_margins'][1], $spot) : null;
             if ($auto) {
                 $row = array_merge($row, $auto);
             }
             $row['auto'] = (bool) $auto;
-            unset($row['_auto'], $row['_grams'], $row['_margins']);
+
+            // The premium from Admin -> Rate premium goes on the customer's rate (buy) once, here, so every page and product agrees.
+            $row['_live_buy'] = $row['buy'];
+            $row['_premium'] = 0.0;
+            if ($premiums && ! $row['raw']) {
+                $row['buy'] = RatePremium::apply($row['buy'], $row['_premium_type'], $row['_premium_value']);
+                $row['_premium'] = $row['buy'] - $row['_live_buy'];
+            }
+            unset($row['_auto'], $row['_grams'], $row['_margins'], $row['_premium_type'], $row['_premium_value']);
 
             return $row;
         });

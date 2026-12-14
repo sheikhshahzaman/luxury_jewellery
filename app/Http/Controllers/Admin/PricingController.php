@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\MetalPricing;
 use App\Services\ProductPricing;
+use App\Services\RatePremium;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,6 +100,12 @@ class PricingController extends Controller
             $rules += ['use_purity' => ['nullable', 'boolean']];
         }
 
+        // With Admin -> Rate premium switched on, premium is not set here: only the other options are, and the saved premiums are kept as they are.
+        $ratesMode = RatePremium::active();
+        if ($ratesMode) {
+            $rules = array_filter($rules, fn ($key) => ! str_starts_with($key, 'default.') && ! str_starts_with($key, 'weights'), ARRAY_FILTER_USE_KEY);
+        }
+
         $messages = [
             'default.value.required' => 'Enter the premium (0 for none).',
             'default.value.numeric' => 'The premium must be a number.',
@@ -109,16 +116,17 @@ class PricingController extends Controller
 
         $input = $validate ? $request->validate($rules, $messages) : $request->all();
 
-        $config = ['default' => $input['default'] ?? []];
+        $saved = $ratesMode ? MetalPricing::get($section) : [];
+        $config = ['default' => $ratesMode ? ($saved['default'] ?? []) : ($input['default'] ?? [])];
 
         if (in_array($section, ['gold_bars', 'silver_bars'], true)) {
             $weights = [];
-            foreach ((array) ($input['weights'] ?? []) as $row) {
+            foreach ($ratesMode ? [] : (array) ($input['weights'] ?? []) as $row) {
                 if (($row['mode'] ?? 'default') === 'custom' && isset($row['key'])) {
                     $weights[(string) $row['key']] = $row;
                 }
             }
-            $config['weights'] = $weights;
+            $config['weights'] = $ratesMode ? ($saved['weights'] ?? []) : $weights;
         } elseif ($section === 'gold_jewellery') {
             $config['special_enabled'] = $request->boolean('special_enabled');
             $config['karats'] = (array) ($input['karats'] ?? []);
@@ -137,8 +145,10 @@ class PricingController extends Controller
                     throw ValidationException::withMessages([$field => 'A fixed premium cannot be more than Rs. 100,000,000.']);
                 }
             };
-            $check($config['default'], 'default.value');
-            foreach ((array) ($input['weights'] ?? []) as $i => $row) {
+            if (! $ratesMode) {
+                $check($config['default'], 'default.value');
+            }
+            foreach ($ratesMode ? [] : (array) ($input['weights'] ?? []) as $i => $row) {
                 if (($row['mode'] ?? 'default') === 'custom') {
                     $check($row, "weights.$i.value");
                 }
@@ -172,7 +182,7 @@ class PricingController extends Controller
     {
         $metal = str_starts_with($section, 'gold') ? 'Gold' : 'Silver';
         $rate = $pricing->rateFor($metal);
-        $rates = [$metal => $rate];
+        $rates = [$metal => $pricing->rateRows($metal)]; // every board row: each product is priced from the row of its size
         $configs = [$section => $config];
 
         $group = Category::where('slug', str_replace('_', '-', $section))->whereNull('parent_id')->first();
